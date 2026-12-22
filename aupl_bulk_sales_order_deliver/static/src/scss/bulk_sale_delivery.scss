@@ -1,0 +1,4 @@
+// Product rows are generated from the sales orders, so "Save & New" makes no sense in their dialog.
+.modal:has(.o_bulk_delivery_breakup) .o_form_button_save_new {
+    display: none;
+}
