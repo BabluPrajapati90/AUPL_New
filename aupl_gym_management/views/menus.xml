@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_gym_root" name="Gym" sequence="60" groups="group_gym_user"
+              web_icon="aupl_gym_management,static/description/icon.png"/>
+    <menuitem id="menu_gym_member" name="Members" parent="menu_gym_root" action="gym_member_action" sequence="10"/>
+    <menuitem id="menu_gym_membership" name="Memberships" parent="menu_gym_root" action="gym_membership_action" sequence="20"/>
+    <menuitem id="menu_gym_transfer" name="Branch Transfers" parent="menu_gym_root" action="gym_branch_transfer_action" sequence="30"/>
+    <menuitem id="menu_gym_overview" name="Branch Overview" parent="menu_gym_root" action="gym_branch_overview_action"
+              sequence="40" groups="group_gym_manager"/>
+    <menuitem id="menu_gym_report" name="Fees by Branch" parent="menu_gym_root" action="gym_membership_report_action" sequence="50"/>
+    <menuitem id="menu_gym_config" name="Configuration" parent="menu_gym_root" sequence="90" groups="group_gym_manager"/>
+    <menuitem id="menu_gym_branch" name="Branches" parent="menu_gym_config" action="gym_branch_action" sequence="10"/>
+    <menuitem id="menu_gym_plan" name="Plans" parent="menu_gym_config" action="gym_plan_action" sequence="20"/>
+</odoo>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="gym_branch_transfer_view_tree" model="ir.ui.view">
+        <field name="name">gym.branch.transfer.tree</field>
+        <field name="model">gym.branch.transfer</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="member_id"/>
+                <field name="from_branch_id"/>
+                <field name="to_branch_id"/>
+                <field name="request_uid" widget="many2one_avatar_user"/>
+                <field name="transfer_date"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"
+                       decoration-warning="state == 'requested'" decoration-danger="state == 'refused'"/>
+            </tree>
+        </field>
+    </record>
+    <record id="gym_branch_transfer_view_form" model="ir.ui.view">
+        <field name="name">gym.branch.transfer.form</field>
+        <field name="model">gym.branch.transfer</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary"
+                            invisible="not id or state != 'requested'" groups="aupl_gym_management.group_gym_manager"/>
+                    <button name="action_refuse" type="object" string="Refuse"
+                            invisible="not id or state != 'requested'" groups="aupl_gym_management.group_gym_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="requested,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="company_id" invisible="1"/>
+                            <field name="member_id" readonly="id" options="{'no_create': True}"/>
+                            <field name="from_branch_id" options="{'no_open': True}"/>
+                            <field name="to_branch_id" readonly="state != 'requested'" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                        <group>
+                            <field name="request_uid"/>
+                            <field name="approve_uid" invisible="not approve_uid"/>
+                            <field name="transfer_date" invisible="not transfer_date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="reason" readonly="state != 'requested'"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="gym_branch_transfer_view_search" model="ir.ui.view">
+        <field name="name">gym.branch.transfer.search</field>
+        <field name="model">gym.branch.transfer</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="member_id"/>
+                <field name="from_branch_id"/>
+                <field name="to_branch_id"/>
+                <filter name="requested" string="Waiting Approval" domain="[('state', '=', 'requested')]"/>
+            </search>
+        </field>
+    </record>
+    <record id="gym_branch_transfer_action" model="ir.actions.act_window">
+        <field name="name">Branch Transfers</field>
+        <field name="res_model">gym.branch.transfer</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No branch transfers</p>
+            <p>Open a member and choose Transfer Branch to request one.</p>
+        </field>
+    </record>
+</odoo>
