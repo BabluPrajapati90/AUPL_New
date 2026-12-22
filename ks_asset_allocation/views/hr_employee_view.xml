@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="ks_hr_employee_form_view_inherit" model="ir.ui.view">
+        <field name="name">ks.hr.employee.form.view.inherit</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Asset Allocation">
+                    <field name="asset_line" >
+                        <tree editable="bottom" delete="0">
+                            <field name="asset_id" domain="[('assigned_to','=',False)]" readonly="returned_date"/>
+                            <field name="allocation_date" readonly="returned_date"/>
+                            <field name="allocated_by" readonly="returned_date"/>
+                            <field name="returned_date"  readonly="1"/>
+                            <field name="returned_by" readonly="1"/>
+                            <button string="Update" invisible="not returned_date" type="object" name="open_wizard" class="btn-primary" />
+                            <button string="Return" invisible="returned_date" type="object" name="open_wizard" class="btn-primary" />
+                            <button name="unlink" type="object" title="Delete" icon="fa-trash-o" groups="base.group_system"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,6 @@
+<odoo>
+    <menuitem id="bonus_menu" name="Bonus" parent="hr_work_entry_contract_enterprise.menu_hr_payroll_root"
+              groups="ks_employee_bonus.group_employee_bonus_manager" sequence="60"/>
+    <menuitem id="bonus_calculation_menu" name="Bonus Calculation" parent="bonus_menu" action="action_employee_bonus"
+              groups="ks_employee_bonus.group_employee_bonus_manager"/>
+</odoo>

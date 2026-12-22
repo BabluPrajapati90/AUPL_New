@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vendor_dr_polymers" model="res.partner">
+        <field name="name">D.R POLYMERS PVT LTD</field>
+        <field name="is_company" eval="True"/>
+        <field name="street">71/7 Rama Road Industrial Area</field>
+        <field name="city">New Delhi</field>
+        <field name="zip">110015</field>
+        <field name="country_id" ref="base.in"/>
+        <field name="state_id" ref="base.state_in_dl"/>
+        <field name="phone"></field>
+        <field name="mobile"></field>
+        <field name="email">reception@drpolymers.com</field>
+        <field name="website">www.drpolymers.com</field>
+        <field name="vat">07AAACD0500F1ZI</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="supplier_rank">1</field>
+    </record>
+
+    <record id="bank_account_dr_polymers" model="res.partner.bank">
+        <field name="acc_number">302522235</field>
+        <field name="partner_id" ref="vendor_dr_polymers"/>
+        <field name="bank_id" ref="base.res_bank_1"/>
+        <field name="bank_name">CITI Bank</field>
+        <field name="bank_bic">CITI0000002</field>
+    </record>
+
+    <!-- PSA POLYMERS PVT LTD -->
+    <record id="vendor_psa_polymers" model="res.partner">
+        <field name="name">PSA POLYMERS PVT LTD</field>
+        <field name="is_company" eval="True"/>
+        <field name="street">Plot No. 34C, SSI Industrial Area</field>
+        <field name="street2">G.T Karnal Road, Opp Tata Motors</field>
+        <field name="city">New Delhi</field>
+        <field name="zip">110033</field>
+        <field name="country_id" ref="base.in"/>
+        <field name="state_id" ref="base.state_in_dl"/>
+        <field name="phone"></field>
+        <field name="mobile">9868113413</field>
+        <field name="email">clbhati@drpolymers.com</field>
+        <field name="website">www.psapolymers.com</field>
+        <field name="vat">07AAACP0762D1ZU</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="supplier_rank">1</field>
+    </record>
+
+    <record id="bank_account_psa_polymers" model="res.partner.bank">
+        <field name="acc_number">921030007302221</field>
+        <field name="partner_id" ref="vendor_psa_polymers"/>
+        <field name="bank_id" ref="base.res_bank_1"/>
+        <field name="bank_name">Axis Bank</field>
+        <field name="bank_bic">UTIB0000478</field>
+    </record>
+
+    <!-- D.R INTERNATIONAL PVT LTD -->
+    <record id="vendor_dr_international" model="res.partner">
+        <field name="name">D.R INTERNATIONAL PVT LTD</field>
+        <field name="is_company" eval="True"/>
+        <field name="street">8/42 Industrial Area Kirti Nagar</field>
+        <field name="city">New Delhi</field>
+        <field name="zip">110015</field>
+        <field name="country_id" ref="base.in"/>
+        <field name="state_id" ref="base.state_in_dl"/>
+        <field name="phone"></field>
+        <field name="mobile">9312212573</field>
+        <field name="email">psagtk@gmail.com</field>
+        <field name="website">drinternational.com</field>
+        <field name="vat">06AABCD0462F1Z6</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="supplier_rank">1</field>
+    </record>
+
+    <record id="bank_account_dr_international" model="res.partner.bank">
+        <field name="acc_number">0302702233</field>
+        <field name="partner_id" ref="vendor_dr_international"/>
+        <field name="bank_id" ref="base.res_bank_1"/>
+        <field name="bank_name">CITI Bank</field>
+        <field name="bank_bic">CITI0000002</field>
+    </record>
+
+    <!-- UV CHEM INDIA PVT LTD -->
+    <record id="vendor_uv_chem_india" model="res.partner">
+        <field name="name">UV CHEM INDIA PVT LTD</field>
+        <field name="is_company" eval="True"/>
+        <field name="street">Survey/Block No. 316, Plot No. 4311/11</field>
+        <field name="street2">Sachin Industrial Area Estate, GIDC</field>
+        <field name="city">Surat</field>
+        <field name="zip">394230</field>
+        <field name="country_id" ref="base.in"/>
+        <field name="state_id" ref="base.state_in_gj"/>
+        <field name="phone"></field>
+        <field name="mobile">8130993906</field>
+        <field name="email">Neeru@drinternational.com</field>
+        <field name="website"></field>
+        <field name="vat">24AACCU0827E1ZR</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="supplier_rank">1</field>
+    </record>
+
+    <record id="bank_account_uv_chem_india" model="res.partner.bank">
+        <field name="acc_number">917020045164582</field>
+        <field name="partner_id" ref="vendor_uv_chem_india"/>
+        <field name="bank_id" ref="base.res_bank_1"/>
+        <field name="bank_name">Axis Bank</field>
+        <field name="bank_bic">UTIB0000373</field>
+    </record>
+
+    <!-- SANDEEP ENTERPRISES -->
+    <record id="vendor_sandeep_enterprises" model="res.partner">
+        <field name="name">SANDEEP ENTERPRISES</field>
+        <field name="is_company" eval="True"/>
+        <field name="street">42-43 Mile Stone, Village Ashamabad</field>
+        <field name="street2">Shed A, Sec-29, NH-1, Bahalgarh</field>
+        <field name="city">Sonipat</field>
+        <field name="zip">131021</field>
+        <field name="country_id" ref="base.in"/>
+        <field name="state_id" ref="base.state_in_hr"/>
+        <field name="phone"></field>
+        <field name="mobile">7506861549</field>
+        <field name="email">Parag@uvchem.com</field>
+        <field name="website"></field>
+        <field name="vat">06AACCV0899F3Z4</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="supplier_rank">1</field>
+    </record>
+
+    <record id="bank_account_sandeep_enterprises" model="res.partner.bank">
+        <field name="acc_number">610044003113</field>
+        <field name="partner_id" ref="vendor_sandeep_enterprises"/>
+        <field name="bank_id" ref="base.res_bank_1"/>
+        <field name="bank_name">Kotak Mahindra Bank</field>
+        <field name="bank_bic">KKBK0004615</field>
+    </record>
+
+    <!-- DASS POLYMERS PVT LTD -->
+    <record id="vendor_dass_polymers" model="res.partner">
+        <field name="name">DASS POLYMERS PVT LTD</field>
+        <field name="is_company" eval="True"/>
+        <field name="street">F-2/5 Okhla Industrial Area, Phase-I</field>
+        <field name="city">New Delhi</field>
+        <field name="zip">110020</field>
+        <field name="country_id" ref="base.in"/>
+        <field name="state_id" ref="base.state_in_dl"/>
+        <field name="phone"></field>
+        <field name="mobile">9654956888</field>
+        <field name="email">Samyak@sandeepenterprises.com</field>
+        <field name="website">www.dasspolymers.in</field>
+        <field name="vat">07AAACD2272J1ZS</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="supplier_rank">1</field>
+    </record>
+
+    <record id="bank_account_dass_polymers" model="res.partner.bank">
+        <field name="acc_number">601130100020058</field>
+        <field name="partner_id" ref="vendor_dass_polymers"/>
+        <field name="bank_id" ref="base.res_bank_1"/>
+        <field name="bank_name">Bank of India</field>
+        <field name="bank_bic">BKID0006011</field>
+    </record>
+</odoo>

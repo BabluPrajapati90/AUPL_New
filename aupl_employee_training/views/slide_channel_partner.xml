@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="slide_channel_partner_tree_view_inherit" model="ir.ui.view">
+        <field name="name">slide.channel.partner.tree.inherit</field>
+        <field name="model">slide.channel.partner</field>
+        <field name="inherit_id" ref="website_slides.slide_channel_partner_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="write_date" position="after">
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="department_id"/>
+                <field name="is_joined" column_invisible="1"/>
+            </field>
+            <field name="member_status" position="after">
+                <button name="join_course" type="object" icon="fa-user-plus" invisible="is_joined" title="Add Employee to Course" help="Add Employee to Course"/>
+            </field>
+        </field>
+    </record>
+</odoo>

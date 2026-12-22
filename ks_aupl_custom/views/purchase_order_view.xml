@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="view_purchase_order_kpi_tree_inherit" model="ir.ui.view">
+            <field name="name">purchase.order.kpi.tree.inherit</field>
+            <field name="model">purchase.order</field>
+            <field name="inherit_id" ref="purchase.purchase_order_kpis_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='invoice_status']" position="after">
+                    <field name="receipt_status" optional="show"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_purchase_order_kpi_form_inherit" model="ir.ui.view">
+            <field name="name">purchase.order.kpi.form.inherit</field>
+            <field name="model">purchase.order</field>
+            <field name="inherit_id" ref="purchase.purchase_order_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//page[@name='purchase_delivery_invoice']//field[@name='payment_term_id']" position="replace"/>
+                <xpath expr="//field[@name='picking_type_id']" position="after">
+                    <field name="payment_term_id"/>
+                </xpath>
+                <xpath expr="//notebook" position="before">
+                    <field name="lower_price_vendors" invisible="True"/>
+                    <div class="alert alert-warning oe_edit_only" role="alert" name="warning_due_inv" invisible="not lower_price_vendors">
+                        <field name="lower_price_vendors"/>
+                    </div>
+                </xpath>
+                <xpath expr="//field[@name='order_line']//tree//field[@name='product_id']" position="attributes">
+                    <attribute name="options">{'no_create':True,'no_edit':True}</attribute>
+                </xpath>
+            </field>
+        </record>
+         <record id="purchase_order_tree_view_inherit" model="ir.ui.view">
+            <field name="name">purchase.order.tree.view.inherit</field>
+            <field name="model">purchase.order</field>
+            <field name="inherit_id" ref="purchase.purchase_order_view_tree"/>
+            <field name="arch" type="xml">
+                 <xpath expr="//field[@name='amount_total']" position="attributes">
+                     <attribute name="groups">purchase.group_purchase_manager,account.group_account_invoice</attribute>
+                </xpath>
+            </field>
+        </record>
+        <menuitem action="base.action_attachment" id="menu_action_attachment_purchase"
+                  parent="purchase.menu_purchase_root" groups="purchase.group_purchase_manager"/>
+    </data>
+</odoo>

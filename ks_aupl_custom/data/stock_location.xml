@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Modify Default Warehouse to Main Warehouse -->
+
+        <record id="stock.warehouse0" model="stock.warehouse">
+            <field name="name">AUPL Store Warehouse</field>
+            <field name="code">STR</field>
+            <field name="partner_id" ref="base.main_partner"/>
+        </record>
+
+        <!-- Admin - Administrative items storage location under Basement in Main Warehouse -->
+        <record id="stock_location_admin_main" model="stock.location">
+            <field name="name">Admin</field>
+            <field name="usage">inventory</field>
+            <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').view_location_id.id" />
+            <field name="warehouse_id" ref="stock.warehouse0"/>
+            <field name="comment"><![CDATA[
+            <p>Location for administrative items such as office supplies and documents.</p>
+        ]]></field>
+        </record>
+
+        <!-- Scrap - Scrap material storage location under Basement in Main Warehouse -->
+        <record id="stock_location_scrap_main" model="stock.location">
+            <field name="name">Scrap</field>
+            <field name="usage">internal</field>
+            <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').view_location_id.id" />
+            <field name="warehouse_id" ref="stock.warehouse0"/>
+            <field name="scrap_location" eval="True"/>
+            <field name="comment"><![CDATA[
+            <p>Location for storing scrap materials that are discarded or need to be recycled.</p>
+        ]]></field>
+        </record>
+
+        <!-- Rej Store - Rejected items storage location under Basement in Main Warehouse -->
+        <record id="stock_location_rej_main" model="stock.location">
+            <field name="name">Rejection</field>
+            <field name="usage">internal</field>
+            <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').view_location_id.id" />
+            <field name="warehouse_id" ref="stock.warehouse0"/>
+            <field name="is_rejection_location" eval="True"/>
+            <field name="return_location" eval="True"/>
+            <field name="comment"><![CDATA[
+            <p>Rejected items that do not meet quality standards are stored here for further inspection or disposal.</p>
+        ]]></field>
+        </record>
+        <record id="stock_location_hold_store_main" model="stock.location">
+            <field name="name">Hold Store</field>
+            <field name="usage">internal</field>
+            <field name="location_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').view_location_id.id" />
+            <field name="warehouse_id" ref="stock.warehouse0"/>
+            <field name="is_hold_location" eval="True"/>
+            <field name="return_location" eval="True"/>
+            <field name="comment"><![CDATA[
+            <p>Rejected items that do not meet quality standards are stored here for further inspection or disposal.</p>
+        ]]></field>
+        </record>
+
+        <!-- Create the WH-TR (ToolRoom Warehouse) -->
+        <record id="wh_tr" model="stock.warehouse">
+            <field name="name">WH-TR (ToolRoom)</field>
+            <field name="code">TR</field>
+            <field name="department_ids" eval="[(6, 0, [ref('aupl_payroll.aupl_tool_room')])]"/>
+
+        </record>
+        <record id="stock_location_tr_scrap" model="stock.location">
+            <field name="name">Scrap</field>
+            <field name="usage">internal</field>
+            <field name="location_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_tr').view_location_id.id" />
+            <field name="scrap_location" eval="True"/>
+            <field name="warehouse_id" ref="wh_tr"/>
+            <field name="comment"><![CDATA[
+            <p>TR shopfloor Scrap</p>
+        ]]></field>
+        </record>
+        <record id="wh_mt" model="stock.warehouse">
+            <field name="name">WH-MT (Maintenance)</field>
+            <field name="code">MT</field>
+        </record>
+        <record id="stock_location_mt_scrap" model="stock.location">
+            <field name="name">Scrap</field>
+            <field name="usage">internal</field>
+            <field name="location_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_mt').view_location_id.id" />
+            <field name="scrap_location" eval="True"/>
+            <field name="warehouse_id" ref="wh_mt"/>
+            <field name="comment"><![CDATA[
+            <p>MT Scrap</p>
+        ]]></field>
+        </record>
+        <record id="stock_location_mt_consumption" model="stock.location">
+            <field name="name">Consumption</field>
+            <field name="usage">internal</field>
+            <field name="location_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_mt').view_location_id.id" />
+            <field name="scrap_location" eval="True"/>
+            <field name="warehouse_id" ref="wh_mt"/>
+            <field name="comment"><![CDATA[
+            <p>MT Scrap</p>
+        ]]></field>
+        </record>
+
+        <!-- Create the WH-IM (Injection Molding Warehouse) -->
+        <record id="wh_im" model="stock.warehouse">
+            <field name="name">WH-IM (Injection Molding)</field>
+            <field name="code">IM</field>
+            <field name="department_ids" eval="[(6, 0, [ref('aupl_payroll.aupl_injection_moulding'),ref('aupl_payroll.aupl_ultrasonic_welding'),ref('aupl_payroll.aupl_pad_printing')])]"/>
+
+        </record>
+        <record id="stock_location_im_scrap" model="stock.location">
+            <field name="name">Scrap</field>
+            <field name="usage">internal</field>
+            <field name="location_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_im').view_location_id.id" />
+            <field name="scrap_location" eval="True"/>
+            <field name="warehouse_id" ref="wh_im"/>
+            <field name="comment"><![CDATA[
+            <p>IM shopfloor Scrap</p>
+        ]]></field>
+        </record>
+        <record id="stock_location_im_reject" model="stock.location">
+            <field name="name">Reject</field>
+            <field name="usage">internal</field>
+            <field name="location_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_im').view_location_id.id" />
+            <field name="scrap_location" eval="True"/>
+            <field name="warehouse_id" ref="wh_im"/>
+            <field name="comment"><![CDATA[
+            <p>IM shopfloor Reject</p>
+        ]]></field>
+        </record>
+        <record id="stock_location_im_mould" model="stock.location">
+            <field name="name">Mould</field>
+            <field name="usage">internal</field>
+            <field name="location_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_im').view_location_id.id" />
+            <field name="warehouse_id" ref="wh_im"/>
+        </record>
+
+        <!-- Create the WH-UV (UV Metalizing Warehouse) -->
+        <record id="wh_uv" model="stock.warehouse">
+            <field name="name">WH-UV1 (Metalizing)</field>
+            <field name="code">UV1</field>
+            <field name="department_ids" eval="[(6, 0, [ref('aupl_payroll.aupl_uv_metalizing'),ref('aupl_payroll.aupl_apoorv_service'),ref('aupl_payroll.aupl_loading_and_unloading'),ref('aupl_payroll.aupl_packing'),ref('aupl_payroll.aupl_jig_and_fixture')])]"/>
+        </record>
+        <record id="stock_location_uv_scrap" model="stock.location">
+            <field name="name">Scrap</field>
+            <field name="usage">internal</field>
+            <field name="location_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_uv').view_location_id.id" />
+            <field name="scrap_location" eval="True"/>
+            <field name="warehouse_id" ref="wh_uv"/>
+            <field name="comment"><![CDATA[
+            <p>UV1 shopfloor Scrap</p>
+        ]]></field>
+        </record>
+        <record id="stock_location_uv_reject" model="stock.location">
+            <field name="name">Reject</field>
+            <field name="usage">internal</field>
+            <field name="location_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_uv').view_location_id.id" />
+            <field name="scrap_location" eval="True"/>
+            <field name="warehouse_id" ref="wh_uv"/>
+            <field name="comment"><![CDATA[
+            <p>UV1 shopfloor Rejection</p>
+        ]]></field>
+        </record>
+
+        <record id="stock_location_untraced" model="stock.location">
+            <field name="name">Untraced</field>
+            <field name="location_id" ref="stock.stock_location_locations_virtual"/>
+            <field name="usage">inventory</field>
+            <field name="warehouse_id" ref="stock.warehouse0"/>
+            <field name="scrap_location" eval="True"/>
+            <field name="comment"><![CDATA[
+            <p>Untraced quantity is stored in the location where finished products are kept in MO after the missing quantity is added to this location.</p>
+        ]]></field>
+        </record>
+
+        <record id="scrap_remark_untraced" model="scrap.remark">
+            <field name="name">Untraced</field>
+        </record>
+        <record id="wh_om" model="stock.warehouse">
+            <field name="name">WH-OM</field>
+            <field name="code">OM</field>
+        </record>
+        <record id="stock_location_om_scrap" model="stock.location">
+            <field name="name">Scrap</field>
+            <field name="usage">internal</field>
+            <field name="location_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_om').view_location_id.id" />
+            <field name="scrap_location" eval="True"/>
+            <field name="warehouse_id" ref="wh_om"/>
+            <field name="comment"><![CDATA[
+            <p>OM shopfloor Scrap</p>
+        ]]></field>
+        </record>
+
+        <!-- Create the WH-UV2 (UV Metalizing Warehouse) -->
+        <record id="wh_uv2" model="stock.warehouse">
+            <field name="name">WH-UV2 (Metalizing)</field>
+            <field name="code">UV2</field>
+        </record>
+        <record id="stock_location_uv2_scrap" model="stock.location">
+            <field name="name">Scrap</field>
+            <field name="usage">internal</field>
+            <field name="location_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_uv2').view_location_id.id" />
+            <field name="scrap_location" eval="True"/>
+            <field name="warehouse_id" ref="wh_uv2"/>
+            <field name="comment"><![CDATA[
+            <p>UV2 shopfloor Scrap</p>
+        ]]></field>
+        </record>
+        <record id="stock_location_uv2_reject" model="stock.location">
+            <field name="name">Reject</field>
+            <field name="usage">internal</field>
+            <field name="scrap_location" eval="True"/>
+            <field name="location_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_uv2').view_location_id.id" />
+            <field name="warehouse_id" ref="wh_uv2"/>
+            <field name="comment"><![CDATA[
+            <p>UV2 shopfloor Rejection</p>
+        ]]></field>
+        </record>
+
+        <record id="wh_fix" model="stock.warehouse">
+            <field name="name">WH-FIXTURE</field>
+            <field name="code">FIX</field>
+        </record>
+        <record id="stock_location_fix_scrap" model="stock.location">
+            <field name="name">Scrap</field>
+            <field name="usage">internal</field>
+            <field name="location_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_fix').view_location_id.id" />
+            <field name="scrap_location" eval="True"/>
+            <field name="warehouse_id" ref="wh_fix"/>
+            <field name="comment"><![CDATA[
+            <p>FIX Scrap</p>
+        ]]></field>
+        </record>
+        <record id="stock_location_fix_assembly" model="stock.location">
+            <field name="name">Assembly</field>
+            <field name="usage">internal</field>
+            <field name="location_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_fix').view_location_id.id" />
+            <field name="scrap_location" eval="True"/>
+            <field name="warehouse_id" ref="wh_fix"/>
+        </record>
+        <record id="stock_location_fix_disassembly" model="stock.location">
+            <field name="name">Disassembly</field>
+            <field name="usage">internal</field>
+            <field name="location_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_fix').view_location_id.id" />
+            <field name="scrap_location" eval="True"/>
+            <field name="warehouse_id" ref="wh_fix"/>
+        </record>
+
+
+    </data>
+
+    <!-- Run outside noupdate so the flag is set/updated on module upgrades -->
+    <function model="stock.location" name="_set_return_to_customer_location"/>
+    <function model="stock.location" name="action_jobwork_detect_all_roles"/>
+
+</odoo>

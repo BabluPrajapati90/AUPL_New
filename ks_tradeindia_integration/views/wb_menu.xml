@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<odoo>
+
+     <menuitem
+        id="wb_trade_india_crm_menu_root"
+        name="Trade India"
+        web_icon="ks_tradeindia_integration,static/description/trade_india.png"
+        groups="crm.group_use_lead,sales_team.group_sale_salesman"
+        sequence="25"/>
+
+    <menuitem
+        id="wb_trade_india_crm_menu_sub"
+        name="Operation"
+        parent="ks_tradeindia_integration.wb_trade_india_crm_menu_root"
+        sequence="1"/>
+
+<!--    <menuitem-->
+<!--        id="wb_trade_india_crm_menu_1"-->
+<!--        name="Operation"-->
+<!--        parent="ks_tradeindia_integration.wb_trade_india_crm_menu_root"-->
+<!--        sequence="1"/>-->
+
+    <menuitem
+        id="wb_trade_india_crm_menu_op"
+        name="Operation"
+        action="ks_tradeindia_integration.wb_trade_india_operation_wizard_action"
+        parent="ks_tradeindia_integration.wb_trade_india_crm_menu_root"
+        sequence="3"/>
+
+    <menuitem
+        id="wb_trade_india_crm_menu_setting"
+        groups="ks_tradeindia_integration.group_tradeindia_manager"
+        name="Settings"
+        parent="ks_tradeindia_integration.wb_trade_india_crm_menu_root"
+        sequence="4"/>
+
+</odoo>

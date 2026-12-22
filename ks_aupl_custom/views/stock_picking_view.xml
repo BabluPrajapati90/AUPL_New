@@ -1,0 +1,304 @@
+<odoo>
+<!--    <data>-->
+        <record id="stock_picking_form_view_inherit" model="ir.ui.view">
+            <field name="name">stock.picking.form.view.inherit</field>
+            <field name="model">stock.picking</field>
+            <field name="inherit_id" ref="stock.view_picking_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//div[@name='button_box']" position="before">
+                    <field name="inspection_report_ids" invisible="1"/>
+                    <widget name="web_ribbon" title="Inspection Done" bg_color="text-bg-success" invisible="not inspection_report_ids or not is_quality_location or not is_inspection_complete"/>
+                    <widget name="web_ribbon" title="Inspection Not Done" bg_color="text-bg-danger" invisible="not inspection_report_ids or not is_quality_location or is_inspection_complete"/>
+                </xpath>
+                <xpath expr="//button[@name='button_validate']" position="after">
+                    <field name="is_store_email_sent" invisible="1"/>
+                    <button name="action_notify_store_person" invisible="state in ('draft', 'confirmed', 'done', 'cancel') or not is_inspection_complete or not is_quality_location or is_store_email_sent" string="Notify StorePerson" type="object" class="oe_highlight" groups="ks_aupl_custom.quality_users_group"/>
+                </xpath>
+                <xpath expr="//button[@name='%(stock.action_report_delivery)d']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//field[@name='move_ids_without_package']//tree//field[@name='product_id']" position="attributes">
+                    <attribute name="options">{'no_create':True,'no_edit':True}</attribute>
+                </xpath>
+                <xpath expr="//tree" position="inside">
+                <button name="action_view_onhand_quantity" context="{'sale_order_line': 'SO Line'}"
+                            type="object" icon="fa-cubes" title="on hand"
+                            column_invisible = "not parent.is_quality_location or parent.picking_type_code != 'internal'"/>
+                </xpath>
+<!--                <xpath expr="//field[@name='origin']" position="after">-->
+<!--                </xpath>-->
+<!--                <xpath expr="//field[@name='move_ids_without_package']//tree" position="inside">-->
+<!--                    <field name="sample_size" column_invisible="parent.picking_type_code != 'outgoing'"/>-->
+<!--                    <button name="action_report_coa_form" type="object" class="oe_stat_button" icon="fa-download"-->
+<!--                            title="Download COA Report"-->
+<!--                            invisible="parent.picking_type_code != 'outgoing' or state != 'done'"/>-->
+<!--                </xpath>-->
+                <xpath expr="//field[@name='move_ids_without_package']/tree/field[@name='lot_ids']" position="attributes">
+                   <attribute name="invisible">not show_details_visible or has_tracking not in ['serial','lot']</attribute>
+                </xpath>
+                <xpath expr="//button[@name='action_open_label_type']" position="attributes">
+                     <attribute name="invisible">True</attribute>
+                </xpath>
+                <xpath expr="//button[@name='do_print_picking']" position="attributes">
+                     <attribute name="invisible">True</attribute>
+                </xpath>
+
+                <xpath expr="//button[@name='action_open_label_type']" position="after">
+                     <button string="GRN Label" class="btn-primary" name="action_print_package_label"
+                            type="object" invisible="state != 'done' or picking_type_code != 'incoming'" icon="fa-download"/>
+
+                </xpath>
+                <xpath expr="//button[@name='action_l10n_in_ewaybill_create']" position="replace">
+                    <button string="Create e-Waybill"
+                            type="object"
+                            name="action_l10n_in_ewaybill_create"
+                            invisible="country_code != 'IN' or state != 'done' or picking_type_code != 'outgoing'"
+                            data-hotkey="e"
+                            groups="account.group_account_user"/>
+                </xpath>
+
+<!--                <xpath expr="//button[@name='action_cancel']" position="after">-->
+<!--                    <button name="coa_approved_by" type="object" class="btn-primary" string="Approved By"-->
+<!--                            invisible="picking_type_code != 'outgoing' or state !='done'"-->
+<!--                            groups="ks_aupl_custom.delivery_approved_team"/>-->
+<!--                </xpath>-->
+                <xpath expr="//button[@name='action_cancel']" position="after">
+                    <field name="is_inspection_mail_send" invisible="1"/>
+<!--                    <button name="send_email_to_customer" type="object" string="Send Inspection Email"-->
+<!--                            class="btn-primary"-->
+<!--                            invisible="not is_quality_location or is_inspection_mail_send or state == 'draft'"/>-->
+                </xpath>
+                <xpath expr="//field[@name='origin']" position="after">
+<!--                    <field name="approved_by" invisible="picking_type_code != 'outgoing' or state !='done'"-->
+<!--                           groups="ks_aupl_custom.delivery_approved_team"/>-->
+                    <field name="po_document" readonly="1" invisible="not job_type or picking_type_code != 'incoming'"/>
+                    <field name="purchase_id" invisible="1"/>
+
+                    <field name="invoice_document"  invisible="job_type or picking_type_code != 'incoming'"/>
+                    <field name="challan_date" invisible="picking_type_code != 'incoming'"/>
+
+<!--                    <field name="upload_invoice_document_name" invisible="1"/>-->
+<!--                    <field name="upload_invoice_document" filename="upload_invoice_document_name" invisible="job_type or picking_type_code != 'incoming'" />-->
+                    <field name="job_type" readonly="1"
+                           invisible="picking_type_code == 'outgoing'"/>
+                    <field name="upload_e_way_bill"  filename="upload_e_way_bill_name" readonly="state in ['done','cancel']"
+                           invisible="picking_type_code != 'incoming' or is_sale_order == False"
+                           required="job_type == 'job_work' and picking_type_code == 'incoming'"/>
+                    <field name="in_challan_number"  readonly="state in ['done','cancel']"
+                           invisible="picking_type_code != 'incoming' or is_sale_order == False"
+                           required="job_type == 'job_work' and picking_type_code == 'incoming'"/>
+                    <field name="in_challan_pdf" filename="in_challan_pdf_name"
+                           invisible="picking_type_code != 'incoming' or is_sale_order == False"
+                           readonly="state in ['done','cancel']" required="job_type == 'job_work' and picking_type_code == 'incoming'" />
+                    <field name="in_challan_pdf_name" invisible="1" />
+                    <field name="is_sale_order" invisible="1"/>
+                    <field name="is_quality_location" invisible="1"/>
+<!--                    <field name="job_type" required="0"/>-->
+                    <field name="is_sale_order" invisible="1"/>
+                    <field name="is_inspection_mail_send" invisible="1"/>
+                    <field name="rel_partner_id" invisible="1" />
+                    <field name="is_inspection_complete" invisible="1" />
+                    <field name="is_out_jobwork" invisible="picking_type_code != 'outgoing'" readonly="state == 'done'" />
+                </xpath>
+                <xpath expr="//notebook//page[@name='operations']" position="after">
+                    <page string="Inspection Report" name="inspection_report" invisible="not is_quality_location" groups="ks_aupl_custom.quality_users_group">
+                        <field name="inspection_report_ids" context="{'default_picking_id': id}" readonly="is_inspection_mail_send">
+                            <tree editable="bottom" create="0" delete="0">
+                                <field name="product_id" required="1" readonly="parent.state == 'done'"/>
+                                <field name="po_challan_number" readonly="1"/>
+                                <field name="partner_id" readonly="1"/>
+                                <field name="material_type" />
+                                <field name="nature_of_inspection" required="1" readonly="parent.state == 'done'"/>
+                                <field name="original_qty" required="1" readonly="True"/>
+                                <field name="quantity" required="1" readonly="parent.state == 'done'"/>
+                                <field name="quality_status"  readonly="parent.state == 'done'"/>
+                                <field name="reference_number" required="1" readonly="parent.state == 'done'"/>
+                                <field name="photo_ids" widget="many2many_binary" readonly="parent.state == 'done'"
+                                       options="{'accepted_file_types': '.jpg,.jpeg,.png'}"/>
+                                <field name="qc_checker_name" required="1" readonly="parent.state == 'done'"
+                                        domain="[('department_id.name','=','QUALITY')]" options="{'no_create': True, 'no_open': True}"
+                                />
+                            </tree>
+                        </field>
+                        <button type="object" class="float-end btn btn-primary" invisible="inspection_report_ids" name="populate_inspection_report" string="Generate Lines"/>
+                    </page>
+                </xpath>
+                <xpath expr="//page[@name='operations']/field[@name='move_ids_without_package']/tree/field[@name='product_packaging_id']" position="attributes">
+                     <attribute name="column_invisible">True</attribute>
+                </xpath>
+                <xpath expr="//page[@name='operations']/field[@name='move_ids_without_package']/tree/field[@name='product_uom_qty']"
+                       position="before">
+                    <field name="purchase_line_id" string="Purchase Order Line" optional="show" readonly="1"
+                           column_invisible="parent.picking_type_code != 'incoming'"/>
+                    <field name="customer_product_name" required="parent.state not in ['done','cancel'] and parent.job_type and parent.job_type == 'job_work' and sale_line_id"
+                            readonly="parent.state in ['done','cancel']"
+                           column_invisible="parent.picking_type_code != 'incoming' or not parent.job_type or parent.job_type != 'job_work' or not parent.is_sale_order"/>
+                    <field name="customer_item_code" required="parent.state not in ['done','cancel'] and parent.job_type and parent.job_type == 'job_work' and sale_line_id"
+                            readonly="parent.state in ['done','cancel']"
+                           column_invisible="parent.picking_type_code != 'incoming' or not parent.job_type or parent.job_type != 'job_work' or not parent.is_sale_order"/>
+                    <field name="customer_hsn" required="parent.state not in ['done','cancel'] and parent.job_type and parent.job_type == 'job_work' and sale_line_id"
+                           widget="l10n_in_hsn_autocomplete" readonly="parent.state in ['done','cancel']"
+                           column_invisible="parent.picking_type_code != 'incoming' or not parent.job_type or parent.job_type != 'job_work' or not parent.is_sale_order"/>
+                    <field name="customer_price" required="parent.state not in ['done','cancel'] and parent.job_type and parent.job_type == 'job_work' and sale_line_id"
+                            readonly="parent.state in ['done','cancel']"
+                           column_invisible="parent.picking_type_code != 'incoming' or not parent.job_type or parent.job_type != 'job_work' or not parent.is_sale_order"/>
+<!--                    <field name="store_to_id" string="Store To"-->
+<!--                           domain="[('id', 'child_of', parent.location_dest_id), '|', ('company_id', '=', False), ('company_id', '=', company_id), ('usage', '!=', 'view')]"-->
+<!--                           groups="stock.group_stock_multi_locations" />-->
+                    <field name="location_dest_id"  column_invisible="parent.picking_type_code == 'outgoing'"
+                           domain="[('id', 'child_of', parent.location_dest_id), '|', ('company_id', '=', False), ('company_id', '=', company_id), ('usage', '!=', 'view')]"
+                    />
+<!--                    <field name="no_of_box" column_invisible="parent.state == 'draft' and parent.picking_type_code != 'incoming'"-->
+<!--                            readonly="not is_quantity_done_editable"/>-->
+                    <field name="sale_line_id" string="SO Line Ref" readonly="True" optional="show"
+                           column_invisible="parent.picking_type_code != 'outgoing' and (parent.picking_type_code != 'incoming' or parent.job_type != 'job_work' or not parent.is_sale_order)"/>
+                    <field name="no_of_box" column_invisible="True"
+                            readonly="not is_quantity_done_editable"/>
+                    <field name="ok_qty" column_invisible="parent.picking_type_code != 'outgoing' or parent.is_out_jobwork" readonly="not is_quantity_done_editable"/>
+                    <field name="reject_qty" column_invisible="parent.picking_type_code != 'outgoing'  or parent.is_out_jobwork" readonly="not is_quantity_done_editable"/>
+                    <field name="ok_boxes" column_invisible="parent.picking_type_code != 'outgoing' or parent.is_out_jobwork" readonly="not is_quantity_done_editable"/>
+                    <field name="reject_boxes" column_invisible="parent.picking_type_code != 'outgoing' or parent.is_out_jobwork" readonly="not is_quantity_done_editable"/>
+<!--                    <field name="box_count" column_invisible="parent.state == 'draft' and parent.picking_type_code != 'incoming'"-->
+<!--                            readonly="not is_quantity_done_editable"-->
+<!--                    />-->
+
+
+<!--                    <field name="rejected_quantity" column_invisible="not parent.job_type or parent.job_type != 'job_work' or not parent.is_sale_order"/>-->
+                </xpath>
+                <xpath expr="//button[@name='action_put_in_pack']" position="attributes">
+                    <attribute name="invisible">True</attribute>
+                </xpath>
+                <xpath expr="//field[@name='location_dest_id']" position="before">
+                    <field name="dest_loc_domain" invisible="1"/>
+                </xpath>
+                <xpath expr="//field[@name='location_dest_id'][2]" position="attributes">
+                    <attribute name="domain">dest_loc_domain</attribute>
+                </xpath>
+                <xpath expr="//field[@name='origin']" position="after">
+                    <field name="forced_accounting_date" readonly="state == 'done'"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="stock_picking_tree_view_inherited" model="ir.ui.view">
+            <field name="name">stock.picking.tree.view</field>
+            <field name="model">stock.picking</field>
+            <field name="inherit_id" ref="stock.vpicktree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='state']" position="before">
+                    <field name="in_challan_number" optional="show"/>
+                    <field name="is_inspection_complete" optional="hide" widget="boolean_toggle"/>
+                </xpath>
+                <xpath expr="//field[@name='origin']" position="after">
+                    <field name="po_document" optional="show"/>
+                </xpath>
+            </field>
+        </record>
+        <record id="view_picking_internal_search_inherited" model="ir.ui.view">
+            <field name="name">stock.picking.internal.search.view.inherit</field>
+            <field name="model">stock.picking</field>
+            <field name="inherit_id" ref="stock.view_picking_internal_search"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='origin']" position="before">
+                    <field name="in_challan_number"/>
+                </xpath>
+            </field>
+        </record>
+        <record id="view_picking_search_inherit_l10n_it_ddt" model="ir.ui.view">
+            <field name="name">stock.picking.search.l10n.it.ddt</field>
+            <field name="model">stock.picking</field>
+            <field name="inherit_id" ref="stock.view_picking_internal_search"/>
+            <field name="arch" type="xml">
+                <xpath expr="//search" position="inside">
+                    <searchpanel>
+                        <field name="state"/>
+                    </searchpanel>
+                </xpath>
+                 <filter name="starred" position="after">
+                         <filter name="is_sale" string="Sale" domain="[('sale_id', '!=', False)]" help="From Sale order"/>
+                         <filter name="is_purchase" string="Purchase" domain="[('purchase_id', '!=', False)]" help="From Purchase order"/>
+                         <filter name="inspection_complete" string="Inspection Done" domain="[('is_inspection_complete', '=', True)]" />
+                         <filter name="inspection_incomplete" string="Inspection Pending" domain="[('is_inspection_complete', '=', False)]" />
+                    </filter>
+            </field>
+        </record>
+
+        <record id="action_int_quality_transfer" model="ir.actions.act_window">
+            <field name="name">Incoming Material Transfers</field>
+            <field name="res_model">stock.picking</field>
+            <field name="view_mode">tree,kanban,form,calendar</field>
+             <field name="context">{'search_default_available':1}</field>
+            <field name="domain">[('location_dest_id.is_quality_location','=',True)]</field>
+        </record>
+
+         <record id="action_int_rejection_transfer" model="ir.actions.act_window">
+            <field name="name">Quality Area Transfers</field>
+            <field name="res_model">stock.picking</field>
+            <field name="view_mode">tree,kanban,form,calendar</field>
+            <field name="context">{'search_default_available':1}</field>
+            <field name="domain">[('location_id.is_quality_location','=',True)]</field>
+        </record>
+        <record id="action_int_rejection_transfer_after_quality" model="ir.actions.act_window">
+            <field name="name">Rejected After Quality </field>
+            <field name="res_model">stock.picking</field>
+            <field name="view_mode">tree,kanban,form,calendar</field>
+            <field name="domain">[('location_dest_id.is_rejection_location','=',True),('state','in',['done'])]</field>
+        </record>
+
+        <record id="action_int_main_transfer" model="ir.actions.act_window">
+            <field name="name">Main Transfers</field>
+            <field name="res_model">stock.picking</field>
+            <field name="context">{'search_default_available':1, 'search_default_inspection_complete': 1}</field>
+            <field name="view_mode">tree,kanban,form,calendar</field>
+            <field name="domain">[('location_id.is_quality_location','=',True),('location_dest_id.is_rejection_location','=',False),('location_dest_id.is_hold_location','=',False)]</field>
+        </record>
+        <record id="action_int_onhold_transfer" model="ir.actions.act_window">
+            <field name="name">Onhold Transfers</field>
+            <field name="res_model">stock.picking</field>
+            <field name="view_mode">tree,kanban,form,calendar</field>
+            <field name="domain">[("location_dest_id.is_hold_location","=",True),("return_count","=",0)]</field>
+        </record>
+        <record id="action_receipts_transfers" model="ir.actions.act_window">
+            <field name="name">Receipts</field>
+            <field name="res_model">stock.picking</field>
+            <field name="view_mode">tree,kanban,form,calendar</field>
+             <field name="context">{'search_default_available':1}</field>
+            <field name="domain">[("picking_type_code", "=", "incoming")]</field>
+        </record>
+
+
+         <menuitem
+            action="stock.stock_picking_type_action"
+            id="stock.stock_picking_type_menu"
+            parent="stock.menu_stock_root" sequence="1"
+            name="Overview"/>
+
+        <menuitem id="menu_stock_transfers_root" name="Transfers" parent="stock.menu_stock_root" sequence="0"/>
+
+        <menuitem id="int_receipt_transfer" name="Receipt" parent="menu_stock_transfers_root"
+              action="action_receipts_transfers" sequence="22"/>
+        <menuitem id="int_quality_transfer" name="Incoming Material" parent="menu_stock_transfers_root"
+              action="action_int_quality_transfer" sequence="23"/>
+        <menuitem id="int_rejection_transfer" name="Quality Area" parent="menu_stock_transfers_root"
+              action="action_int_rejection_transfer" sequence="24"/>
+        <menuitem id="menu_int_rejection_transfer_after_quality" name="Rejected Transfers" parent="menu_stock_transfers_root"
+              action="action_int_rejection_transfer_after_quality" sequence="25"/>
+        <menuitem id="int_main_transfers" name="Stock Transfers" parent="menu_stock_transfers_root"
+              action="action_int_main_transfer" sequence="26"/>
+        <menuitem id="int_onhold_transfers" name="On Hold" parent="menu_stock_transfers_root"
+              action="action_int_onhold_transfer" sequence="27"/>
+
+        <!-- =======================Stock Picking Type============================ -->
+        <record id="view_picking_type_form_inherited" model="ir.ui.view">
+            <field name="name">stock.picking.type.form.view.inherited</field>
+            <field name="model">stock.picking.type</field>
+            <field name="inherit_id" ref="stock.view_picking_type_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='default_location_dest_id']" position="after">
+                    <field name="default_scrap_location_id"/>
+                    <field name="default_reject_location_id"/>
+                </xpath>
+            </field>
+        </record>
+<!--    </data>-->
+</odoo>

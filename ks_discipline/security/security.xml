@@ -1,0 +1,48 @@
+<odoo>
+    <record id="group_discipline_manager" model="res.groups">
+        <field name="name">Discipline Manager</field>
+    </record>
+
+    <record id="discipline_record_access_manager" model="ir.model.access">
+        <field name="name">discipline.record.access.manager</field>
+        <field name="model_id" ref="model_discipline_record"/>
+        <field name="group_id" ref="group_discipline_manager"/>
+        <field name="perm_read" eval="1"/>    <!-- Read permission -->
+        <field name="perm_write" eval="1"/>   <!-- Write (create/update) permission -->
+        <field name="perm_create" eval="1"/>  <!-- Create permission -->
+        <field name="perm_unlink" eval="0"/>   <!-- No delete permission -->
+    </record>
+
+    <record id="discipline_record_access_admin" model="ir.model.access">
+        <field name="name">discipline.record.access.admin</field>
+        <field name="model_id" ref="model_discipline_record"/>
+        <field name="group_id" ref="base.group_system"/>  <!-- Odoo Admin group -->
+        <field name="perm_read" eval="1"/>    <!-- Read permission -->
+        <field name="perm_write" eval="1"/>   <!-- Write (create/update) permission -->
+        <field name="perm_create" eval="1"/>  <!-- Create permission -->
+        <field name="perm_unlink" eval="1"/>  <!-- Delete permission -->
+    </record>
+
+
+    <!-- Access rights for Discipline Manager -->
+    <record id="discipline_type_access_manager" model="ir.model.access">
+        <field name="name">discipline.type.access.manager</field>
+        <field name="model_id" ref="model_discipline_type"/>
+        <field name="group_id" ref="group_discipline_manager"/>
+        <field name="perm_read" eval="1"/>    <!-- Read permission -->
+        <field name="perm_write" eval="1"/>   <!-- Write (create/update) permission -->
+        <field name="perm_create" eval="1"/>  <!-- Create permission -->
+        <field name="perm_unlink" eval="0"/>   <!-- No delete permission -->
+    </record>
+
+    <!-- Access rights for Odoo Admin -->
+    <record id="discipline_type_access_admin" model="ir.model.access">
+        <field name="name">discipline.type.access.admin</field>
+        <field name="model_id" ref="model_discipline_type"/>
+        <field name="group_id" ref="base.group_system"/>  <!-- Odoo Admin group -->
+        <field name="perm_read" eval="1"/>    <!-- Read permission -->
+        <field name="perm_write" eval="1"/>   <!-- Write (create/update) permission -->
+        <field name="perm_create" eval="1"/>  <!-- Create permission -->
+        <field name="perm_unlink" eval="1"/>  <!-- Delete permission -->
+    </record>
+</odoo>

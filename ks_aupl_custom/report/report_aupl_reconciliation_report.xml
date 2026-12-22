@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="ks_aupl_custom.report_aupl_reconciliation_report">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="lang" t-value="o.partner_id.lang"/>
+                <t t-set="title_font" t-value="30"/>
+                <t t-set="header_name" t-value="'Stock Reconciliation Sheet'"/>
+                <t t-set="job_type" t-value="''"/>
+                <!--            set header_name and job_type-->
+                <t t-call="ks_aupl_custom.aupl_external_layout">
+                    <t t-set="o" t-value="o.with_context(lang=lang)"/>
+                    <div class="page">
+
+                        <!-- Reconciliation Content -->
+                        <div class="invoice">
+                            <div style="border: 1px solid black; padding: 10px; width: 100%; margin-top: 13px; ">
+                                <p>
+                                    <b>Customer Name:</b>
+                                    <t t-esc="o.partner_id.name"/>
+                                </p>
+                                <p>
+                                    <b>Address:</b>
+                                    <t t-esc="o.partner_id.street"/>
+                                    <t t-esc="o.partner_id.city"/>,
+                                    <t t-esc="o.partner_id.state_id.name"/>
+                                    <t t-esc="o.partner_id.zip"/>
+                                </p>
+                                <p>
+                                    <b>GST NO.:</b>
+                                    <t t-esc="o.partner_id.vat"/>
+                                </p>
+                            </div>
+                            <table class="table table-sm mt32"
+                                   style="width: 100%; margin: 0px; text-align:left; border-collapse: collapse; border: 1px solid black;">
+                                <thead>
+                                    <tr style="line-height: 1.5; border: 1px solid black;">
+                                        <th style="border: 1px solid black;">Date</th>
+                                        <th style="border: 1px solid black;">Incoming Challan Number</th>
+                                        <th style="border: 1px solid black;">Item Name</th>
+                                        <th class="text-right" style="border: 1px solid black;">Qty</th>
+                                        <th class="text-right" style="border: 1px solid black;">Process</th>
+                                        <th class="text-right" style="border: 1px solid black;">Date</th>
+                                        <th style="border: 1px solid black;">Outgoing Challan or Invoice Number</th>
+                                        <th class="text-right" style="border: 1px solid black;">Outgoing OK Qty</th>
+                                        <th class="text-right" style="border: 1px solid black;">Outgoing Rejection
+                                            Qty
+                                        </th>
+                                        <th class="text-right" style="border: 1px solid black;">Balance Qty
+                                            Available
+                                        </th>
+                                        <th class="text-right" style="border: 1px solid black;">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="o.invoice_line_ids" t-as="line">
+                                        <t t-if="line.product_id and line.product_id.detailed_type == 'product'">
+                                            <tr style="line-height: 2.5; border: 1px solid black;">
+                                                <td style="border: 1px solid black;">
+                                                    <t t-if="o.sale_order_id and o.sale_order_id.expected_receive_date"
+                                                       t-esc="o.sale_order_id.expected_receive_date"/>
+                                                </td>
+                                                <td style="border: 1px solid black;">
+                                                    <t t-esc="o.in_challan_number"/>
+                                                </td>
+                                                <td style="border: 1px solid black;">
+                                                    <t t-esc="line.product_id.name"/>
+                                                </td>
+                                                <td class="text-right" style="border: 1px solid black;">
+                                                    <t t-if="line.sale_line_ids">
+                                                        <t t-esc="line.sale_line_ids[0].product_uom_qty"/>
+                                                    </t>
+                                                </td>
+                                                <td class="text-right" style="border: 1px solid black;">
+                                                    <t t-esc="line.service_product_id.name"/>
+                                                </td>
+                                                <td class="text-right" style="border: 1px solid black;">
+                                                    <t t-esc="o.invoice_date_due"/>
+                                                </td>
+                                                <td class="text-right" style="border: 1px solid black;">
+                                                    <t t-esc="o.name"/>
+                                                </td>
+                                                <td class="text-right" style="border: 1px solid black;">
+                                                    <t t-esc="line.ok_qty"/>
+                                                </td>
+                                                <td class="text-right" style="border: 1px solid black;">
+                                                    <t t-esc="line.rejected_qty"/>
+                                                </td>
+                                                <td class="text-right" style="border: 1px solid black;">
+                                                    <t t-set="balance_qty" t-value="line.sale_line_ids[0].product_uom_qty - (line.ok_qty + line.rejected_qty) if line.sale_line_ids else 0"/>
+                                                    <t t-esc="balance_qty"/>
+                                                </td>
+                                                <td class="text-right" style="border: 1px solid black;">
+                                                    <t t-if="balance_qty > 0">
+                                                        Open Challan
+                                                    </t>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

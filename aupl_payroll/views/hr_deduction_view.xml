@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Action -->
+    <record id="action_hr_deduction" model="ir.actions.act_window">
+        <field name="name">Employee Deductions</field>
+        <field name="res_model">hr.deduction</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add deduction lines for employees here.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menuitem -->
+    <menuitem id="menu_hr_deduction_root"
+              name="Deductions"
+              parent="hr_payroll.menu_hr_payroll_payslips"
+              action="action_hr_deduction"
+              sequence="50"/>
+
+    <!-- Search View -->
+    <record id="view_hr_deduction_search" model="ir.ui.view">
+        <field name="name">hr.deduction.search</field>
+        <field name="model">hr.deduction</field>
+        <field name="arch" type="xml">
+            <search string="Deductions">
+                <field name="employee_id"/>
+                <field name="reason"/>
+                <field name="input_type_id"/>
+                <field name="payslip_id"/>
+                <filter string="Staff" name="aupl_staff"
+                        domain="[('employee_id.aupl_employee_type', '=', 'staff')]"/>
+                <filter string="Labour" name="aupl_labour"
+                        domain="[('employee_id.aupl_employee_type', '=', 'labour')]"/>
+                <separator/>
+                <filter string="Not Linked to Payslip" name="not_linked"
+                        domain="[('payslip_id', '=', False)]"/>
+                <filter string="Linked to Payslip" name="linked"
+                        domain="[('payslip_id', '!=', False)]"/>
+                <separator/>
+                <filter string="Deduction Date" name="date" date="date"/>
+                <group expand="0" string="Group By">
+                    <filter string="Employee" name="groupby_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Department" name="groupby_department" context="{'group_by': 'employee_id:department_id'}"/>
+                    <filter string="Type" name="groupby_input_type" context="{'group_by': 'input_type_id'}"/>
+                    <filter string="Payslip" name="groupby_payslip" context="{'group_by': 'payslip_id'}"/>
+                    <filter string="Deduction Month" name="groupby_date_month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="view_hr_deduction_tree" model="ir.ui.view">
+        <field name="name">hr.deduction.tree</field>
+        <field name="model">hr.deduction</field>
+        <field name="arch" type="xml">
+            <tree string="Deductions" editable="bottom">
+                <field name="employee_id" readonly="payslip_id"/>
+                <field name="date" readonly="payslip_id"/>
+                <field name="input_type_id" readonly="payslip_id"/>
+                <field name="amount" readonly="payslip_id"/>
+                <field name="reason" readonly="payslip_id"/>
+                <field name="payslip_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_hr_deduction_form" model="ir.ui.view">
+        <field name="name">hr.deduction.form</field>
+        <field name="model">hr.deduction</field>
+        <field name="arch" type="xml">
+            <form string="Deduction">
+                <sheet>
+                    <group>
+                        <field name="employee_id" readonly="payslip_id"/>
+                        <field name="date" readonly="payslip_id"/>
+                        <field name="amount" readonly="payslip_id"/>
+                        <field name="input_type_id" readonly="payslip_id"/>
+                        <field name="reason" readonly="payslip_id"/>
+                        <field name="payslip_id" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

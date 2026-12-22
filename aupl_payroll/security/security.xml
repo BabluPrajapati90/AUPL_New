@@ -1,0 +1,460 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="show_payroll_details" model="res.groups">
+        <field name="name">Is Staff</field>
+    </record>
+    <record id="show_employee_document" model="res.groups">
+        <field name="name">Show (HR)Employee Document</field>
+    </record>
+
+    <!-- Contractor: users in this group see only employees where they are set as contractor_id and can modify their attendance -->
+    <record id="group_contractor" model="res.groups">
+        <field name="name">Contractor</field>
+        <field name="comment">Users see only employees assigned to them as Contractor and can modify their attendance.</field>
+    </record>
+
+    <!-- Users in this group can override the time off type on validated leave records -->
+    <record id="group_time_off_type_override" model="res.groups">
+        <field name="name">Override Time Off Type</field>
+        <field name="comment">Users can see and use the 'Override Time Off Type' button on time off records.</field>
+    </record>
+
+    <!-- Record rule: Contractor sees only employees where contractor_id = current user -->
+    <record id="rule_hr_employee_contractor" model="ir.rule">
+        <field name="name">Contractor: see only assigned employees</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="domain_force">[('contractor_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <!-- Record rule: Contractor can see and modify attendance only for their employees -->
+    <record id="rule_hr_attendance_contractor" model="ir.rule">
+        <field name="name">Contractor: attendance of assigned employees only</field>
+        <field name="model_id" ref="hr_attendance.model_hr_attendance"/>
+        <field name="domain_force">[('employee_id.contractor_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <!-- Access: Contractor can read employees (restricted by rule above) -->
+    <record id="access_hr_employee_contractor" model="ir.model.access">
+        <field name="name">Contractor: read assigned employees</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <!-- Access: Contractor can read/write/create attendance for assigned employees (restricted by rule above) -->
+    <record id="access_hr_attendance_contractor" model="ir.model.access">
+        <field name="name">Contractor: modify attendance of assigned employees</field>
+        <field name="model_id" ref="hr_attendance.model_hr_attendance"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <!-- Access: Contractor can read bio.device.info (needed for check_in_device_id and check_out_device_id fields) -->
+    <record id="access_bio_device_info_contractor" model="ir.model.access">
+        <field name="name">Contractor: read bio device info</field>
+        <field name="model_id" ref="aspl_biometric_attendance.model_bio_device_info"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="0"/>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <!-- Access: Contractor can read attendance.remark (needed for attendance_remark field) -->
+    <record id="access_attendance_remark_contractor" model="ir.model.access">
+        <field name="name">Contractor: read attendance remark</field>
+        <field name="model_id" ref="aspl_biometric_attendance.model_attendance_remark"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="0"/>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <!-- Record rules for Contractor: restrict to assigned employees only -->
+
+    <record id="rule_hr_contract_contractor" model="ir.rule">
+        <field name="name">Contractor: contracts of assigned employees only</field>
+        <field name="model_id" ref="hr_contract.model_hr_contract"/>
+        <field name="domain_force">[('employee_id.contractor_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <record id="rule_salary_ot_calculation_contractor" model="ir.rule">
+        <field name="name">Contractor: OT of assigned employees only</field>
+        <field name="model_id" ref="aupl_payroll.model_salary_ot_calculation"/>
+        <field name="domain_force">[('employee_id.contractor_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <record id="rule_hr_payslip_contractor" model="ir.rule">
+        <field name="name">Contractor: payslips of assigned employees only</field>
+        <field name="model_id" ref="hr_payroll.model_hr_payslip"/>
+        <field name="domain_force">[('employee_id.contractor_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <record id="rule_advance_sheet_contractor" model="ir.rule">
+        <field name="name">Contractor: advance lines of assigned employees only</field>
+        <field name="model_id" ref="aupl_payroll.model_advance_sheet"/>
+        <field name="domain_force">[('employee_id.contractor_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <record id="rule_hr_payslip_worked_days_contractor" model="ir.rule">
+        <field name="name">Contractor: payslip worked days of assigned employees only</field>
+        <field name="model_id" ref="hr_payroll.model_hr_payslip_worked_days"/>
+        <field name="domain_force">[('payslip_id.employee_id.contractor_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <record id="rule_hr_payslip_input_contractor" model="ir.rule">
+        <field name="name">Contractor: payslip inputs of assigned employees only</field>
+        <field name="model_id" ref="hr_payroll.model_hr_payslip_input"/>
+        <field name="domain_force">[('payslip_id.employee_id.contractor_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <record id="rule_hr_payslip_line_contractor" model="ir.rule">
+        <field name="name">Contractor: payslip lines of assigned employees only</field>
+        <field name="model_id" ref="hr_payroll.model_hr_payslip_line"/>
+        <field name="domain_force">[('slip_id.employee_id.contractor_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <!-- Access Rights for Contractor -->
+
+    <record id="access_hr_contract_contractor" model="ir.model.access">
+        <field name="name">Contractor: modify contracts of assigned employees</field>
+        <field name="model_id" ref="hr_contract.model_hr_contract"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <record id="access_hr_payslip_contractor" model="ir.model.access">
+        <field name="name">Contractor: modify payslips of assigned employees</field>
+        <field name="model_id" ref="hr_payroll.model_hr_payslip"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <record id="access_hr_payslip_worked_days_contractor" model="ir.model.access">
+        <field name="name">Contractor: read payslip worked days</field>
+        <field name="model_id" ref="hr_payroll.model_hr_payslip_worked_days"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <record id="access_hr_payslip_input_contractor" model="ir.model.access">
+        <field name="name">Contractor: read payslip input</field>
+        <field name="model_id" ref="hr_payroll.model_hr_payslip_input"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <record id="access_hr_payslip_line_contractor" model="ir.model.access">
+        <field name="name">Contractor: read payslip line</field>
+        <field name="model_id" ref="hr_payroll.model_hr_payslip_line"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="0"/>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <record id="access_hr_payroll_structure_contractor" model="ir.model.access">
+        <field name="name">Contractor: read payroll structure</field>
+        <field name="model_id" ref="hr_payroll.model_hr_payroll_structure"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="0"/>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <record id="access_hr_payroll_structure_type_contractor" model="ir.model.access">
+        <field name="name">Contractor: read payroll structure type</field>
+        <field name="model_id" ref="hr_payroll.model_hr_payroll_structure_type"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="0"/>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <record id="access_hr_salary_rule_contractor" model="ir.model.access">
+        <field name="name">Contractor: read salary rule</field>
+        <field name="model_id" ref="hr_payroll.model_hr_salary_rule"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="0"/>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <record id="access_hr_work_entry_type_contractor" model="ir.model.access">
+        <field name="name">Contractor: read work entry type</field>
+        <field name="model_id" ref="hr_work_entry.model_hr_work_entry_type"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="0"/>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <record id="access_resource_calendar_leaves_contractor" model="ir.model.access">
+        <field name="name">Contractor: read calendar leaves</field>
+        <field name="model_id" ref="resource.model_resource_calendar_leaves"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="0"/>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <record id="access_hr_work_entry_contractor" model="ir.model.access">
+        <field name="name">Contractor: modify work entries of assigned employees</field>
+        <field name="model_id" ref="hr_work_entry.model_hr_work_entry"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+
+    <record id="rule_hr_work_entry_contractor" model="ir.rule">
+        <field name="name">Contractor: work entries of assigned employees only</field>
+        <field name="model_id" ref="hr_work_entry.model_hr_work_entry"/>
+        <field name="domain_force">[('employee_id.contractor_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <record id="access_hr_loan_contractor" model="ir.model.access">
+        <field name="name">Contractor: modify loans of assigned employees</field>
+        <field name="model_id" ref="ohrms_loan.model_hr_loan"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+
+    <record id="access_hr_loan_line_contractor" model="ir.model.access">
+        <field name="name">Contractor: modify loan lines of assigned employees</field>
+        <field name="model_id" ref="ohrms_loan.model_hr_loan_line"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+
+    <record id="rule_hr_loan_contractor" model="ir.rule">
+        <field name="name">Contractor: loans of assigned employees only</field>
+        <field name="model_id" ref="ohrms_loan.model_hr_loan"/>
+        <field name="domain_force">[('employee_id.contractor_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <record id="rule_hr_loan_line_contractor" model="ir.rule">
+        <field name="name">Contractor: loan lines of assigned employees only</field>
+        <field name="model_id" ref="ohrms_loan.model_hr_loan_line"/>
+        <field name="domain_force">[('loan_id.employee_id.contractor_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <record id="access_planning_slot_contractor" model="ir.model.access">
+        <field name="name">Contractor: modify planning slots of assigned employees</field>
+        <field name="model_id" ref="planning.model_planning_slot"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+
+    <record id="rule_planning_slot_contractor" model="ir.rule">
+        <field name="name">Contractor: planning slots of assigned employees only</field>
+        <field name="model_id" ref="planning.model_planning_slot"/>
+        <field name="domain_force">[('employee_id.contractor_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <record id="access_salary_ot_calculation_contractor" model="ir.model.access">
+        <field name="name">Contractor: modify OT of assigned employees</field>
+        <field name="model_id" ref="aupl_payroll.model_salary_ot_calculation"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <record id="access_advance_sheet_contractor" model="ir.model.access">
+        <field name="name">Contractor: modify advance of assigned employees</field>
+        <field name="model_id" ref="aupl_payroll.model_advance_sheet"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <record id="access_generate_advance_sheet_contractor" model="ir.model.access">
+        <field name="name">Contractor: read generate advance sheet</field>
+        <field name="model_id" ref="aupl_payroll.model_generate_advance_sheet"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="0"/>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <record id="access_hr_leave_contractor" model="ir.model.access">
+        <field name="name">Contractor: modify time off of assigned employees</field>
+        <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+
+    <record id="access_hr_leave_type_contractor" model="ir.model.access">
+        <field name="name">Contractor: read time off types</field>
+        <field name="model_id" ref="hr_holidays.model_hr_leave_type"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="0"/>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <record id="rule_hr_leave_contractor" model="ir.rule">
+        <field name="name">Contractor: time off of assigned employees only</field>
+        <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+        <field name="domain_force">[('employee_id.contractor_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+    <record id="access_hr_deduction_contractor" model="ir.model.access">
+        <field name="name">Contractor: modify deductions of assigned employees</field>
+        <field name="model_id" ref="aupl_payroll.model_hr_deduction"/>
+        <field name="group_id" ref="aupl_payroll.group_contractor"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+
+    <record id="rule_hr_deduction_contractor" model="ir.rule">
+        <field name="name">Contractor: deductions of assigned employees only</field>
+        <field name="model_id" ref="aupl_payroll.model_hr_deduction"/>
+        <field name="domain_force">[('employee_id.contractor_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <record id="ir_rule_view_payslip_data_in_group" model="ir.rule">
+        <field name="name">Show All Payslip Data for Staff Group</field>
+        <field name="model_id" ref="hr_payroll.model_hr_payslip"/>
+        <field name="domain_force">[('employee_id.aupl_employee_type', '=', 'labour')]</field>
+    </record>
+
+    <record id="rule_contract_access_staff" model="ir.rule">
+        <field name="name">Access All Contracts for Staff</field>
+        <field name="model_id" ref="hr_contract.model_hr_contract"/>
+        <field name="domain_force">[('employee_id.aupl_employee_type', '=', 'labour')]</field>
+    </record>
+
+     <!-- Security Refund: dedicated group with full access -->
+     <record id="group_security_refund_manager" model="res.groups">
+         <field name="name">Security Refund Manager</field>
+         <field name="category_id" ref="base.module_category_human_resources"/>
+         <field name="implied_ids" eval="[(4, ref('hr_payroll.group_hr_payroll_user'))]"/>
+     </record>
+
+     <record id="access_security_repayment" model="ir.model.access">
+            <field name="name">access_security_repayment</field>
+            <field name="model_id" ref="aupl_payroll.model_security_repayment"/>
+            <field name="group_id" ref="aupl_payroll.group_security_refund_manager"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
+        </record>
+
+        <!-- Access Rights for Security Repayment Line -->
+        <record id="access_security_repayment_line" model="ir.model.access">
+            <field name="name">access_security_repayment_line</field>
+            <field name="model_id" ref="aupl_payroll.model_security_repayment_line"/>
+            <field name="group_id" ref="aupl_payroll.group_security_refund_manager"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
+        </record>
+
+        <!-- Access Rights for Cumulative Security Line -->
+        <record id="access_cumulative_security_line" model="ir.model.access">
+            <field name="name">access_cumulative_security_line</field>
+            <field name="model_id" ref="aupl_payroll.model_cumulative_security_line"/>
+            <field name="group_id" ref="aupl_payroll.group_security_refund_manager"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
+        </record>
+
+        <!-- Access Rights for Admin on Security Repayment -->
+        <record id="access_security_repayment_admin" model="ir.model.access">
+            <field name="name">access_security_repayment_admin</field>
+            <field name="model_id" ref="aupl_payroll.model_security_repayment"/>
+            <field name="group_id" ref="base.group_system"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_unlink" eval="1"/> <!-- Full permissions for admin -->
+        </record>
+
+        <!-- Access Rights for Admin on Security Repayment Line -->
+        <record id="access_security_repayment_line_admin" model="ir.model.access">
+            <field name="name">access_security_repayment_line_admin</field>
+            <field name="model_id" ref="aupl_payroll.model_security_repayment_line"/>
+            <field name="group_id" ref="base.group_system"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_unlink" eval="1"/> <!-- Full permissions for admin -->
+        </record>
+
+        <!-- Access Rights for Admin on Cumulative Security Line -->
+        <record id="access_cumulative_security_line_admin" model="ir.model.access">
+            <field name="name">access_cumulative_security_line_admin</field>
+            <field name="model_id" ref="aupl_payroll.model_cumulative_security_line"/>
+            <field name="group_id" ref="base.group_system"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_unlink" eval="1"/> <!-- Full permissions for admin -->
+        </record>
+
+</odoo>

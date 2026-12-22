@@ -1,0 +1,39 @@
+<odoo>
+    <record id="view_employee_absentee_wizard_form" model="ir.ui.view">
+        <field name="name">employee.absentee.wizard.form</field>
+        <field name="model">employee.absentee.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Mark Employee Absentees">
+                <div class="alert alert-info oe_edit_only" role="alert" name="info_msg">
+                    Note: Both date from and date to are included in Time off generation
+                </div>
+                <group>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                    <field name="employee_ids" widget="many2many_tags"/>
+                </group>
+                <footer>
+                    <button string="Create Absentee Leaves"
+                            type="object"
+                            name="action_create_absentee_leaves"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    <button string="Cut Public Holiday" class="btn-danger" name="action_convert_public_holiday_to_unplanned" type="object"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_employee_absentee_wizard" model="ir.actions.act_window">
+        <field name="name">Mark Absentees</field>
+        <field name="res_model">employee.absentee.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_employee_absentee_wizard"
+              name="Mark Absentees"
+              parent="hr_holidays.menu_hr_holidays_management"
+              action="action_employee_absentee_wizard"
+              groups="hr.group_hr_user"/>
+</odoo>

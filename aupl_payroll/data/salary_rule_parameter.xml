@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo noupdate="1">
+    <record id="l10n_in_rule_parameter_pf_percent_company" model="hr.rule.parameter">
+        <field name="name">India: Provident Fund Company Percentage</field>
+        <field name="code">l10n_in_pf_percent_company</field>
+        <field name="country_id" ref="base.in"/>
+    </record>
+    <record id="l10n_in_rule_parameter_empr_pf_ctb_percent_value_company" model="hr.rule.parameter.value">
+        <field name="parameter_value">0.13</field>
+        <field name="rule_parameter_id" ref="l10n_in_rule_parameter_pf_percent_company"/>
+        <field name="date_from" eval="datetime(2000, 1, 1).date()"/>
+    </record>
+
+    <record id="l10n_in_rule_parameter_lwf" model="hr.rule.parameter">
+        <field name="name">India: LWF Employee</field>
+        <field name="code">lwf_ded</field>
+        <field name="country_id" ref="base.in"/>
+    </record>
+    <record id="rule_parameter_lwf_value" model="hr.rule.parameter.value">
+        <field name="parameter_value">[-34,0.2]</field>
+        <field name="rule_parameter_id" ref="l10n_in_rule_parameter_lwf"/>
+        <field name="date_from" eval="datetime(2025, 1, 1).date()"/>
+    </record>
+
+    <record id="l10n_in_rule_parameter_lwf_company" model="hr.rule.parameter">
+        <field name="name">India: LWF Company Contribution</field>
+        <field name="code">lwf_comp_ded</field>
+        <field name="country_id" ref="base.in"/>
+    </record>
+    <record id="rule_parameter_lwf_comp_value" model="hr.rule.parameter.value">
+        <field name="parameter_value">[-68,0.4]</field>
+        <field name="rule_parameter_id" ref="l10n_in_rule_parameter_lwf_company"/>
+        <field name="date_from" eval="datetime(2025, 1, 1).date()"/>
+    </record>
+</odoo>

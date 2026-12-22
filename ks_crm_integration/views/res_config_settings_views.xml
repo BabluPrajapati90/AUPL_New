@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ks_res_config_settings_crm_inherit" model="ir.ui.view">
+        <field name="name">res.config.setting.crm.form.inherit</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="crm.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='crm']/block[1]" position="before">
+                <block name="default_salesperson_block" title="Responsible Salesperson for Leads">
+                    <setting>
+                        <field name="default_user_id"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_kaizen_form" model="ir.ui.view">
+        <field name="name">kaizen.record.form</field>
+        <field name="model">kaizen.record</field>
+        <field name="arch" type="xml">
+            <form string="Kaizen Record">
+                <header>
+                    <field name="is_verified" invisible="True"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submit,approved,implemented,verified,payment"/>
+                    <button string="Submit" type="object" name="action_submit" class="btn-primary"
+                            invisible="state != 'draft'"
+                    />
+
+                    <button string="Approve" type="object" name="action_approve" class="btn-success"
+                            invisible="state != 'submit'"
+                            groups="ks_kaizen.group_kaizen_manager"/>
+
+                    <button string="Reject" type="object" name="action_reject" class="btn-danger"
+                            invisible="state != 'submit'"
+                            groups="ks_kaizen.group_kaizen_manager"/>
+
+                    <button string="Implement" type="object" name="action_implement" class="btn-info"
+                            invisible="state  not in ['payment','approved'] or is_verified"
+                            groups="ks_kaizen.group_kaizen_manager"/>
+
+                    <button string="Verify" type="object" name="action_verify" class="btn-primary"
+                            invisible="state not in ['payment','approved','implemented'] or is_verified"
+                            groups="ks_kaizen.group_kaizen_manager"/>
+
+                    <button string="Generate Payment Advice &amp; Send" type="object"
+                            name="action_open_payment_wizard"
+                            class="btn-primary"
+                            invisible="state in ['draft','submit','payment','done','rejected','cancel'] "
+                            groups="ks_kaizen.group_kaizen_manager"/>
+
+                    <button string="Cancel" type="object" name="action_cancel"
+                            class="btn-secondary" invisible="state not in ['submit']"/>
+
+                    <button string="Done" type="object" name="action_done"
+                            class="btn-primary" invisible="state not in ['payment']"/>
+
+                </header>
+                <div class="alert alert-danger" role="alert" invisible="state != 'rejected'">
+                    <span class="fw-bold fs-5 oe_inline">Reason for Rejection:</span>
+                    <div>
+                        <field class="oe_inline" name="reject_reason"/>
+                    </div>
+                </div>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="kaizen_originated_by" required="1" readonly="state != 'draft'"/>
+                            <field name="job_id" readonly="1"/>
+                            <field name="department_id" readonly="1"/>
+                            <field name="kaizen_category" widget="many2many_checkboxes"
+                                   options="{'no_create': True, 'color': True}" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="kaizen_criteria" options="{'no_create': True}" required="state == 'submit'"
+                                   groups="ks_kaizen.group_kaizen_manager" readonly="state not in ['draft','submit']"/>
+                            <field name="kaizen" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Information">
+                            <group>
+                                <group>
+                                    <field name="benefit" readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="solution" readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_kaizen_tree" model="ir.ui.view">
+        <field name="name">kaizen.record.tree</field>
+        <field name="model">kaizen.record</field>
+        <field name="arch" type="xml">
+            <tree string="Kaizen Records" default_order="name desc">
+                <field name="name" class="fw-bold"/>
+                <field name="kaizen_originated_by"/>
+                <field name="kaizen_category" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                <field name="date"/>
+                <field name="kaizen_criteria" groups="ks_kaizen.group_kaizen_manager"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'"
+                       decoration-success="state in ['approved','implemented','verified','payment_advice_generated']"
+                       decoration-danger="state == 'cancel'"/>
+            </tree>
+        </field>
+    </record>
+    <!-- Search View for Kaizen Records -->
+    <record id="view_kaizen_search" model="ir.ui.view">
+        <field name="name">kaizen.record.search</field>
+        <field name="model">kaizen.record</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Document Name"/>
+                <field name="kaizen_originated_by" string="Originated By"/>
+                <field name="date" string="Date"/>
+                <field name="kaizen_category"/>
+                <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="filter_implemented" string="Implemented" domain="[('state', '=', 'implemented')]"/>
+                <filter name="filter_verified" string="Verified" domain="[('state', '=', 'verified')]"/>
+                <filter name="filter_payment_advice_generated" string="Payment Advice Generated"
+                        domain="[('state', '=', 'payment_advice_generated')]"/>
+
+                <group string="Group By">
+                    <filter name="group_by_date" string="Date" domain="[]" context="{'group_by': 'date'}"/>
+                    <filter name="group_by_state" string="Status" domain="[]" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_originated_by" string="Originated By" domain="[]"
+                            context="{'group_by': 'kaizen_originated_by'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_kaizen" model="ir.actions.act_window">
+        <field name="name">Kaizen Records</field>
+        <field name="res_model">kaizen.record</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_kaizen_search"/>
+    </record>
+
+    <menuitem id="kaizen_menu_root" name="Kaizen" sequence="10" web_icon="ks_kaizen,static/description/icon.png"/>
+    <menuitem id="kaizen_menu" name="Kaizen Records" parent="kaizen_menu_root" action="action_kaizen" sequence="10"/>
+</odoo>

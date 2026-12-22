@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="bio_device_info_tree" model="ir.ui.view">
+            <field name="name">Bio Device Info</field>
+            <field name="model">bio.device.info</field>
+            <field name="type">tree</field>
+            <field name="arch" type="xml">
+                <tree string="Bio Device Info" create="0" edit="1">
+                    <header>
+                        <button name="get_device_info" string="Update Device Info" type="object" class="oe_highlight"
+                                groups="base.group_no_one" display="always"
+                        />
+                    </header>
+                    <field name="device_id" readonly="1"/>
+                    <field name="device_name"  readonly="1"/>
+                    <field name="device_location"  readonly="1"/>
+                    <field name="direction"  readonly="1"/>
+                    <field name="serial_no"  readonly="1"/>
+                    <field name="last_ping"  readonly="1"/>
+                    <field name="time_zone"  readonly="1"/>
+                    <field name="is_night" widget="boolean_toggle" readonly="1"/>
+
+                </tree>
+            </field>
+        </record>
+        <record id="bio_device_info_action" model="ir.actions.act_window">
+            <field name="name">Bio Device Info</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">bio.device.info</field>
+            <field name="view_mode">tree</field>
+            <field name="view_id" ref="bio_device_info_tree"/>
+        </record>
+        <menuitem name="Bio Device Info"
+                  id="menu_bio_device_info"
+                  action="bio_device_info_action"
+                  parent="hr_attendance.menu_hr_attendance_settings"
+                  sequence="30"/>
+    </data>
+</odoo>

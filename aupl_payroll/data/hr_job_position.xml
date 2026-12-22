@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data noupdate="1" >
+        <record id="aupl_operation_head_iso_and_systems" model="hr.job">
+            <field name="name">OPERATION HEAD</field>
+            <field name="department_id" ref="aupl_iso_and_systems"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_deputy_manager_hr_hr_and_administration" model="hr.job">
+            <field name="name">DEPUTY MANAGER HR</field>
+            <field name="department_id" ref="aupl_hr_and_administration"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_hr_executive_hr_and_administration" model="hr.job">
+            <field name="name">HR EXECUTIVE</field>
+            <field name="department_id" ref="aupl_hr_and_administration"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_accounts_head_accounts" model="hr.job">
+            <field name="name">ACCOUNTS HEAD</field>
+            <field name="department_id" ref="aupl_accounts"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_accounts_executive_accounts" model="hr.job">
+            <field name="name">ACCOUNTS EXECUTIVE</field>
+            <field name="department_id" ref="aupl_accounts"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_supply_chain_executive_purchase" model="hr.job">
+            <field name="name">SUPPLY CHAIN EXECUTIVE</field>
+            <field name="department_id" ref="aupl_purchase"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_marketing_executive_marketing" model="hr.job">
+            <field name="name">MARKETING EXECUTIVE</field>
+            <field name="department_id" ref="aupl_marketing"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_sr_design_engineer_tool_room" model="hr.job">
+            <field name="name">SR. DESIGN ENGINEER</field>
+            <field name="department_id" ref="aupl_tool_room"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_design_engineer_tool_room" model="hr.job">
+            <field name="name">DESIGN ENGINEER</field>
+            <field name="department_id" ref="aupl_tool_room"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_toolroom_manager_tool_room" model="hr.job">
+            <field name="name">TOOLROOM MANAGER</field>
+            <field name="department_id" ref="aupl_tool_room"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_die_fitter_tool_room" model="hr.job">
+            <field name="name">DIE FITTER</field>
+            <field name="department_id" ref="aupl_tool_room"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_sr_die_fitter_tool_room" model="hr.job">
+            <field name="name">SR. DIE FITTER</field>
+            <field name="department_id" ref="aupl_tool_room"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_jr_die_fitter_tool_room" model="hr.job">
+            <field name="name">JR. DIE FITTER</field>
+            <field name="department_id" ref="aupl_tool_room"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_mis_executive" model="hr.job">
+            <field name="name">MIS EXECUTIVE</field>
+            <field name="department_id" ref="aupl_payroll.aupl_mgmt"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_toolroom_workmen_tool_room" model="hr.job">
+            <field name="name">TOOLROOM WORKMEN</field>
+            <field name="department_id" ref="aupl_tool_room"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_injection_moulding_engineer_injection_moulding" model="hr.job">
+            <field name="name">INJECTION MOULDING ENGINEER</field>
+            <field name="department_id" ref="aupl_injection_moulding"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_injection_moulding_incharge_injection_moulding" model="hr.job">
+            <field name="name">INJECTION MOULDING INCHARGE</field>
+            <field name="department_id" ref="aupl_injection_moulding"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_im_workmen_injection_moulding" model="hr.job">
+            <field name="name">IM WORKMEN</field>
+            <field name="department_id" ref="aupl_injection_moulding"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_im_operator_injection_moulding" model="hr.job">
+            <field name="name">IM OPERATOR</field>
+            <field name="department_id" ref="aupl_injection_moulding"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_store_executive_store" model="hr.job">
+            <field name="name">STORE EXECUTIVE</field>
+            <field name="department_id" ref="aupl_store"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_jr_store_executive_store" model="hr.job">
+            <field name="name">JR STORE EXECUTIVE</field>
+            <field name="department_id" ref="aupl_store"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_store_workmen_store" model="hr.job">
+            <field name="name">STORE WORKMEN</field>
+            <field name="department_id" ref="aupl_store"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_caustic_workmen_store" model="hr.job">
+            <field name="name">CAUSTIC WORKMEN</field>
+            <field name="department_id" ref="aupl_caustic"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_quality_engineer_quality" model="hr.job">
+            <field name="name">QUALITY ENGINEER</field>
+            <field name="department_id" ref="aupl_quality"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_jr_quality_engineer_quality" model="hr.job">
+            <field name="name">JR QUALITY ENGINEER</field>
+            <field name="department_id" ref="aupl_quality"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_incoming_quality_checker_quality" model="hr.job">
+            <field name="name">INCOMING QUALITY CHECKER</field>
+            <field name="department_id" ref="aupl_quality"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_sr_production_engineer_ppc_uv_metalizing" model="hr.job">
+            <field name="name">SR. PRODUCTION ENGINEER and PPC</field>
+            <field name="department_id" ref="aupl_uv_metalizing"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_production_engineer_uv_metalizing" model="hr.job">
+            <field name="name">PRODUCTION ENGINEER</field>
+            <field name="department_id" ref="aupl_uv_metalizing"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_metalizing_plant_operator_uv_metalizing" model="hr.job">
+            <field name="name">METALIZING PLANT OPERATOR</field>
+            <field name="department_id" ref="aupl_uv_metalizing"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_paint_line_operator_uv_metalizing" model="hr.job">
+            <field name="name">PAINT LINE OPERATOR</field>
+            <field name="department_id" ref="aupl_uv_metalizing"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_quality_checker_uv_metalizing" model="hr.job">
+            <field name="name">QUALITY CHECKER</field>
+            <field name="department_id" ref="aupl_uv_metalizing"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_conveyor_workmen_uv_metalizing" model="hr.job">
+            <field name="name">CONVEYOR WORKMEN</field>
+            <field name="department_id" ref="aupl_uv_metalizing"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_loading_and_unloading_uv_metalizing" model="hr.job">
+            <field name="name">LOADING and UNLOADING WORKMAN</field>
+            <field name="department_id" ref="aupl_uv_metalizing"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_packing_supervisor_uv_metalizing" model="hr.job">
+            <field name="name">PACKING SUPERVISOR</field>
+            <field name="department_id" ref="aupl_uv_metalizing"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_packing_uv_metalizing" model="hr.job">
+            <field name="name">PACKING WORKMAN</field>
+            <field name="department_id" ref="aupl_uv_metalizing"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_fixture_workmen_jig_and_fixture" model="hr.job">
+            <field name="name">FIXTURE WORKMEN</field>
+            <field name="department_id" ref="aupl_jig_and_fixture"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_maintenance_engineer_maintenance" model="hr.job">
+            <field name="name">MAINTENANCE ENGINEER</field>
+            <field name="department_id" ref="aupl_maintenance"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_technician_maintenance" model="hr.job">
+            <field name="name">TECHNICIAN</field>
+            <field name="department_id" ref="aupl_maintenance"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+
+        <record id="aupl_managing_director" model="hr.job">
+            <field name="name">MANAGING DIRECTOR</field>
+            <field name="department_id" ref="aupl_mgmt"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+
+        <record id="aupl_house_keeping_workmen" model="hr.job">
+            <field name="name">HOUSE KEEPING WORKMEN</field>
+            <field name="department_id" ref="aupl_house_keeping"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+
+        <record id="aupl_old_metalizing_workmen" model="hr.job">
+            <field name="name">OLD METALIZING WORKMEN</field>
+            <field name="department_id" ref="aupl_old_metalizing"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+
+        <record id="aupl_old_metalizing_supervisor" model="hr.job">
+            <field name="name">OLD METALIZING SUPERVISOR</field>
+            <field name="department_id" ref="aupl_old_metalizing"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+        <record id="aupl_admin" model="hr.job">
+            <field name="name">ADMIN</field>
+            <field name="department_id" ref="aupl_hr_and_administration"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+        </record>
+    </data>
+</odoo>

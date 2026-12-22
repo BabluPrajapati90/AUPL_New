@@ -1,0 +1,485 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <template id="report_invoice_pre_dispatch_inspection">
+            <t t-call="web.html_container">
+                <t t-call="web.internal_layout">
+                    <t t-foreach="docs" t-as="doc">
+                        <t t-set="o" t-value="doc"/>
+                        <div class="page">
+                            <!-- Header Section -->
+                            <table class="table" style="width: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <!-- First Box: Adinath Industries -->
+                                    <td style="width: 27%; border: 1px solid black; padding: 5px;">
+                                        <strong>AADINATH INDUSTRIES</strong>
+                                    </td>
+                                    <!-- Second Box: Pre Dispatch Inspection Report -->
+                                    <td style="width: 45%; border: 1px solid black; padding: 5px; text-align: center;">
+                                        <strong>PRE DISPATCH INSPECTION
+                                            <br/>
+                                            REPORT
+                                        </strong>
+                                    </td>
+                                    <!-- Third Box: Document Details -->
+                                    <td style="width: 30%; border: 1px solid black; padding: 5px;">
+                                        <strong>Document NO:</strong>
+                                        UV QA 04/00
+                                        <br/>
+                                        <strong>Effective Date:</strong>
+                                        <span>
+                                            <t t-esc="o.move_id.picking_id.date_done.strftime('%d-%m-%Y')"/>
+                                        </span>
+                                        <br/>
+                                        <strong>Revision No:</strong>
+                                        <br/>
+                                        <strong>Revision ON:</strong>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Customer and Item Details -->
+
+                            <t t-set="quality_states" t-value="o.picking_id.do_pass_check_quantity()"></t>
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <td style="border: 1px solid black; padding: 5px;">
+                                        <b>CUSTOMER NAME</b>
+                                    </td>
+                                    <td style="width: 23%; border: 1px solid black; padding: 5px;">
+                                        <t t-esc="o.move_id.picking_id.partner_id.name"/>
+                                    </td>
+                                    <td style="width: 15%; border: 1px solid black; padding: 5px;">
+                                        <b>Checked by</b>
+                                    </td>
+                                    <td style="width: 15%; border: 1px solid black; padding: 5px;">
+                                        <b>Approved by</b>
+                                    </td>
+                                    <td style="width: 10%; border: 1px solid black; padding: 5px;">
+                                        <b>Date</b>
+                                    </td>
+                                    <td style="width: 10%; border: 1px solid black; padding: 5px;">
+                                        <b></b>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid black; padding: 5px;">
+                                        <b>ITEM NAME</b>
+                                    </td>
+                                    <td style=" border: 1px solid black; padding: 5px;">
+                                        <t t-esc="o.move_id.product_id.name"/>
+                                    </td>
+                                    <td rowspan="2" style="border: 1px solid black; padding: 5px;">
+                                        <t t-set="product_id" t-value="o.move_id.product_id.id"/>
+                                        <t t-esc="quality_states.get('aql 0.0%', {}).get(product_id, {}).get('user_id', '')"/>
+                                    </td>
+                                    <td rowspan="2" style="border: 1px solid black; padding: 5px;">
+                                        <t t-esc="o.move_id.picking_id.approved_by.name"/>
+                                    </td>
+                                    <td colspan="2" rowspan="2" style="border: 1px solid black; padding: 5px;">
+                                        <t t-esc="datetime.datetime.now().date()"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid black; padding: 5px;">
+                                        <b>BATCH NO</b>
+                                    </td>
+                                    <td style="border: 1px solid black; padding: 5px;">
+                                        <t t-esc="o.lot_id.name"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid black; padding: 5px;">
+                                        <b>SAMPLE SIZE</b>
+                                    </td>
+                                    <td style="border: 1px solid black; padding: 5px;"/>
+                                    <td colspan="4" style="width: 30%; border: 1px solid black; padding: 5px;"/>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid black; padding: 5px;">
+                                        <b>TOTAL QTY.</b>
+                                    </td>
+                                    <td style="border: 1px solid black; padding: 5px;"/>
+                                    <td colspan="4" style="border: 1px solid black; padding: 5px;"/>
+                                </tr>
+                            </table>
+
+                            <!-- Defects Section -->
+                            <table class="table" style="width: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <td style="width: 5.5%; border: 1px solid black;">S.NO</td>
+                                    <td style="width: 21.2%; border: 1px solid black;">
+                                        <b>TYPE OF<br/>DEFECTS
+                                        </b>
+                                    </td>
+                                    <td style="width: 70%; border: 1px solid black;"></td>
+                                </tr>
+                            </table>
+                            <table class="table" style="width: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <td style="width: 5%; border: 1px solid black;">
+                                        <b>S.NO</b>
+                                    </td>
+                                    <td style="width: 20%; border: 1px solid black;">
+                                        <b>VISUAL</b>
+                                    </td>
+                                    <td style="width: 20%; border: 1px solid black;" colspan="2">
+                                        <b>SPECIFICATIONS</b>
+                                    </td>
+                                    <td style="width: 10%; border: 1px solid black;">SAMPLE SIZE</td>
+                                    <td style="width: 10%; border: 1px solid black;" colspan="2">NO. Of Defects</td>
+                                    <td style="width: 10%; border: 1px solid black;">
+                                        <b>% DEFECT</b>
+                                    </td>
+                                    <td style="width: 10%; border: 1px solid black;">
+                                        <b>REMARK</b>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid black;">1</td>
+                                    <td style="border: 1px solid black;">CRITICAL</td>
+                                    <td style="border: 1px solid black;">AQL 0.0%</td>
+                                    <td style="border: 1px solid black;"></td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-esc="o.move_id.sample_size"/>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-esc="quality_states.get('aql 0.0%', {}).get(o.move_id.product_id.id, {}).get('defect_count', 0)"/>
+                                    </td>
+                                    <td style="border: 1px solid black;"/>
+                                    <td style="border: 1px solid black;">
+                                        <t t-esc="quality_states.get('aql 0.0%', {}).get(o.move_id.product_id.id, {}).get('defect_percent', 0)"/>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-set="product_id" t-value="o.move_id.product_id.id"/>
+                                        <t t-if="quality_states.get('aql 0.0%', {}).get(product_id, {}).get('state') == 'pass'">
+                                            <span>PASS</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('aql 0.0%', {}).get(product_id, {}).get('state') == 'fail'">
+                                            <span>FAIL</span>
+                                        </t>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid black;">2</td>
+                                    <td style="border: 1px solid black;">MAJOR</td>
+                                    <td style="border: 1px solid black;">AQL 1.5%</td>
+                                    <td style="border: 1px solid black;"></td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-esc="o.move_id.sample_size"/>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-esc="quality_states.get('aql 1.5%', {}).get(o.move_id.product_id.id, {}).get('defect_count', 0)"/>
+                                    </td>
+                                    <td style="border: 1px solid black;"/>
+                                    <td style="border: 1px solid black;">
+                                        <t t-esc="quality_states.get('aql 1.5%', {}).get(o.move_id.product_id.id, {}).get('defect_percent', 0)"/>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-set="product_id" t-value="o.move_id.product_id.id"/>
+                                        <t t-if="quality_states.get('aql 1.5%', {}).get(product_id, {}).get('state') == 'pass'">
+                                            <span>PASS</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('aql 1.5%', {}).get(product_id, {}).get('state') == 'fail'">
+                                            <span>FAIL</span>
+                                        </t>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid black;">3</td>
+                                    <td style="border: 1px solid black;">MINOR</td>
+                                    <td style="border: 1px solid black;">AQL 4.0%</td>
+                                    <td style="border: 1px solid black;"></td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-esc="o.move_id.sample_size"/>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-esc="quality_states.get('aql 4.0%', {}).get(o.move_id.product_id.id, {}).get('defect_count', 0)"/>
+                                    </td>
+                                    <td style="border: 1px solid black;"/>
+                                    <td style="border: 1px solid black;">
+                                        <t t-esc="quality_states.get('aql 4.0%', {}).get(o.move_id.product_id.id, {}).get('defect_percent', 0)"/>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-set="product_id" t-value="o.move_id.product_id.id"/>
+                                        <t t-if="quality_states.get('aql 4.0%', {}).get(product_id, {}).get('state') == 'pass'">
+                                            <span>PASS</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('aql 4.0%', {}).get(product_id, {}).get('state') == 'fail'">
+                                            <span>FAIL</span>
+                                        </t>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid black;"></td>
+                                    <td style="border: 1px solid black;">
+                                        <b>RELIABILITY TEST</b>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <b>SPECIFICATIONS</b>
+                                    </td>
+                                    <td style="width: 10%; border: 1px solid black; text-align: center;">1</td>
+                                    <td style="border: 1px solid black; text-align: center;">2</td>
+                                    <td style="border: 1px solid black; text-align: center;">3</td>
+                                    <td style="border: 1px solid black; text-align: center;">4</td>
+                                    <td style="border: 1px solid black; text-align: center;">5</td>
+                                    <td style="border: 1px solid black;"></td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid black;">1</td>
+                                    <td style="border: 1px solid black;">COLOUR</td>
+
+                                    <!-- Fetching state based on product_id -->
+                                    <td style="border: 1px solid black;">
+                                        <t t-set="product_id"
+                                           t-value="o.move_id.product_id.id"/> <!-- Set the product_id -->
+                                        <t t-if="quality_states.get('colour', {}).get(product_id, {}).get('state') == 'pass'">
+                                            <span>PASS</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('colour', {}).get(product_id, {}).get('state') == 'fail'">
+                                            <span>FAIL</span>
+                                        </t>
+                                    </td>
+
+                                    <!-- Sample checks based on product_id -->
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('colour', {}).get(product_id, {}).get('sample_1') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('colour', {}).get(product_id, {}).get('sample_1') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('colour', {}).get(product_id, {}).get('sample_2') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('colour', {}).get(product_id, {}).get('sample_2') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('colour', {}).get(product_id, {}).get('sample_3') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('colour', {}).get(product_id, {}).get('sample_3') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('colour', {}).get(product_id, {}).get('sample_4') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('colour', {}).get(product_id, {}).get('sample_4') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('colour', {}).get(product_id, {}).get('sample_5') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('colour', {}).get(product_id, {}).get('sample_5') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+
+                                    <!-- Fetching note based on product_id -->
+                                    <td style="border: 1px solid black;">
+                                        <t t-esc="quality_states.get('colour', {}).get(product_id, {}).get('note', '')"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid black;">2</td>
+                                    <td style="border: 1px solid black;">TAPE TEST</td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-set="product_id"
+                                           t-value="o.move_id.product_id.id"/> <!-- Set the product_id -->
+                                        <t t-if="quality_states.get('tape test', {}).get(product_id, {}).get('state') == 'pass'">
+                                            <span>PASS</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('tape test', {}).get(product_id, {}).get('state') == 'fail'">
+                                            <span>FAIL</span>
+                                        </t>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('tape test', {}).get(product_id, {}).get('sample_1') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('tape test', {}).get(product_id, {}).get('sample_1') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('tape test', {}).get(product_id, {}).get('sample_2') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('tape test', {}).get(product_id, {}).get('sample_2') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('tape test', {}).get(product_id, {}).get('sample_3') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('tape test', {}).get(product_id, {}).get('sample_3') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('tape test', {}).get(product_id, {}).get('sample_4') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('tape test', {}).get(product_id, {}).get('sample_4') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('tape test', {}).get(product_id, {}).get('sample_5') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('tape test', {}).get(product_id, {}).get('sample_5') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-esc="quality_states.get('tape test', {}).get(product_id, {}).get('note', '')"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid black;">3</td>
+                                    <td style="border: 1px solid black;">Packing</td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-set="product_id"
+                                           t-value="o.move_id.product_id.id"/> <!-- Set the product_id -->
+                                        <t t-esc="quality_states.get('packing', {}).get(product_id, {}).get('note', '')"/>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('packing', {}).get(product_id, {}).get('sample_1') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('packing', {}).get(product_id, {}).get('sample_1') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('packing', {}).get(product_id, {}).get('sample_2') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('packing', {}).get(product_id, {}).get('sample_2') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('packing', {}).get(product_id, {}).get('sample_3') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('packing', {}).get(product_id, {}).get('sample_3') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('packing', {}).get(product_id, {}).get('sample_4') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('packing', {}).get(product_id, {}).get('sample_4') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('packing', {}).get(product_id, {}).get('sample_5') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('packing', {}).get(product_id, {}).get('sample_5') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+
+                                    <!-- Fetching note based on product_id -->
+                                    <td style="border: 1px solid black;">
+                                        <t t-esc="quality_states.get('packing', {}).get(product_id, {}).get('note', '')"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="border: 1px solid black;">4</td>
+                                    <td style="border: 1px solid black;">Size</td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-set="product_id" t-value="o.move_id.product_id.id"/>
+                                        <t t-esc="quality_states.get('size', {}).get(product_id, {}).get('note', '')"/>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('size', {}).get(product_id, {}).get('sample_1') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('size', {}).get(product_id, {}).get('sample_1') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('size', {}).get(product_id, {}).get('sample_2') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('size', {}).get(product_id, {}).get('sample_2') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('size', {}).get(product_id, {}).get('sample_3') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('size', {}).get(product_id, {}).get('sample_3') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('size', {}).get(product_id, {}).get('sample_4') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('size', {}).get(product_id, {}).get('sample_4') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-if="quality_states.get('size', {}).get(product_id, {}).get('sample_5') == 'ok'">
+                                            <span>OK</span>
+                                        </t>
+                                        <t t-elif="quality_states.get('size', {}).get(product_id, {}).get('sample_5') == 'not_ok'">
+                                            <span>NOT OK</span>
+                                        </t>
+                                    </td>
+                                    <td style="border: 1px solid black;">
+                                        <t t-esc="quality_states.get('size', {}).get(product_id, {}).get('note', '')"/>
+                                    </td>
+                                </tr>
+
+                            </table>
+                            <table class="table" style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                                <tr>
+                                    <!-- RESULT: OK/NOT OK -->
+                                    <td style="width: 20%; border: none; padding: 5px; vertical-align: top;">
+                                        <strong>RESULT:</strong>
+                                        OK/NOT OK
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <!-- Prepared By -->
+                                    <td style="width: 40%; border: none; padding: 5px;">
+                                        <strong>Prepared BY:</strong>
+                                        <t t-set="product_id" t-value="o.move_id.product_id.id"/>
+                                        <t t-esc="quality_states.get('aql 0.0%', {}).get(product_id, {}).get('user_id', '')"/>
+                                    </td>
+                                    <!-- Approved By -->
+                                    <td style="width: 40%; border: none; padding: 5px; text-align: right;">
+                                        <strong>Approved BY:</strong>
+                                        <t t-esc="o.move_id.picking_id.approved_by.name"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div style="page-break-before: always"/>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

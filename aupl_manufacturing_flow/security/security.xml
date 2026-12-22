@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <data noupdate="0">
+
+        <!-- Multi Company Rule Start -->
+            <!-- Requisition -->
+                <record model="ir.rule" id="material_requisition_multi_company_rule">
+                    <field name="name">Material Requisition: Multi-Company</field>
+                    <field name="model_id" ref="model_mrp_material_requisition"/>
+                    <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+                </record>
+
+            <!-- Requisition Line -->
+                <record model="ir.rule" id="material_requisition_line_multi_company_rule">
+                    <field name="name">Material Requisition Line: Multi-Company</field>
+                    <field name="model_id" ref="model_material_requisition_lines"/>
+                    <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+                </record>
+
+            <!-- Requisition Detailed Line -->
+                <record model="ir.rule" id="material_requisition_detailed_line_multi_company_rule">
+                    <field name="name">Material Requisition Detailed Line: Multi-Company</field>
+                    <field name="model_id" ref="model_material_requisition_detailed_lines"/>
+                    <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+                </record>
+
+    </data>
+
+    <record id="group_inventory_adjustment_manager_new" model="res.groups">
+        <field name="name">Inventory Adjustment Manager</field>
+        <!-- <field name="category_id" ref="base.module_category_inventory"/> -->
+    </record>
+
+    <!-- <record id="group_fp_production_user_x" model="res.groups">
+        <field name="name">Manufactring FP User</field>
+    </record>
+
+    <record id="group_sfp_production_user_y" model="res.groups">
+        <field name="name">Manufactring SFP User</field>
+    </record> -->
+
+    <record id="group_production_user" model="res.groups">
+        <field name="name">Production Configrations User</field>
+    </record>
+
+    <record id="group_mo_delay_notification" model="res.groups">
+        <field name="name">MO Delay Notification</field>
+    </record>
+
+    <record id="group_release_material_delay_notification" model="res.groups">
+        <field name="name">Release Material Delay Notification</field>
+    </record>
+
+    <record id="group_material_requisition_delay_notification" model="res.groups">
+        <field name="name">Material Requisition Delay Notification</field>
+    </record>
+
+    <record id="group_material_return_delay_notification" model="res.groups">
+        <field name="name">Material Return Delay Notification</field>
+    </record>
+
+    <record id="group_shift_release_delay_notification" model="res.groups">
+        <field name="name">Shift Release Delay Notification</field>
+    </record>
+
+    <!-- <record id="group_rm_product_user" model="res.groups">
+        <field name="name">Material Requisition RM User</field>
+    </record>
+    <record id="group_pm_product_user" model="res.groups">
+        <field name="name">Material Requisition PM User</field>
+    </record>
+    <record id="group_sf_product_user" model="res.groups">
+        <field name="name">Material Requisition SF User</field>
+    </record>
+
+    <record id="group_reconcile_user" model="res.groups">
+        <field name="name">Reconciliation User</field>
+    </record> -->
+</odoo>

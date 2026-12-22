@@ -1,0 +1,1 @@
+from . import job_applicant_receiver

@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="ks_aupl_agrrement_report_paperformat" model="report.paperformat">
+            <field name="name">AUPL Agreement pdf report Format</field>
+            <field name="format">A4</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">20</field>
+            <field name="margin_bottom">32</field>
+            <field name="margin_left">7</field>
+            <field name="margin_right">7</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">63</field>
+            <field name="dpi">89</field>
+        </record>
+
+        <record id="action_report_aupl_agreement" model="ir.actions.report">
+            <field name="name">AUPL Agreement </field>
+            <field name="model">sale.order</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">ks_aupl_custom.report_aupl_agreement_pdf</field>
+            <field name="report_file">ks_aupl_custom.report.aupl_agreement_template</field>
+            <field name="print_report_name">'AUPL Agreement - %s' % object.name</field>
+            <field name="binding_model_id" ref="sale.model_sale_order"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="ks_aupl_custom.ks_aupl_agrrement_report_paperformat"/>
+        </record>
+
+        <record id="report_action_aupl_moulding_and_precaution" model="ir.actions.report">
+            <field name="name">AUPL Moulding Precaution</field>
+            <field name="model">sale.order</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">ks_aupl_custom.report_aupl_moulding_and_precaution</field>
+            <field name="report_file">ks_aupl_custom.report.report_aupl_moulding_and_precaution</field>
+            <field name="print_report_name">'AUPL Moulding Precaution'</field>
+            <field name="binding_model_id" ref="sale.model_sale_order"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="ks_aupl_custom.ks_aupl_agrrement_report_paperformat"/>
+        </record>
+
+        <record id="ks_material_gate_pass_paperformat" model="report.paperformat">
+            <field name="name">AUPL material gate pass pdf report Format</field>
+            <field name="format">A4</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">3</field>
+            <field name="margin_bottom">7</field>
+            <field name="margin_left">7</field>
+            <field name="margin_right">7</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">63</field>
+            <field name="dpi">90</field>
+        </record>
+
+        <record id="action_report_aupl_material_gate_pass" model="ir.actions.report">
+            <field name="name">Material Gate Pass</field>
+            <field name="model">stock.picking</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">ks_aupl_custom.report_material_gate_pass_document</field>
+            <field name="report_file">ks_aupl_custom.report_material_gate_pass_document</field>
+            <field name="print_report_name">'AUPL Material Gate Pass - %s' % object.name</field>
+            <field name="binding_model_id" ref="stock.model_stock_picking"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="ks_aupl_custom.ks_material_gate_pass_paperformat"/>
+        </record>
+
+        <record id="ks_aupl_invoice_report_paperformat" model="report.paperformat">
+            <field name="name">AUPL Invoice</field>
+            <field name="format">A4</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">3</field>
+            <field name="margin_bottom">7</field>
+            <field name="margin_left">7</field>
+            <field name="margin_right">7</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">63</field>
+            <field name="dpi">90</field>
+        </record>
+        <record id="ks_aupl_report_paperformat" model="report.paperformat">
+             <field name="name">A4 Aupl</field>
+            <field name="default" eval="True" />
+            <field name="format">A4</field>
+            <field name="page_height">0</field>
+            <field name="page_width">0</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">50</field>
+            <field name="margin_bottom">20</field>
+            <field name="margin_left">7</field>
+            <field name="margin_right">7</field>
+            <field name="header_line" eval="False" />
+            <field name="header_spacing">40</field>
+            <field name="dpi">90</field>
+        </record>
+        <record id="action_report_aupl_quotation_report" model="ir.actions.report">
+            <field name="name">AUPL Quotation</field>
+            <field name="model">sale.order</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">ks_aupl_custom.report_aupl_quotation</field>
+            <field name="report_file">ks_aupl_custom.report_aupl_quotation</field>
+            <field name="print_report_name">'AUPL Quotation - %s' % object.name</field>
+            <field name="binding_model_id" ref="sale.model_sale_order"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="ks_aupl_custom.ks_aupl_report_paperformat"/>
+        </record>
+        <record id="action_report_aupl_delivery_report" model="ir.actions.report">
+            <field name="name">AUPL Delivery Challan</field>
+            <field name="model">account.move</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">ks_aupl_custom.report_aupl_delivery_note</field>
+            <field name="report_file">ks_aupl_custom.report_aupl_delivery_note</field>
+            <field name="print_report_name">'AUPL Delivery Note - %s' % object.name</field>
+            <field name="binding_model_id" ref="account.model_account_move"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="ks_aupl_custom.ks_aupl_report_paperformat"/>
+        </record>
+        <record id="action_report_aupl_e_invoice_report" model="ir.actions.report">
+            <field name="name">AUPL E Invoice</field>
+            <field name="model">account.move</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">ks_aupl_custom.report_aupl_e_invoice</field>
+            <field name="report_file">ks_aupl_custom.report_aupl_e_invoice</field>
+            <field name="print_report_name">'AUPL E Invoice - %s' % object.name</field>
+            <field name="binding_model_id" ref="account.model_account_move"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="ks_aupl_custom.ks_aupl_report_paperformat"/>
+        </record>
+        <record id="action_report_aupl_job_order_invoice" model="ir.actions.report">
+            <field name="name">AUPL Job Order Invoice</field>
+            <field name="model">account.move</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">ks_aupl_custom.report_aupl_job_work_invoice</field>
+            <field name="report_file">ks_aupl_custom.report_aupl_job_work_invoice</field>
+            <field name="print_report_name">'AUPL Job Order Invoice - %s' % object.name</field>
+            <field name="binding_model_id" ref="account.model_account_move"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="ks_aupl_custom.ks_aupl_invoice_report_paperformat"/>
+        </record>
+        <record id="action_report_aupl_self_production_invoice" model="ir.actions.report">
+            <field name="name">AUPL Self Production Invoice</field>
+            <field name="model">account.move</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">ks_aupl_custom.report_aupl_self_production_invoice</field>
+            <field name="report_file">ks_aupl_custom.report_aupl_self_production_invoice</field>
+            <field name="print_report_name">'AUPL Self Production Invoice - %s' % object.name</field>
+<!--            <field name="binding_model_id" ref="account.model_account_move"/>-->
+<!--            <field name="binding_type">report</field>-->
+            <field name="paperformat_id" ref="ks_aupl_custom.ks_aupl_invoice_report_paperformat"/>
+        </record>
+
+        <record id="action_report_aupl_goods_receipt_note" model="ir.actions.report">
+            <field name="name">AUPL GRN</field>
+            <field name="model">stock.picking</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">ks_aupl_custom.report_goods_receipt_note</field>
+            <field name="report_file">ks_aupl_custom.report_goods_receipt_note</field>
+            <field name="print_report_name">'AUPL GRN'</field>
+            <field name="binding_model_id" ref="stock.model_stock_picking"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="ks_aupl_custom.ks_material_gate_pass_paperformat"/>
+        </record>
+
+
+        <record id="action_report_aupl_reconciliation_report" model="ir.actions.report">
+            <field name="name">AUPL Stock Reconciliation report</field>
+            <field name="model">account.move</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">ks_aupl_custom.report_aupl_reconciliation_report</field>
+            <field name="report_file">ks_aupl_custom.report_aupl_reconciliation_report</field>
+            <field name="print_report_name">'AUPL Stock Reconciliation Report - %s' % object.name</field>
+            <field name="binding_model_id" ref="account.model_account_move"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="ks_aupl_custom.ks_aupl_report_paperformat"/>
+        </record>
+
+        <record id="action_report_aupl_coa_inspection_report" model="ir.actions.report">
+            <field name="name">COA</field>
+            <field name="model">stock.move.line</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">ks_aupl_custom.report_invoice_pre_dispatch_inspection</field>
+            <field name="report_file">ks_aupl_custom.report_invoice_pre_dispatch_inspection</field>
+            <field name="print_report_name">'AUPL COA Inspection'</field>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="ks_aupl_custom.ks_aupl_agrrement_report_paperformat"/>
+        </record>
+
+        <record id="action_report_aupl_coa_inspection_invoice_report" model="ir.actions.report">
+            <field name="name">COA Invoice Report</field>
+            <field name="model">account.move.line</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">ks_aupl_custom.report_invoice_coa_inspection</field>
+            <field name="report_file">ks_aupl_custom.report_invoice_coa_inspection</field>
+            <field name="print_report_name">'AUPL COA Inspection Invoice'</field>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="ks_aupl_custom.ks_aupl_agrrement_report_paperformat"/>
+        </record>
+         <record id="action_report_aupl_proforma_invoice" model="ir.actions.report">
+            <field name="name">AUPL Pro forma Invoice</field>
+            <field name="model">sale.order</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">ks_aupl_custom.report_aupl_proforma_invoice</field>
+            <field name="report_file">ks_aupl_custom.report_aupl_proforma_invoice</field>
+            <field name="print_report_name">'AUPL Pro forma Invoice - %s' % object.name</field>
+            <field name="binding_model_id" ref="sale.model_sale_order"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="ks_aupl_custom.ks_aupl_report_paperformat"/>
+        </record>
+
+        <record id="aupl_label_paperformat" model="report.paperformat">
+            <field name="name">AUPL label paper</field>
+            <field name="format">custom</field>
+            <field name="orientation">Portrait</field>
+            <field name="page_height">43</field>
+            <field name="page_width">62</field>
+            <field name="margin_top">1</field>
+            <field name="margin_bottom">1</field>
+            <field name="margin_left">0</field>
+            <field name="margin_right">0</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">0</field>
+            <field name="dpi">90</field>
+        </record>
+        <record id="action_report_picking_packages_aupl" model="ir.actions.report">
+            <field name="name">AUPL Packages</field>
+            <field name="model">stock.picking</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">ks_aupl_custom.report_picking_packages_aupl</field>
+            <field name="report_file">ks_aupl_custom.report_picking_packages_aupl</field>
+            <field name="print_report_name">'AUPL Packages - %s' % (object.name)</field>
+<!--            <field name="binding_model_id" ref="model_stock_picking"/>-->
+<!--            <field name="binding_type">report</field>-->
+            <field name="paperformat_id" ref="ks_aupl_custom.aupl_label_paperformat"/>
+            <field name="groups_id" eval="[Command.link(ref('stock.group_tracking_lot'))]"/>
+        </record>
+
+
+    </data>
+</odoo>

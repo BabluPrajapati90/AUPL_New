@@ -1,0 +1,40 @@
+<odoo>
+    <data>
+        <!-- Only this group has access to the Employee Bonus module -->
+        <record id="group_employee_bonus_manager" model="res.groups">
+            <field name="name">Bonus Manager</field>
+            <field name="category_id" ref="base.module_category_human_resources"/>
+            <field name="implied_ids" eval="[(4, ref('hr_payroll.group_hr_payroll_user'))]"/>
+        </record>
+
+        <record id="access_employee_bonus" model="ir.model.access">
+            <field name="name">employee.bonus access</field>
+            <field name="model_id" ref="model_employee_bonus"/>
+            <field name="group_id" ref="group_employee_bonus_manager"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
+        </record>
+
+        <record id="access_employee_bonus_line" model="ir.model.access">
+            <field name="name">employee.bonus.line access</field>
+            <field name="model_id" ref="model_employee_bonus_line"/>
+            <field name="group_id" ref="group_employee_bonus_manager"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
+        </record>
+
+        <record id="access_employee_bonus_sub_line" model="ir.model.access">
+            <field name="name">employee.bonus.sub.line access</field>
+            <field name="model_id" ref="model_employee_bonus_sub_line"/>
+            <field name="group_id" ref="group_employee_bonus_manager"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
+        </record>
+    </data>
+</odoo>

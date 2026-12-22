@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_delnex_shift_user,delnex_shift_user,model_delnex_shift,,1,1,1,1
+access_delnex_shift_wiz_user,delnex_shift_wiz_user,model_delnex_shift_wiz,,1,1,1,1

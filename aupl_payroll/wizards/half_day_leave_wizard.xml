@@ -1,0 +1,96 @@
+<odoo>
+    <record id="view_hr_employee_half_day_list" model="ir.ui.view">
+        <field name="name">hr.employee.half.day.list</field>
+        <field name="model">hr.employee</field>
+        <field name="priority" eval="1000"/>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="biometric_no"/>
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="job_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_half_day_leave_wizard_form" model="ir.ui.view">
+        <field name="name">half.day.leave.wizard.form</field>
+        <field name="model">half.day.leave.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Create Half Day Leaves">
+                <div class="alert alert-info oe_edit_only" role="alert" name="info_msg">
+                    Note: Both date from and date to are included in Time off generation.
+                    Select a department and/or job position to auto-fill the employee list;
+                    you can remove employees from the list before creating the leaves.
+                </div>
+                <group>
+                    <group string="Period &amp; Filters">
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="department_id"/>
+                        <field name="job_id"/>
+                        <field name="employee_count"/>
+                    </group>
+                    <group string="Time Off &amp; Options">
+                        <field name="leave_type_id"/>
+                        <field name="request_period"/>
+                        <field name="description" placeholder="e.g. Factory maintenance shutdown"/>
+                        <field name="skip_week_off"/>
+                        <field name="skip_holiday" readonly="1" invisible="1"/>
+                        <field name="skip_existing_leave" readonly="1" invisible="1"/>
+                        <field name="skip_with_attendance" readonly="1" invisible="1"/>
+                    </group>
+                </group>
+                <notebook>
+                    <page string="Employees" name="employees">
+                        <field name="employee_ids" nolabel="1" widget="many2many"
+                               context="{'tree_view_ref': 'aupl_payroll.view_hr_employee_half_day_list'}"/>
+                    </page>
+                </notebook>
+                <footer>
+                    <button string="Create Half Day Leaves"
+                            type="object"
+                            name="action_create_half_day_leaves"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_half_day_leave_result_wizard_form" model="ir.ui.view">
+        <field name="name">half.day.leave.result.wizard.form</field>
+        <field name="model">half.day.leave.result.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Half Day Leave Result">
+                <group>
+                    <field name="created_count"/>
+                </group>
+                <field name="skipped_line_ids" nolabel="1">
+                    <tree string="Skipped Days" create="0" edit="0" delete="0">
+                        <field name="biometric_no"/>
+                        <field name="employee_id"/>
+                        <field name="date"/>
+                        <field name="reason"/>
+                    </tree>
+                </field>
+                <footer>
+                    <button string="Close" class="btn-primary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_half_day_leave_wizard" model="ir.actions.act_window">
+        <field name="name">Half Day Leave</field>
+        <field name="res_model">half.day.leave.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_half_day_leave_wizard"
+              name="Half Day Leave"
+              parent="hr_holidays.menu_hr_holidays_management"
+              action="action_half_day_leave_wizard"
+              groups="hr.group_hr_user"/>
+</odoo>

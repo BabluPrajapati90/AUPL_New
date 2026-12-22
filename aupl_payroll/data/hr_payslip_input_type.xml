@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data noupdate="1">
+        <record id="input_salary_advance_cash" model="hr.payslip.input.type">
+            <field name="name">Salary Advance Cash</field>
+            <field name="code">SALARY_ADV_CSH</field>
+            <field name="country_id" ref="base.in"/>
+            <field name="struct_ids" eval="[(4, ref('aupl_payroll.aupl_payroll_employee_salary_structure'))]"/>
+        </record>
+
+        <record id="input_salary_advance_bank" model="hr.payslip.input.type">
+            <field name="name">Salary Advance Bank</field>
+            <field name="code">SALARY_ADV_BNK</field>
+            <field name="country_id" ref="base.in"/>
+            <field name="struct_ids" eval="[(4, ref('aupl_payroll.aupl_payroll_employee_salary_structure'))]"/>
+        </record>
+
+        <record id="input_salary_other_deductions" model="hr.payslip.input.type">
+            <field name="name">Other Deductions</field>
+            <field name="code">OTHR_DED</field>
+            <field name="country_id" ref="base.in"/>
+            <field name="struct_ids" eval="[(4, ref('aupl_payroll.aupl_payroll_employee_salary_structure'))]"/>
+        </record>
+        <record id="input_salary_income" model="hr.payslip.input.type">
+            <field name="name">Other Income</field>
+            <field name="code">OTHR_INC</field>
+            <field name="country_id" ref="base.in"/>
+            <field name="struct_ids" eval="[(4, ref('aupl_payroll.aupl_payroll_employee_salary_structure'))]"/>
+        </record>
+    </data>
+</odoo>

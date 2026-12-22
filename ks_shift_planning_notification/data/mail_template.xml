@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="email_template_shift_allocation_notification" model="mail.template">
+            <field name="name">Shift Allocation Notification</field>
+            <field name="model_id" ref="planning.model_planning_slot"/>
+            <field name="subject">Employees Without Allocated Shifts</field>
+            <field name="email_to">{{ ctx.get('email_to','') }}</field>
+            <field name="body_html" type="html">
+                <div style="font-family: Arial, sans-serif; font-size: 14px;">
+                    <p>Dear HR Manager,</p>
+                    <p>The following employees do not have shifts allocated from following dates:</p>
+                    <table style="border-collapse: collapse; width: 100%;">
+                        <tr style="background-color: #f2f2f2;">
+                            <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Sl No</th>
+                            <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Emp. Code</th>
+                            <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Employee Name</th>
+                            <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Current Shift</th>
+                            <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">UnAllocated Dates From</th>
+                        </tr>
+                        <t t-foreach="ctx['unallocated_data']" t-as="emp">
+                            <tr>
+                                <td style="border: 1px solid #ddd; padding: 8px;">
+                                    <span t-esc="emp['index']"/>
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 8px;">
+                                    <span t-esc="emp['barcode']"/>
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 8px;">
+                                    <span t-esc="emp['name']"/>
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 8px;">
+                                    <span t-esc="emp['current_shift']"/>
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 8px;">
+                                    <span t-esc="emp['unallocated_dates']"/>
+                                </td>
+                            </tr>
+                        </t>
+                    </table>
+                    <p>Please review and allocate shifts as needed.</p>
+                    <p>Best regards,<br/>HR System
+                    </p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="ks_aupl_custom.report_aupl_moulding_and_precaution">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <div>
+                        <table class="table">
+                            <thead>
+                                <th colspan="2">STEPS TO MINIMISE OIL/GREASE REJECTION IN MOULDED COMPONENTS
+                                </th>
+                            </thead>
+                            <thead>
+                                <th>S.NO</th>
+                                <th>DESCRIPTION</th>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>A.</td>
+                                    <td>Use hand gloves to handle the product and change gloves when they become
+                                        dirty.
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>B.</td>
+                                    <td>Do not use the silicone spray in mould. Also avoid using on side wise machines
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>C.</td>
+                                    <td>Wash hands with soap when needed .
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>D.</td>
+                                    <td>After power failure , scrap the first 5 start up shots .
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2"/>
+
+                                </tr>
+                                <tr>
+                                    <td>1</td>
+                                    <td>
+                                        Open mould ejector assembly and clean it with kerosene oil .
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>
+                                     Clean the ejector  assembly parts with  acetone/IPA using cotton.
+
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>
+                                      Verify the oil presence with white paper by rubbing on ejector pins, mould plates, hole etc. . If not ok  repeat step 1-2 times
+
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td>
+                                      Repeat the same steps to clean cavity side .
+ .
+                                    </td>
+                                </tr><tr>
+                                    <td>5</td>
+                                    <td>
+                                       Load the mould on the machine and do not use grease on sprue bush during machine nozzle alignment.
+
+                                    </td>
+                                </tr><tr>
+                                    <td>6</td>
+                                    <td>
+                                       Run the mould 25 to 30 minutes with out opening the cooling water.
+
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>7</td>
+                                    <td>
+                                        Scrap the first 15 shots
+
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>8</td>
+                                    <td>
+                                        After 30 mins when the mould heats up check oil presence on ejector pins &amp; mould plates , core and cavity part with paper.  Clean with acetone / IPA using cotton.
+
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>9</td>
+                                    <td>
+                                        Clean the ejector, mould plates, core and cavity part, air vents regularly  in an interval of 3-4 hours and verify it using paper .
+
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>10</td>
+                                    <td>
+                                       If mould ejection mechanism  is automatic, then ensure that  components do not strike with the mould or machine parts during part ejection
+
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>11</td>
+                                    <td>
+                                        Open mould ejector assembly and clean it with kerosene oil .
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>12</td>
+                                    <td>
+                                       Ensure that components should not strike with guide pillar etc. when removing components from moulds .
+
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="ks_aupl_custom.report_aupl_agreement_pdf">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <div t-if="doc.job_type=='job_work'" class="text-decoration-underline mb-3 fw-bold text-center">
+                        JOB WORK AGREEMENT
+                    </div>
+                    <div t-else="" class="text-decoration-underline mb-3 fw-bold text-center">
+                        SALE AGREEMENT COPY
+                    </div>
+                    <t t-esc="doc.top_content"/>
+                    <div style="text-align: center;" class="fw-bold">
+                        <b>NOW IT IS MUTUALLY AGREED BETWEEN THE PARTIES AS UNDER:</b>
+                    </div>
+                    <br/>
+                    <style>
+                        ol li{
+                        line-height: 1.6;
+                        }
+                    </style>
+
+                    <div>
+                        <div >
+                            <b>Procedure</b>
+                            <t t-esc="doc.procedure"/>
+                        </div>
+                        <div >
+                            <b>Scheduling</b>
+                            <t t-esc="doc.scheduling"/>
+                        </div>
+                        <div >
+                            <b>Rejection</b>
+                            <t t-esc="doc.rejection"/>
+                        </div>
+                        <div >
+                            <b>Complaints and Debit notes</b>
+                            <t t-esc="doc.complaint_and_debit"/>
+                        </div>
+                        <div >
+                            <b>Payment</b>
+                            <t t-esc="doc.payment_terms"/>
+                        </div>
+                        <div >
+                            <b>Jurisdiction</b>
+                            <ol>
+                                <li>All transactions are subject to the jurisdiction of Delhi court.</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p style="text-indent: 2em; line-height: 1.5;">
+                            IN WITNESS WHEREOF the parties have signed and delivered the agreement as under on the date,
+                            month and year herein above written:
+                        </p>
+                        <p>
+                            <b>The Parties have Signed and delivered the agreement as under –
+                            </b>
+                        </p>
+                    </div>
+                    <div>
+                        <div class="row fw-bold mb-5">
+
+                            <div class="col-auto">
+                                <span>For M/s</span>
+                            </div>
+                            <div class="col-auto">
+                                <span>For Aadinath Uvpack Pvt Ltd</span>
+                            </div>
+                        </div>
+                        <div class="row fw-bold mb-5">
+
+                            <div class="col-auto">
+                                <span class="me-5">(</span>
+                                <span>)</span>
+                            </div>
+                            <div class="col-auto">
+                                <div>(Saurabh Jain)</div>
+                                <div>Director</div>
+                            </div>
+
+                        </div>
+                        <div class="row fw-bold mb-5">
+
+                            <div class="col-auto">
+                                1. ______________
+                            </div>
+                            <div class="col-auto ">
+                                2. _______________
+                            </div>
+
+                        </div>
+                    </div>
+
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

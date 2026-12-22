@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Wizard Form -->
+    <record id="view_jobwork_sales_reconciliation_wizard" model="ir.ui.view">
+        <field name="name">jobwork.sales.reconciliation.wizard.form</field>
+        <field name="model">jobwork.sales.reconciliation.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Job Work Sales Reconciliation">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="customer_id" options="{'no_create': True, 'no_create_edit': True, 'no_open': True}"/>
+                            <field name="show_linked_sfg"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_generate_report" string="Generate" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Wizard Action -->
+    <record id="action_jobwork_sales_reconciliation_wizard" model="ir.actions.act_window">
+        <field name="name">Job Work Sales Reconciliation</field>
+        <field name="res_model">jobwork.sales.reconciliation.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Line Tree View -->
+    <record id="view_jobwork_sales_reconciliation_line_tree" model="ir.ui.view">
+        <field name="name">jobwork.sales.reconciliation.line.tree</field>
+        <field name="model">jobwork.sales.reconciliation.line</field>
+        <field name="arch" type="xml">
+            <tree string="Job Work Sales Reconciliation" create="false" edit="false" delete="false"
+                  class="o_jobwork_sales_reconciliation_tree" js_class="jobwork_sales_reconciliation_dashboard_list">
+                <field name="product_id" optional="show" options="{'no_open': False}"/>
+                <field name="product_uom_id" optional="show" string="UOM"/>
+                <field name="initial_qty" decoration-bf="1" optional="show" sum="Total" class="jobwork-sales-col-incoming"/>
+                <field name="incoming_qty" decoration-bf="1" optional="show" sum="Total" class="jobwork-sales-col-incoming"/>
+                <field name="sfg_consumed_qty" optional="show" sum="Total" class="jobwork-sales-col-incoming"/>
+                <field name="ok_produced_qty" optional="hide" sum="Total" class="jobwork-sales-col-production"/>
+                <field name="rejected_produced_qty" optional="hide" sum="Total" class="jobwork-sales-col-production"/>
+                <field name="untraced_qty" optional="hide" sum="Total" class="jobwork-sales-col-production"/>
+                <field name="ok_qty" optional="show" sum="Total" class="jobwork-sales-col-outgoing"/>
+                <field name="rejected_qty" optional="show" sum="Total" class="jobwork-sales-col-rejected"/>
+                <field name="outgoing_qty" decoration-bf="1" optional="show" sum="Total" class="jobwork-sales-col-outgoing"/>
+                <field name="rejection_pct" optional="show" widget="percentage" class="jobwork-sales-col-production"/>
+                <field name="sfg_balance" decoration-bf="1" optional="show" sum="Total" class="jobwork-sales-col-balance"/>
+                <field name="fg_balance" decoration-bf="1" optional="show" sum="Total" class="jobwork-sales-col-balance"/>
+                <field name="actual_balance" decoration-bf="1" optional="show" sum="Total" class="jobwork-sales-col-balance"/>
+                <field name="expected_balance" decoration-bf="1" optional="show" sum="Total" class="jobwork-sales-col-balance"/>
+                <field name="variance_balance" decoration-bf="1" optional="show" sum="Total" class="jobwork-sales-col-balance"/>
+                <field name="rejected_balance" decoration-bf="1" optional="hide" sum="Total" class="jobwork-sales-col-balance"/>
+                <field name="untraced_balance" decoration-bf="1" optional="hide" sum="Total" class="jobwork-sales-col-balance"/>
+                <field name="total_balance" decoration-bf="1" optional="show" sum="Total" class="jobwork-sales-col-balance"/>
+                <field name="notes" optional="show"/>
+                <field name="so_count" optional="hide"/>
+                <button name="action_open_product" title="Open Product" type="object" icon="fa-external-link"
+                        groups="sales_team.group_sale_salesman"/>
+                <button name="action_show_move_lines" title="Moves" type="object" icon="fa-exchange"
+                        groups="sales_team.group_sale_salesman"/>
+                <button name="action_view_details" title="View Details" type="object" icon="fa-list-alt"
+                        groups="sales_team.group_sale_salesman"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Line Search View -->
+    <record id="view_jobwork_sales_reconciliation_line_search" model="ir.ui.view">
+        <field name="name">jobwork.sales.reconciliation.line.search</field>
+        <field name="model">jobwork.sales.reconciliation.line</field>
+        <field name="arch" type="xml">
+            <search string="Job Work Sales Reconciliation">
+                <field name="product_id"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_product" string="Product" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Line Action -->
+    <record id="action_jobwork_sales_reconciliation_line_tree" model="ir.actions.act_window">
+        <field name="name">Job Work Sales Reconciliation Lines</field>
+        <field name="res_model">jobwork.sales.reconciliation.line</field>
+        <field name="view_mode">tree</field>
+        <field name="search_view_id" ref="view_jobwork_sales_reconciliation_line_search"/>
+    </record>
+
+    <!-- Detail Tree View -->
+    <record id="view_jobwork_sales_reconciliation_detail_tree" model="ir.ui.view">
+        <field name="name">jobwork.sales.reconciliation.detail.tree</field>
+        <field name="model">jobwork.sales.reconciliation.detail</field>
+        <field name="arch" type="xml">
+            <tree string="SO Details" create="false" edit="false" delete="false"
+                  decoration-success="movement_type in ('SFG Received', 'OK Produced')"
+                  decoration-danger="movement_type in ('SFG Consumed', 'OK Delivered', 'Rejected Delivered')"
+                  decoration-muted="movement_type == 'Untraced'"
+                  decoration-warning="movement_type == 'Rejected Produced'">
+                <field name="so_name" optional="show"/>
+                <field name="customer_id" optional="hide"/>
+                <field name="order_date" optional="show"/>
+                <field name="order_qty" optional="show" sum="Total"/>
+                <field name="movement_date"/>
+                <field name="movement_type"/>
+                <field name="document_ref"/>
+                <field name="in_qty" sum="Total" class="jobwork-sales-received-qty"
+                       decoration-success="in_qty &gt; 0"/>
+                <field name="out_qty" sum="Total" class="jobwork-sales-delivered-qty"
+                       decoration-danger="out_qty &gt; 0"/>
+                <field name="lot_info" optional="show"/>
+                <field name="running_balance" sum="Total"/>
+                <button name="action_open_so" title="Open SO" type="object" icon="fa-external-link"
+                        groups="sales_team.group_sale_salesman"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Sales Menu -->
+    <menuitem id="menu_jobwork_sales_reconciliation"
+              name="Job Work Sales Reconciliation"
+              parent="sale.menu_sale_report"
+              action="action_jobwork_sales_reconciliation_wizard"
+              sequence="120"/>
+
+</odoo>

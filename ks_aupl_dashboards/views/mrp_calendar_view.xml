@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_production_calendar_dashboard" model="ir.ui.view">
+                <field name="name">mrp.production.calendar.dashboard</field>
+                <field name="model">mrp.production</field>
+                <field name="arch" type="xml">
+                    <calendar date_start="date_start" date_stop="date_finished"
+                              string="Manufacturing Orders" event_limit="5" quick_create="0">
+                        <field name="user_id" avatar_field="avatar_128"/>
+                        <field name="product_id"/>
+                        <field name="product_qty"/>
+                        <field name="origin"/>
+                    </calendar>
+                </field>
+        </record>
+        <record id="view_production_calendar_inherit" model="ir.ui.view">
+                <field name="name">mrp.production.calendar.inherit</field>
+                <field name="model">mrp.production</field>
+                <field name="inherit_id" ref="mrp.view_production_calendar"/>
+                <field name="arch" type="xml">
+                    <field name="product_qty" position="after">
+                        <field name="origin"/>
+                    </field>
+                </field>
+        </record>
+
+
+        <record id="action_mrp_production_calendar_view" model="ir.actions.act_window">
+            <field name="name">Production Calendar</field>
+            <field name="res_model">mrp.production</field>
+            <field name="view_mode">calendar</field>
+            <field name="domain">[('state','!=','cancel')]</field>
+            <field name="view_id" ref="view_production_calendar_dashboard"/>
+        </record>
+
+        <menuitem id="menu_mrp_production_calendar_dashboard"
+              name="Production Calendar"
+              parent="ks_aupl_dashboards.menu_mrp_production_dashboard_aupl"
+              action="action_mrp_production_calendar_view"
+              />
+
+    <!-- Sale order line view UV Projection Calendar-->
+     <record id="view_sale_line_calendar_dashboard" model="ir.ui.view">
+                <field name="name">mrp.production.calendar.dashboard</field>
+                <field name="model">sale.order.line</field>
+                <field name="arch" type="xml">
+                    <calendar date_start="mo_schedule_date" date_stop="mo_schedule_date"
+                              string="UV Projection Calendar" create="0" event_limit="5" quick_create="0">
+                        <field name="product_template_id"/>
+                        <field name="product_uom_qty"/>
+                        <field name="mo_schedule_date"/>
+                    </calendar>
+                </field>
+        </record>
+
+    <record id="action_sale_line_calendar_view" model="ir.actions.act_window">
+        <field name="name">UV Projection Calendar</field>
+        <field name="res_model">sale.order.line</field>
+        <field name="view_mode">calendar,form</field>
+        <field name="domain">[('hide_on_sale_calender','=',False)]</field>
+        <field name="view_id" ref="view_sale_line_calendar_dashboard"/>
+    </record>
+
+
+        <menuitem id="menu_sale_line_calendar_dashboard"
+              name="UV Projection Calender"
+              parent="ks_aupl_dashboards.menu_mrp_production_dashboard_aupl"
+              action="action_sale_line_calendar_view"
+              />
+    <!-- Sale order line view IM Projection Calendar-->
+    <record id="view_sale_line_calendar_dashboard_im" model="ir.ui.view">
+                <field name="name">im.projection.calendar.dashboard</field>
+                <field name="model">sale.order.line</field>
+                <field name="arch" type="xml">
+                    <calendar date_start="im_mo_schedule_date" date_stop="im_mo_schedule_date"
+                              string="IM Projection Calendar" event_limit="5" quick_create="0" create="0">
+                        <field name="product_template_id"/>
+                        <field name="product_uom_qty"/>
+                        <field name="im_mo_schedule_date"/>
+                    </calendar>
+                </field>
+        </record>
+
+        <record id="action_sale_line_calendar_view_im" model="ir.actions.act_window">
+            <field name="name">IM Projection Calendar</field>
+            <field name="res_model">sale.order.line</field>
+            <field name="view_mode">calendar,form</field>
+            <field name="domain">[('hide_on_sale_calender','=',False)]</field>
+             <field name="view_id" ref="view_sale_line_calendar_dashboard_im"/>
+        </record>
+
+
+        <menuitem id="menu_sale_line_calendar_dashboard_im"
+              name="IM Projection Calender"
+              parent="ks_aupl_dashboards.menu_mrp_production_dashboard_aupl"
+              action="action_sale_line_calendar_view_im"
+        />
+    </data>
+</odoo>

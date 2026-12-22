@@ -1,0 +1,87 @@
+th.o_column_sortable {
+    max-width: none !important;
+    min-width: 0 !important;
+}
+
+// Jobwork Reconciliation column group colors
+.o_jobwork_reconciliation_tree {
+    th.jobwork-col-incoming,
+    td.jobwork-col-incoming {
+        background-color: rgba(212, 237, 218, 0.35) !important;
+    }
+    th.jobwork-col-uv,
+    td.jobwork-col-uv {
+        background-color: rgba(255, 243, 205, 0.35) !important;
+    }
+    th.jobwork-col-dispatch,
+    td.jobwork-col-dispatch {
+        background-color: rgba(204, 229, 255, 0.35) !important;
+    }
+    th.jobwork-col-balance,
+    td.jobwork-col-balance {
+        background-color: rgba(255, 228, 230, 0.35) !important;
+    }
+}
+
+// Jobwork Sales Reconciliation column group colors
+.o_jobwork_sales_reconciliation_tree {
+    // 1. Input (green)
+    th.jobwork-sales-col-incoming,
+    td.jobwork-sales-col-incoming {
+        background-color: rgba(212, 237, 218, 0.35) !important;
+    }
+    // 2. Production (purple)
+    th.jobwork-sales-col-production,
+    td.jobwork-sales-col-production {
+        background-color: rgba(232, 218, 239, 0.35) !important;
+    }
+    // 3. Outgoing (blue)
+    th.jobwork-sales-col-outgoing,
+    td.jobwork-sales-col-outgoing {
+        background-color: rgba(204, 229, 255, 0.35) !important;
+    }
+    // 4. Rejected (red)
+    th.jobwork-sales-col-rejected,
+    td.jobwork-sales-col-rejected {
+        background-color: rgba(255, 228, 230, 0.35) !important;
+    }
+    // 5. Balance (yellow)
+    th.jobwork-sales-col-balance,
+    td.jobwork-sales-col-balance {
+        background-color: rgba(255, 243, 205, 0.35) !important;
+    }
+
+    // Bold headers for all group columns
+    th.jobwork-sales-col-incoming,
+    th.jobwork-sales-col-production,
+    th.jobwork-sales-col-outgoing,
+    th.jobwork-sales-col-rejected,
+    th.jobwork-sales-col-balance {
+        font-weight: bold !important;
+    }
+}
+
+// Detail window quantity colors
+.jobwork-sales-received-qty {
+    color: #198754 !important; // Bootstrap success green
+    font-weight: 500;
+}
+
+.jobwork-sales-delivered-qty {
+    color: #dc3545 !important; // Bootstrap danger red
+    font-weight: 500;
+}
+
+// IM Material Reconciliation alternating row colors per MO
+.o_mrp_material_reconciliation_tree {
+    tbody tr.o_mrp_group_yellow td {
+        background-color: rgba(255, 249, 230, 0.55) !important;
+    }
+    tbody tr.o_mrp_group_blue td {
+        background-color: rgba(230, 243, 255, 0.55) !important;
+    }
+    tbody tr.o_mrp_group_total td {
+        background-color: rgba(232, 232, 232, 0.75) !important;
+        font-weight: 600 !important;
+    }
+}

@@ -1,0 +1,624 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Employee Purchase Requisition view -->
+    <record id="requisition_action_im_requisition"
+            model="ir.actions.act_window">
+        <field name="name">IM Request/ Transfer</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">employee.purchase.requisition</field>
+        <field name="view_mode">tree,form,kanban</field>
+        <field name="domain">['|',('name','like','IM'),('requisition_type.code','like','IM')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new record!
+            </p>
+        </field>
+    </record>
+    <record id="requisition_action_uv_requisition"
+            model="ir.actions.act_window">
+        <field name="name">UV Request/ Transfer</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">employee.purchase.requisition</field>
+        <field name="view_mode">tree,form,kanban</field>
+        <field name="domain">['|',('name','like','UV'),('requisition_type.code','like','UV')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new record!
+            </p>
+        </field>
+    </record>
+    <record id="requisition_action_tr_requisition"
+            model="ir.actions.act_window">
+        <field name="name">TR Request/ Transfer</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">employee.purchase.requisition</field>
+        <field name="view_mode">tree,form,kanban</field>
+        <field name="domain">['|',('name','like','TR'),('requisition_type.code','like','TR')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new record!
+            </p>
+        </field>
+    </record>
+    <record id="requisition_action_mt_requisition"
+            model="ir.actions.act_window">
+        <field name="name">MT Request/ Transfer</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">employee.purchase.requisition</field>
+        <field name="view_mode">tree,form,kanban</field>
+        <field name="domain">[('requisition_type.code','in',['MT/MTN','MT/MRN'])]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new record!
+            </p>
+        </field>
+    </record>
+    <record id="requisition_action_fixture_requisition"
+            model="ir.actions.act_window">
+        <field name="name">Fixtures Request/ Transfer</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">employee.purchase.requisition</field>
+        <field name="view_mode">tree,form,kanban</field>
+        <field name="domain">[('requisition_type.code','in',['FX/MTN2','FX/MRN2','FX/MRN1','FX/MTN1'])]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new record!
+            </p>
+        </field>
+    </record>
+      <record id="requisition_action_om_requisition"
+            model="ir.actions.act_window">
+        <field name="name">OM Request/ Transfer</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">employee.purchase.requisition</field>
+        <field name="view_mode">tree,form,kanban</field>
+        <field name="domain">[('requisition_type.code','in',['OM/MRN','OM/MTN'])]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new record!
+            </p>
+        </field>
+    </record>
+    <record id="employee_purchase_requisition_action"
+            model="ir.actions.act_window">
+        <field name="name">Material Request/ Transfer</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">employee.purchase.requisition</field>
+        <field name="view_mode">tree,form,kanban</field>
+        <field name="context">{'search_default_store_state': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new record!
+            </p>
+        </field>
+    </record>
+    <record id="action_rejection_reason_wizard" model="ir.actions.act_window">
+        <field name="name">Rejection Reason</field>
+        <field name="res_model">rejection.reason.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="employee_purchase_requisition_view_form" model="ir.ui.view">
+        <field name="name">employee.purchase.requisition.view.form</field>
+        <field name="model">employee.purchase.requisition</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="check_pending_transfers" invisible="True"/>
+                <field name="is_mtn" invisible="True"/>
+                <div class="alert alert-warning oe_edit_only" role="alert" name="warning_check_pending_transfers"
+                     invisible="not check_pending_transfers">
+                    You have <strong><field name="check_pending_transfers"/></strong> pending transfers to process
+                </div>
+                <div class="alert alert-info oe_edit_only" role="alert" name="info_for_po"
+                     invisible="state != 'waiting_store_approval'">
+                    Please set correct Transfer type on line, Also you can split line of you have less than demand quantity
+                </div>
+
+                <header>
+                    <field name="state" widget='statusbar'
+                           statusbar_visible='new,waiting_store_approval,received'/>
+                    <button name="action_confirm_requisition"
+                            class="oe_highlight"
+                            invisible="do_quality or state != 'new'" string="Confirm"
+                            type="object"
+                            help="Submit to Department Approval"
+                            confirm="Are you sure you have entered quantities on lines for raw material?"
+                            groups="employee_purchase_requisition.employee_requisition_user"/>
+                    <button name="action_confirm_requisition"
+                            class="oe_highlight"
+                            invisible="state != 'quality'" string="Confirm QC"
+                            type="object"
+                            help="Quality Approve"
+                            groups='ks_aupl_custom.quality_users_group'/>
+                    <field name="hide_create_internal_transfer" invisible="1"/>
+                    <field name="is_user_id_a_log_user" invisible="1"/>
+                    <button name="create_internal_transfer"
+                            class="oe_highlight"
+                            invisible="state != 'approved' or hide_create_internal_transfer "
+                            string="Create Internal Transfer" type="object"
+                            help="To create internal transfer"
+                            groups="employee_purchase_requisition.employee_requisition_head"/>
+
+                    <button name="action_store_approval"
+                            class="oe_highlight"
+                            invisible="state != 'waiting_store_approval' or not is_user_id_a_log_user"
+                            string="Approve" type="object"
+                            confirm="Are you sure all lines are set. You will not be able to reset this operation"
+                            help="Approve purchase requisition,Submit for Approval for Requisition Head"
+                            groups="employee_purchase_requisition.employee_requisition_head"/>
+
+                    <!--                    <button name="action_move_to_po_state" type="object" string="Move to PO"-->
+                    <!--                            class="btn-primary"-->
+                    <!--                            invisible="state not in ['waiting_store_approval','picking_created']"-->
+                    <!--                            groups="employee_purchase_requisition.employee_requisition_head"/>-->
+                    <field name="hide_create_po_button" invisible="1"/>
+                    <button name="action_create_po"
+                            class="btn-info"
+                            invisible="state not in ['approved','picking_created','waiting_po_approval'] or hide_create_po_button"
+                            string="Create PO" type="object"
+                            help="Create PO Requisition"
+                            groups="employee_purchase_requisition.employee_requisition_manager"/>
+                    <button name="action_create_po"
+                            class="btn-primary"
+                            invisible="state not in ['approved','picking_created','waiting_po_approval']"
+                            string="Create PO" type="object"
+                            help="Create PO Requisition"
+                            groups="ks_aupl_custom.group_tool_room"/>
+
+                    <button name="action_department_cancel"
+                            class="btn-secondary"
+                            invisible="state != 'waiting_store_approval' or not is_user_id_a_log_user"
+                            string="Reject" type="object"
+                            help="Reject Purchase Requisition"
+                            groups="employee_purchase_requisition.employee_requisition_head"/>
+                    <button name="populate_coa_inspection_report"
+                            class="oe_highlight"
+                            string="Request Quality Check" type="object"
+                            invisible="not do_quality or state != 'new'"/>
+                     <button name="create_coa_line"
+                            class="oe_highlight"
+                            string="Update COA Line" type="object"
+                            invisible="has_coa or state != 'quality'"
+                            groups='ks_aupl_custom.quality_users_group'/>
+                    <!--                    <button name="action_head_approval" class="oe_highlight"-->
+                    <!--                            invisible="state != 'waiting_po_approval'"-->
+                    <!--                            string="PO Approve"-->
+                    <!--                            type="object"-->
+                    <!--                            help="Approve Purchase requisition"-->
+                    <!--                            groups="employee_purchase_requisition.employee_requisition_manager"/>-->
+                    <button name="action_head_cancel" class="btn-secondary"
+                            invisible="state != 'waiting_po_approval'"
+                            string="Reject"
+                            type="object"
+                            help="Reject Purchase Requisition"
+                            groups="employee_purchase_requisition.employee_requisition_manager"/>
+                    <!--                    <button name="action_create_purchase_order"-->
+                    <!--                            class="oe_highlight"-->
+                    <!--                            invisible="state != 'approved'"-->
+                    <!--                            string="Create Picking and PO"-->
+                    <!--                            type="object"-->
+                    <!--                            help="Create Picking/Purchase order"/>-->
+
+                    <field name="hide_show_receive_button" invisible="1"/>
+                    <button name="action_receive" class="oe_highlight"
+                            invisible="state not in ['order_created','picking_created'] or hide_show_receive_button"
+                            string="Receive"
+                            type="object" confirm="Are you sure you have received the materials?"
+                            groups="employee_purchase_requisition.employee_requisition_user"/>
+<!--                    <button name="action_receive" class="oe_highlight"-->
+<!--                            invisible="state not in ['order_created','picking_created']"-->
+<!--                            string="Receive"-->
+<!--                            type="object" confirm="Are you sure you have received All the materials?"-->
+<!--                            groups="ks_aupl_custom.group_tool_room"/>-->
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object"
+                                name="get_purchase_order"
+                                icon="fa-book"
+                                groups="purchase.group_purchase_user,employee_purchase_requisition.employee_requisition_manager"
+                                invisible="not purchase_count">
+                            <field string="Purchase Order"
+                                   name="purchase_count" widget="statinfo"/>
+                        </button>
+                        <button class="oe_stat_button" type="object"
+                                name="get_internal_transfer"
+                                icon="fa-truck"
+                                groups="stock.group_stock_user,employee_purchase_requisition.employee_requisition_head"
+                                invisible="not internal_transfer_count">
+                            <field string="Internal Transfer"
+                                   name="internal_transfer_count"
+                                   widget="statinfo"
+                            />
+                        </button>
+
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="New"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="has_coa" invisible="1"/>
+                            <field name="req_domain" invisible="1"/>
+                            <field name="requisition_type"
+                                   required="1" domain="req_domain"
+                                   options="{'no_edit': True, 'no_create': True, 'no_open': True}"
+                                   readonly="state != 'new'"/>
+
+                            <field name="request_by_user" readonly="1"
+                                   options="{'no_edit': True, 'no_create': True, 'no_open': True}"/>
+                            <field name="user_id" readonly="1" required="1"
+                                   options="{'no_edit': True, 'no_create': True, 'no_open': True}"/>
+
+                            <field name="source_location_id" readonly="1" options="{'no_edit': True, 'no_create': True, 'no_open': True}"/>
+                            <field name="destination_location_id" readonly="1" options="{'no_edit': True, 'no_create': True, 'no_open': True}"/>
+
+
+                            <field name="fg_transfer" invisible="1"/>
+                            <field name="fixture_transfer" invisible="1"/>
+                            <field name="status" required="(do_quality and state == 'quality') or (state == 'new' and fg_transfer and not do_quality)"
+                                   invisible="not fg_transfer"
+                                   readonly="state not in ['new','quality']"
+                                   options="{'no_edit': True, 'no_create': True, 'no_open': True}"/>
+                            <field name="checked_by_id" required="(do_quality and state == 'quality') or (state == 'new' and fg_transfer and not do_quality)"
+                                   invisible="not fg_transfer" readonly="state not in ['new','quality']"
+                                   options="{'no_edit': True, 'no_create': True, 'no_open': True}"/>
+                            <field name="approved_by_id" required="(do_quality and state == 'quality') or (state == 'new' and fg_transfer and not do_quality)"
+                                   domain="[('department_id.name','=','QUALITY')]"
+                                   invisible="not fg_transfer" readonly="state not in ['new','quality']"
+                                   options="{'no_edit': True, 'no_create': True, 'no_open': True}"/>
+                            <field name="packing_man_hours" invisible="not fg_transfer" />
+                            <field name="loading_unloading_man_hours" invisible="not fg_transfer" />
+
+
+                        </group>
+                        <group>
+                            <field name="requisition_date" readonly="state not in ['new']"/>
+                            <field name="receive_date" invisible="state != 'received'"/>
+                            <field name="requisition_deadline" readonly="state not in ['new']" required="1"/>
+<!--                            <field name="company_id" readonly="1" options="{'no_edit': True, 'no_create': True, 'no_open': True}"/>-->
+                            <field name="product_id" invisible="1"/>
+                            <field name="product_id" readonly="1" invisible="not product_id" options="{'no_edit': True, 'no_create': True, 'no_open': True}"/>
+                            <field name="product_qty" invisible="1"/>
+                            <field name="product_qty" readonly="1" invisible="not product_qty"/>
+                            <field name="ok_produced_fg" readonly="1" invisible="not fg_transfer"/>
+                            <field name="total_fg_scrap" readonly="1" invisible="not fg_transfer"/>
+                           
+                            <field name="mo_id" invisible="1" />
+                            <field name="service_color" readonly="1" options="{'no_edit': True, 'no_create': True, 'no_open': True}"/>
+                            <field name="mo_id" readonly="1" invisible="not mo_id"/>
+                            <field name="partner_id" options="{'no_edit': True, 'no_create': True, 'no_open': True}"/>
+                            <field name="mo_state" invisible="1"/>
+                            <field name="lot_number_id" options="{'no_edit': True, 'no_create': True, 'no_open': True}"/>
+                            <field name="coa_message" readonly="1" invisible="1" groups='ks_aupl_custom.quality_users_group'/>
+                            <field name="coa_attachment_ids" widget="many2many_binary" invisible="not do_quality" groups='ks_aupl_custom.quality_users_group'/>
+                            <field name="fg_transfer" invisible="True"/>
+                            <field name="do_quality" invisible="True"/>
+                            <field name="fixture_product_id" invisible="not fixture_product_id" options="{'no_edit': True, 'no_create': True, 'no_open': True}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Requisition Orders ">
+                            <button name="action_set_default_location" type="object"
+                                    string="Set Default Source Location" class="float-end btn-secondary"
+                                    confirm="It will set default source location as source location in all the requisition line"
+                                    help="It will set default source location as source location in all the requisition line"
+                                    groups="employee_purchase_requisition.employee_requisition_head"
+                                    invisible="state not in ['waiting_store_approval'] or not is_user_id_a_log_user "/>
+
+                            <field name="requisition_order_ids" context="{'default_product_id':product_id}">
+                                <tree editable="bottom">
+                                    <field name="state" column_invisible="True"/>
+                                    <field name="product_domain" column_invisible="True"/>
+                                    <field name="requisition_type" column_invisible="1"/>
+                                    <field name="is_mtn" column_invisible="1"/>
+                                    <field name="requisition_type"
+                                           readonly="state not in ['waiting_store_approval'] or not parent.is_user_id_a_log_user"
+                                           column_invisible="parent.state=='new' and not parent.is_user_id_a_log_user"
+                                           groups="employee_purchase_requisition.employee_requisition_head"/>
+                                    <field name="product_id" domain="product_domain"
+                                           options="{'no_open': True,'no_edit': True, 'no_create': True}"
+                                           readonly="state not in ['new','waiting_store_approval'] "/>
+                                    <!--                                           readonly="(state != 'new' and not parent.is_user_id_a_log_user) or (parent.is_user_id_a_log_user and state not in ['new','waiting_store_approval','approved'] )"/>-->
+                                    <button name="action_view_onhand_quantity"
+                                            type="object" icon="fa-cubes" title="on hand"
+                                            column_invisible="1"
+                                            groups="employee_purchase_requisition.employee_requisition_head"
+                                    />
+                                    <field name="remark" readonly="state not in ['new']"/>
+                                    <field name="src_domain" column_invisible="1"/>
+                                    <field name="source_location_id" invisible="requisition_type == 'purchase_order'"
+                                           domain="src_domain"
+                                           readonly="state not in ['waiting_store_approval'] or not parent.is_user_id_a_log_user"
+                                           required="state in ['waiting_store_approval','approved']"
+                                           groups="employee_purchase_requisition.employee_requisition_head"
+                                           options="{'no_create': True,'no_open': True,'no_edit': True }"
+                                           column_invisible="1"
+                                           force_save="1"/>
+                                    <field name="stock_quant_id" domain="src_domain"
+                                           string="Source/Lot"
+                                           context="{'material_requisition': 'Material Requisition'}"
+                                           readonly="state not in ['new', 'waiting_store_approval']"
+                                           required="state in ['new', 'waiting_store_approval', 'approved'] and requisition_type == 'internal_transfer' and is_mtn"
+                                           
+                                           invisible="requisition_type == 'purchase_order'"
+                                           options="{'no_create': True,'no_open': True,'no_edit': True }"
+                                           force_save="1"/>
+                                    <field name="description" readonly="state != 'new'" optional="hide"/>
+                                    <field name="demand_qty" sum="Total"  readonly="state not in ['new','waiting_store_approval']"
+                                           column_invisible="parent.fg_transfer"/>
+                                    <field name="quantity" sum="Total"
+                                           readonly="state not in ['new','waiting_store_approval']"/>
+
+
+
+                                     <field name="number_of_boxes" readonly="state not in ['new','waiting_store_approval','approved']" required="parent.fg_transfer"
+                                           column_invisible="not parent.fg_transfer"/>
+                                    <field name="qty_per_box"
+                                           column_invisible="not parent.fg_transfer" readonly="state not in ['new','waiting_store_approval','approved']"/>
+                                    <field name="product_uom_category_id" column_invisible="True"/>
+                                    <field name="uom" readonly="state not in ['new','waiting_store_approval']"
+                                           domain="[('category_id', '=', product_uom_category_id)]"
+                                           required="True" options="{'no_quick_create':True,'no_create_edit':True}"
+                                    />
+                                    <button name="make_split" type="object"
+                                            invisible="requisition_type == 'purchase_order'  or  demand_qty &lt;= quantity"
+                                            column_invisible="parent.fg_transfer or  not parent.is_user_id_a_log_user"
+                                            icon="fa-files-o" aria-label="Make Split" title="Split" class="float-end"
+                                             groups="employee_purchase_requisition.employee_requisition_head"
+                                    />
+                                    <field name="vendor_domain" column_invisible="1"/>
+                                    <field name="partner_id" domain="vendor_domain"
+                                           readonly="state not in ['approved','picking_created']"
+                                           required="requisition_type == 'purchase_order'"
+                                           column_invisible="parent.state=='new'"
+                                           invisible="requisition_type == 'internal_transfer'" options="{'no_quick_create':True,'no_create_edit':True}"
+                                           groups="employee_purchase_requisition.employee_requisition_manager,ks_aupl_custom.group_tool_room"/>
+                                    <field name="is_picking_created" column_invisible="True"/>
+                                    <button name="create_one_transfer" type="object" icon="fa-truck" class="btn-primary"
+                                            title="Create Internal Transfer"
+                                            invisible="requisition_type == 'internal_transfer' or parent.fg_transfer or parent.state != 'order_created'  or not parent.is_user_id_a_log_user or is_picking_created"
+                                             groups="employee_purchase_requisition.employee_requisition_head"
+                                    />
+                                    <button string="Labels" class="btn-primary" name="action_print_packaging_labels"
+                                    type="object" invisible="not parent.fg_transfer" icon="fa-download"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page name="coa_inspection_report" string="COA Inspection" invisible="not do_quality" groups='ks_aupl_custom.quality_users_group'>
+                            <field name="coa_inspection_ids">
+                                <tree  create="0">
+                                    <field name="product_id"/>
+                                    <field name="demanded_qty"/>
+                                    <field name="sample_size"/>
+                                    <field name="critical_val" string="Critical Defects(%)" readonly="1"/>
+                                    <field name="critical_no_of_defects"/>
+                                    <field name="major_val" string="Major Defects(%)" readonly="1"/>
+                                    <field name="major_no_of_defects"/>
+                                    <field name="minor_val" string="Minor Defects(%)" readonly="1"/>
+                                    <field name="minor_no_of_defects"/>
+<!--                                    <field name="color_val"/>-->
+<!--                                    <field name="tape_test_val"/>-->
+<!--                                    <field name="moisture_val"/>-->
+                                    <field name="packing_id"/>
+                                    <field name="inverse_id_requisition" column_invisible='1'/>
+                                </tree>
+                                <form>
+                                    <div class="oe_title">
+                                        <label for="product_id" string="Product Name"/>
+                                        <h2>
+                                            <div class="d-flex">
+                                                <field class="text-break" name="product_id" readonly="1" options="{'line_breaks': False}" />
+                                            </div>
+                                        </h2>
+                                    </div>
+                                    <group>
+                                        <group>
+                                            <field name="demanded_qty" readonly="1"/>
+                                            <field name="critical_val" string="Critical Defects(%)" readonly="1"/>
+                                            <field name="major_val" string="Major Defects(%)" readonly="1"/>
+                                            <field name="minor_val" string="Minor Defects(%)" readonly="1"/>
+                                            <field name="packing_id"/>
+                                        </group>
+                                        <group>
+                                            <field name="sample_size"/>
+                                            <field name="critical_no_of_defects"/>
+                                            <field name="major_no_of_defects"/>
+                                            <field name="minor_no_of_defects"/>
+                                        </group>
+<!--                                        <group>-->
+
+<!--                                            <field name="color_val"/>-->
+<!--                                            <field name="tape_test_val"/>-->
+<!--                                            <field name="moisture_val"/>-->
+<!--                                            -->
+<!--                                            <field name="inverse_id_requisition" invisible='1'/>-->
+<!--                                        </group>-->
+
+                                    </group>
+                                     <notebook>
+                                        <page string="Reliability Test Line">
+                                            <field name="rt_line">
+                                                <tree editable="bottom" create="0">
+                                                    <field name="test_name" readonly="1" options="{'no_open':1}"/>
+                                                    <field name="expected" readonly="1"  options="{'no_open':1}"/>
+                                                    <field name="actual"  options="{'no_open':1}"/>
+                                                </tree>
+                                            </field>
+                                        </page>
+                                    </notebook>
+                                </form>
+                            </field>
+                        </page>
+                        <!--                        <page string="Picking Details"-->
+                        <!--                              groups="employee_purchase_requisition.employee_requisition_head">-->
+                        <!--                            <group>-->
+                        <!--                                <group>-->
+                        <!--                                    <field name="source_location_id" readonly="1"/>-->
+                        <!--&lt;!&ndash;                                    <field name="delivery_type_id" readonly="state in ['approved', 'order_created', 'received']"/>&ndash;&gt;-->
+                        <!--                                </group>-->
+                        <!--                                <group>-->
+                        <!--                                    -->
+                        <!--                                    <field name="internal_picking_id" readonly="1"/>-->
+                        <!--                                </group>-->
+                        <!--                            </group>-->
+                        <!--                        </page>-->
+                        <page string="Other Info">
+                            <group>
+                                <group>
+                                    <field name="confirm_id" options="{ 'no_open': True}"/>
+                                    <field name="manager_id" options="{ 'no_open': True}"/>
+                                    <field name="requisition_head_id" options="{ 'no_open': True}"/>
+                                    <field name="rejected_user_id" options="{ 'no_open': True}"/>
+                                </group>
+                                <group>
+                                    <field name="confirmed_date"/>
+                                    <field name="department_approval_date"/>
+                                    <field name="approval_date"/>
+                                    <field name="reject_date"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                    <group>
+                        <field name="requisition_description" invisible="1" readonly="state not in ['new']"/>
+                        <field name="requisition_reason" options="{'no_open':True,'no_create':True}" readonly="state not in ['new']"/>
+                    </group>
+                <div class="oe_chatter">
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="employee_purchase_requisition_view_tree" model="ir.ui.view">
+        <field name="name">employee.purchase.requisition.view.tree</field>
+        <field name="model">employee.purchase.requisition</field>
+        <field name="arch" type="xml">
+            <tree default_order="requisition_date desc,name desc">
+                <field name="name"/>
+                <field name="request_by_user"/>
+                <!--                <field name="dept_id"/>-->
+                <field name="user_id"/>
+                <field name="requisition_date"/>
+                <field name="requisition_deadline" widget="remaining_days" invisible="state in ['received','cancelled']"
+                />
+                <field name="mo_id"/>
+                <field name="state" widget="badge"
+                       decoration-success="state in ('approved')"
+                       decoration-warning="state in ('waiting_store_approval','waiting_po_approval')"
+                       decoration-info="state =='order_created'"
+                       decoration-danger="state =='cancelled'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="employee_purchase_requisition_view_kanban" model="ir.ui.view">
+        <field name="name">employee.purchase.requisition.view.kanban</field>
+        <field name="model">employee.purchase.requisition</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="oe_kanban_content">
+                                <div class="oe_kanban_card">
+                                    <div>
+                                        <b>
+                                            <field name="name"/>
+                                        </b>
+                                    </div>
+                                    <div>
+                                        <b>
+                                            <field name="request_by_user"/>
+                                        </b>
+                                    </div>
+                                    <!--                                    <div>-->
+                                    <!--                                        <b>-->
+                                    <!--                                            <field name="dept_id"/>-->
+                                    <!--                                        </b>-->
+                                    <!--                                    </div>-->
+                                    <div>
+                                        <b>
+                                            <field name="user_id"/>
+                                        </b>
+                                    </div>
+                                    <div>
+                                        <b>
+                                            <field name="requisition_date"/>
+                                        </b>
+                                    </div>
+                                    <div>
+                                        <b>
+                                            <field name="state" widget="badge"
+                                                   decoration-success="state in
+                                            ('approved','received')"
+                                                   decoration-warning="state in
+                                            ('waiting_store_approval','waiting_po_approval')"
+                                                   decoration-info="state
+                                            =='order_created'"
+                                                   decoration-danger="state
+                                            =='cancelled'"
+                                            />
+                                        </b>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="employee_purchase_requisition_view_search" model="ir.ui.view">
+        <field name="name">employee.purchase.requisition.view.search</field>
+        <field name="model">employee.purchase.requisition</field>
+        <field name="arch" type="xml">
+            <search string="Search Tips">
+                <field name="name"/>
+                <field name="request_by_user"/>
+                <field name="user_id"/>
+                <field name="mo_id"/>
+                <field name="product_id"/>
+
+                <filter name="po_state" string="Waiting for PO Approval"
+                        domain='[("state", "=", "waiting_po_approval")]'/>
+                <filter name="store_state" string="Waiting for Store Approval"
+                        domain='[("state", "=", "waiting_store_approval")]'/>
+                <filter name="draft_state" string="Draft" domain='[("state", "=", "new")]'/>
+
+                <filter name="store_approved_state" string="Store Approved"
+                        domain='[("state", "=", "approved")]'/>
+                <filter name="picking_created_state" string="Picking Created"
+                        domain='[("state", "=", "picking_created")]'/>
+                <filter name="order_created_state" string="PO Created"
+                        domain='[("state", "=", "order_created")]'/>
+                <filter name="received_state" string="Received"
+                        domain='[("state", "=", "received")]'/>
+                <filter name="cancelled_state" string="Cancelled"
+                        domain='[("state", "=", "cancelled")]'/>
+                <group expand="1" string="Group By">
+                    <filter string="Request By User" name="request_by_user"
+                            context="{'group_by':'request_by_user', 'residual_visible':True}"/>
+                    <filter string="Type" name="requisition_type"
+                            context="{'group_by':'requisition_type', 'residual_visible':True}"/>
+                    <filter string="Requisition Date" name="requisition_date"
+                            context="{'group_by':'requisition_date', 'residual_visible':True}"/>
+                    <filter string="State" name="state"
+                            context="{'group_by':'state', 'residual_visible':True}"/>
+                    <filter string="MO" name="mo_id"
+                            context="{'group_by':'mo_id', 'residual_visible':True}"/>
+                </group>
+                <searchpanel>
+                    <field name="requisition_type"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+</odoo>

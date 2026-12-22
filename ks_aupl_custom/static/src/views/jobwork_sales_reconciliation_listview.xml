@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates>
+    <t t-name="ks_aupl_custom.JobworkSalesReconciliationListView" t-inherit="web.ListRenderer" t-inherit-mode="primary">
+        <xpath expr="//div[hasclass('o_list_renderer')]" position="before">
+            <JobworkSalesReconciliationDashBoard list="props.list"/>
+        </xpath>
+    </t>
+</templates>

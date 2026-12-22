@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_report_requisition_man_hour_tree" model="ir.ui.view">
+        <field name="name">report.requisition.man.hour.view.tree</field>
+        <field name="model">report.requisition.man.hour</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="cost_per_quantity > 0.10">
+                <field name="effective_date"/>
+                <field name="mo_id"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="requisition_name"/>
+                <field name="rate_name"/>
+                <field name="hours" sum="Total Hours"/>
+                <field name="total" sum="Total Cost"/>
+                <field name="product_name"/>
+                <field name="product_moved_qty" sum="Total Qty"/>
+                <field name="cost_per_quantity"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_report_requisition_man_hour_pivot" model="ir.ui.view">
+        <field name="name">report.requisition.man.hour.view.pivot</field>
+        <field name="model">report.requisition.man.hour</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="effective_date" type="row" interval="month"/>
+                <field name="product_id" type="row"/>
+                <field name="rate_name" type="col"/>
+                <field name="hours" type="measure"/>
+                <field name="total" type="measure"/>
+                <field name="product_moved_qty" type="measure"/>
+                <field name="cost_per_quantity" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_report_requisition_man_hour_search" model="ir.ui.view">
+        <field name="name">report.requisition.man.hour.view.search</field>
+        <field name="model">report.requisition.man.hour</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="requisition_name"/>
+                <field name="mo_id"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="rate_name"/>
+                <field name="product_name"/>
+                <field name="effective_date"/>
+                <filter name="filter_packing" string="Packing"
+                        domain="[('rate_name', '=', 'Packing')]"/>
+                <filter name="filter_loading" string="Loading and Unloading"
+                        domain="[('rate_name', '=', 'Loading and Unloading')]"/>
+                <filter name="filter_high_cost" string="High Cost"
+                        domain="[('is_high_cost', '=', True)]"/>
+                <group expand="1" string="Group By">
+                    <filter string="Effective Date" name="group_by_effective_date"
+                            context="{'group_by':'effective_date'}"/>
+                    <filter string="Manufacturing Order" name="group_by_mo"
+                            context="{'group_by':'mo_id'}"/>
+                    <filter string="Customer" name="group_by_customer"
+                            context="{'group_by':'partner_id'}"/>
+                    <filter string="Product" name="group_by_product"
+                            context="{'group_by':'product_id'}"/>
+                    <filter string="Requisition Order" name="group_by_requisition"
+                            context="{'group_by':'requisition_name'}"/>
+                    <filter string="Rate Name" name="group_by_rate_name"
+                            context="{'group_by':'rate_name'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_report_requisition_man_hour" model="ir.actions.act_window">
+        <field name="name">Requisition Man Hour Report</field>
+        <field name="res_model">report.requisition.man.hour</field>
+        <field name="view_mode">pivot,tree</field>
+        <field name="search_view_id" ref="view_report_requisition_man_hour_search"/>
+    </record>
+
+    <menuitem id="menu_report_requisition_man_hour"
+              name="Man Hour Report"
+              parent="employee_purchase_requisition.employee_purchase_requisition_menu_root"
+              action="action_report_requisition_man_hour"
+              groups="employee_purchase_requisition.employee_requisition_report_user"
+              sequence="50"/>
+</odoo>

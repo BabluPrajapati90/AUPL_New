@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <template id="report_invoice_coa_inspection">
+            <t t-call="web.html_container">
+                <t t-call="web.internal_layout">
+                    <t t-foreach="docs" t-as="o">
+
+                        <div class="page">
+                            <!-- Header Section -->
+                            <t t-set="info" t-value="o.get_res_config_info()"/>
+                            <t t-set="ql_visual" t-value="o.get_quality_inspection_visual_data()"/>
+                            <t t-set="ql_rt" t-value="o.get_quality_inspection_rt_data()"/>
+
+                            <table style="width: 100%;border: 1px solid black;">
+                                <tr>
+                                    <!-- First Box: Adinath Industries -->
+                                    <td colspan="3" style="width: 28.2%; border: 1px solid black; padding: 5px;text-align: center;">
+                                        <span/><br/>
+                                        <span/><br/>
+                                        <span><strong><t t-esc="o.company_id.name"/></strong></span><br/>
+                                        <span/>
+                                    </td>
+                                    <!-- Second Box: Pre Dispatch Inspection Report -->
+                                    <td colspan="3" style="width: 41.8%; border: 1px solid black; padding: 5px;text-align: center;">
+                                        <span/><br/>
+                                        <span/><br/>
+                                        <span style="padding-top: 90px;"><strong>CERTIFICATE OF ANALYSIS  ( COA)</strong></span>
+                                        <span/>
+                                    </td>
+                                    <!-- Third Box: Document Details -->
+                                    <td colspan="3" style="width: 30%; border: 1px solid black;padding: 5px;">
+                                         <t t-if="info['document_no']">
+                                            <span><strong>Document No : </strong><t t-esc="info['document_no']"/></span>
+                                         </t>
+                                         <t t-else="">
+                                            <span/><br/>
+                                         </t>
+                                        <br/>
+                                        <t t-if="info['effective_date']">
+                                            <span><strong>Effective Date : </strong><t t-esc="info['effective_date'].strftime('%d.%m.%Y')"/></span>
+                                        </t>
+                                        <t t-else="">
+                                            <span/><br/>
+                                         </t>
+                                        <br/>
+                                        <t t-if="info['revision_no']">
+                                            <span><strong>Revision No : </strong><t t-esc="info['revision_no']"/></span>
+                                        </t>
+                                         <t t-else="">
+                                            <span/><br/>
+                                         </t>
+                                        <br/>
+                                        <t t-if="info['revised_on']">
+                                        <span><strong>Revised On : </strong><t t-esc="info['revised_on'].strftime('%d.%m.%Y')"/></span>
+                                        </t>
+                                        <t t-else="">
+                                            <span/><br/>
+                                        </t>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Customer and Item Details -->
+
+                            <table style="width: 100%;border: 1px solid black;">
+                                <tr>
+                                    <td colspan="3" style="width: 19%;border: 1px solid black; padding: 5px;"><span><b>CUSTOMER NAME</b></span></td>
+                                    <td colspan="3" style="width: 61%;border: 1px solid black; padding: 5px;"><span><b><t t-esc="o.partner_id.name"/></b></span></td>
+                                    <td style="width: 10%;border: 1px solid black; padding: 5px;"><span><b>DATE</b></span></td>
+                                    <t t-if="o.invoice_date">
+                                        <td colspan="2" style="width: 10%;border: 1px solid black; padding: 5px;"><span><t t-esc="o.invoice_date.strftime('%d-%m-%Y')"/></span></td>
+                                    </t>
+                                </tr>
+                                <tr>
+                                     <td colspan="3" style="width: 19%;border: 1px solid black; padding: 5px;"><span><b>ITEM NAME</b></span></td>
+                                     <td colspan="3" style="width: 61%;border: 1px solid black; padding: 5px;"><span><t t-esc="o.product_id.name"/></span></td>
+                                     <td colspan="3" rowspan="5" style="width: 20%;border: 1px solid black;padding: 5px;"/>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" style="width: 19%;border: 1px solid black; padding: 5px;"><span><b>BATCH NO</b></span></td>
+                                    <td colspan="3" style="width: 28%;border: 1px solid black; padding: 5px;">
+                                        <span>
+                                            <t t-set="move_lines" t-value="o.delivered_move_line_ids or o.get_delivered_move_lines()"/>
+                                            <t t-set="lot_count" t-value="len(move_lines.mapped('lot_id'))"/>
+                                            <t t-set="index" t-value="0"/>
+                                            <t t-foreach="move_lines.mapped('lot_id')" t-as="lot">
+                                                <t t-esc="lot.name"/>
+                                                <t t-set="index" t-value="index + 1"/>
+                                                <t t-if="index &lt; lot_count">, </t>
+                                            </t>
+                                        </span>
+                                    </td>
+
+                                </tr>
+                                <tr>
+                                    <td colspan="3" style="width: 19%;border: 1px solid black; padding: 5px;"><span><b>SAMPLE SIZE</b></span></td>
+                                    <td colspan="3" style="width: 28%;border: 1px solid black; padding: 5px;"><span><b><t t-esc="o.sample_size"/></b></span></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" style="width: 19%;border: 1px solid black; padding: 5px;"><span><b>TOTAL QTY.</b></span></td>
+                                    <td colspan="3" style="width: 28%;border: 1px solid black; padding: 5px;"><span><b><t t-esc="o.quantity"/></b></span></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" style="width: 19%;border: 1px solid black; padding: 5px;"><span><b>INVOICE NO.</b></span></td>
+                                    <td colspan="3" style="width: 28%;border: 1px solid black; padding: 5px;"><span><b><t t-esc="o.move_id.name"/></b></span></td>
+                                </tr>
+                            </table>
+
+                            <!-- Defects Section -->
+                            <table style="width: 100%;border: 1px solid black;">
+                                <tr>
+                                    <td style="width: 5%; border: 1px solid black;padding: 5px;"><b>S.NO</b></td>
+                                    <td style="width: 22.6%; border: 1px solid black;padding: 5px;"><b>TYPE OF DEFECTS</b></td>
+                                    <td colspan="5" style="width: 72.6%;border: 1px solid black;padding: 5px;"/>
+                                </tr>
+                            </table>
+                            <t t-if="ql_visual">
+                            <table style="width: 100%;border: 1px solid black;border-collapse: collapse;">
+                                    <tr>
+                                        <td style="width: 5%; border: 1px solid black;padding: 5px;color:white"><b>S.NO</b></td>
+                                        <td style="width: 26.1%; border: 1px solid black;padding: 5px;"><b>VISUAL</b></td>
+                                        <td style="width: 10%; border: 1px solid black;padding: 5px;"><b>SPECIFICATIONS</b></td>
+                                        <td colspan="2" style="width: 16.9%; border: 1px solid black;padding: 5px;"><b>SAMPLE SIZE</b></td>
+                                        <td colspan="2" style="width: 18%; border: 1px solid black;padding: 5px;"><b>NO OF DEFECTS</b></td>
+                                        <td style="width: 15%; border: 1px solid black;padding: 5px;"><b>% DEFECT</b></td>
+                                        <td style="width: 10%; border: 1px solid black;padding: 5px;"><b>REMARK</b></td>
+                                    </tr>
+                                    <t t-set="line_no" t-value="1"/>
+                                    <t t-foreach="ql_visual" t-as="ql_data">
+                                        <t t-if="ql_data['type_of_defect'] == 'visual'">
+                                            <tr>
+                                                <td style="width: 5%;border: 1px solid black;padding: 5px;"><span t-esc="line_no"/></td>
+                                                <t t-if="ql_data['defect_types'] == 'critical'">
+                                                    <td style="width: 26.1%;border: 1px solid black;padding: 5px;"><span>Critical</span></td>
+                                                </t>
+                                                <t t-if="ql_data['defect_types'] == 'major'">
+                                                    <td style="width: 26.1%;border: 1px solid black;padding: 5px;"><span>Major</span></td>
+                                                </t>
+                                                <t t-if="ql_data['defect_types'] == 'minor'">
+                                                    <td style="width: 26.1%;border: 1px solid black;padding: 5px;"><span>Minor</span></td>
+                                                </t>
+                                                <td style="width: 10%;border: 1px solid black;padding: 5px;"><t t-esc="ql_data['value_of_visual']"/></td>
+                                                <td colspan="2" style="width: 16.9%;border: 1px solid black;padding: 5px;"><t t-esc="o.sample_size"/></td>
+                                                <td colspan="2" style="width: 18%;border: 1px solid black;padding: 5px;"><t t-out="floor((o.sample_size * ql_data['value_of_visual']) / 100)"/></td>
+                                                <td style="width: 15%;border: 1px solid black;padding: 5px;"><t t-out="round(((o.sample_size * ql_data['value_of_visual']) / 100) / o.sample_size * 100, 2)"/></td>
+                                                <t t-if="line_no == 1">
+                                                    <td style="width: 10%;border-right: 1px solid black;border-top:1px solid white;padding: 5px;">
+                                                        <span><t t-esc="o.remarks"/></span>
+                                                    </td>
+                                                </t>
+                                                <t t-if="line_no != 1">
+                                                <td style="width: 10%;border-right: 1px solid black;border-top:1px solid white;padding: 5px;"/>
+                                                </t>
+                                            </tr>
+                                        <t t-set="line_no" t-value="line_no+1"/>
+                                        </t></t>
+                                </table>
+                                </t>
+                                <t t-if="ql_rt">
+                                <table style="width: 100%;border: 1px solid black;border-collapse: collapse;">
+                                    <td style="width: 5%; border: 1px solid black;padding: 5px;color:white"><b>S.NO</b></td>
+                                    <td style="width: 23.7%; border: 1px solid black;padding: 5px;"><b>RELIABILITY TEST</b></td>
+                                    <td style="width: 10.5%; border: 1px solid black;padding: 5px;"><b>SPECIFICATIONS</b></td>
+                                    <td style="width: 8.6%; border: 1px solid black;padding: 5px;"><b>1</b></td>
+                                    <td style="width: 7.8%; border: 1px solid black;padding: 5px;"><b>2</b></td>
+                                    <td style="width: 8.6%; border: 1px solid black;padding: 5px;"><b>3</b></td>
+                                    <td style="width: 8.8%; border: 1px solid black;padding: 5px;"><b>4</b></td>
+                                    <td style="width: 8.7%; border: 1px solid black;padding: 5px;"><b>5</b></td>
+                                    <td style="width: 16%; border: 1px solid black;padding: 5px;"/>
+                                    <t t-set="line_no" t-value="1"/>
+                                    <t t-foreach="ql_rt" t-as="ql_data">
+                                    <t t-if="ql_data['type_of_defect'] == 'reliability_test'">
+                                        <tr>
+                                            <td style="width: 5%; border: 1px solid black;padding: 5px;"><span t-esc="line_no"/></td>
+
+                                            <td style="width: 23.7%; border: 1px solid black;padding: 5px;"><span t-esc="ql_data['defect_types']"/></td>
+
+<!--                                            <t t-if="ql_data['defect_types'] == 'tape_test'">-->
+<!--                                                <td style="width: 23.7%; border: 1px solid black;padding: 5px;"><span>Tape Test</span></td>-->
+<!--                                            </t>-->
+<!--                                            <t t-if="ql_data['defect_types'] == 'moisture'">-->
+<!--                                                <td style="width: 23.7%; border: 1px solid black;padding: 5px;"><span>Moisture</span></td>-->
+<!--                                            </t>-->
+                                            <td style="width: 10.5%; border: 1px solid black;padding: 5px;"><t t-esc="ql_data['value_of_rt']"/></td>
+                                            <td style="width: 8.6%; border: 1px solid black;padding: 5px;">Ok</td>
+                                            <td style="width: 7.8%; border: 1px solid black;padding: 5px;">Ok</td>
+                                            <td style="width: 8.6%; border: 1px solid black;padding: 5px;">Ok</td>
+                                            <td style="width: 8.8%; border: 1px solid black;padding: 5px;">Ok</td>
+                                            <td style="width: 8.7%; border: 1px solid black;padding: 5px;">Ok</td>
+                                            <t t-if="ql_data['defect_types'] == 'Color'">
+                                                <td style="width: 16%; border: 1px solid black;padding: 5px;"><span><t t-esc="o.service_color.name"/></span></td>
+                                            </t>
+                                            <t t-if="ql_data['defect_types'] == 'Tape Test'">
+                                                <td style="width: 16%; border: 1px solid black;padding: 5px;"><span>NO PEEL OFF</span></td>
+                                            </t>
+                                            <t t-if="ql_data['defect_types'] == 'Moisture'">
+                                                <td style="width: 16%; border: 1px solid black;padding: 5px;"><span>OK</span></td>
+                                            </t>
+                                        </tr>
+                                    <t t-set="line_no" t-value="line_no+1"/>
+                                    </t>
+
+                                </t>
+                                </table>
+                            </t>
+
+
+                        <table style="width: 100%;border: 1px solid black;">
+                            <tr style="border: 1px solid black;">
+                                <td colspan="2" style="width: 20%; padding: 5px;border: 1px solid black;">
+                                    <span><strong>RESULT : LOT ACCEPTED</strong>
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <!-- Prepared By -->
+                                <td style="width: 40%;border: 1px solid black;;padding: 5px;">
+                                    <t t-if="info['prepared_by']">
+                                        <span><strong>Prepared By : </strong>
+                                        <t t-esc="info['prepared_by']"/></span>
+                                    </t>
+                                    <t t-else="">
+                                            <span/><br/>
+                                    </t>
+                                </td>
+                                <!-- Approved By -->
+                                <td style="width: 40%;border: border: 1px solid black;padding: 5px; text-align: right;">
+                                    <t t-if="info['approved_by']">
+                                        <span><strong>Approved By : </strong>
+                                            <t t-esc="info['approved_by']"/></span>
+                                    </t>
+                                    <t t-else="">
+                                            <span/><br/>
+                                    </t>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+                </t>
+             </t>
+        </template>
+    </data>
+</odoo>

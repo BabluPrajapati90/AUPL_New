@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<odoo>
+
+    <record id="view_email_server_inherit" model="ir.ui.view">
+        <field name="name">fetchmail.server.list</field>
+        <field name="model">fetchmail.server</field>
+        <field name="inherit_id" ref="mail.view_email_server_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='object_id']" position="after">
+                <group>
+                    <field name="mail_from"/>
+                </group>
+                <group>
+                    <field name="mail_to"/>
+                </group>
+
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

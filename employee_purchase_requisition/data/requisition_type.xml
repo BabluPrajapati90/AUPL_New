@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data noupdate="0">
+
+        <!-- IM MRN - Material Requisition for IM from GD1 to IM/Stock -->
+        <record id="requisition_type_im_mrn" model="requisition.type">
+            <field name="requisition_type_name">IM MRN</field>
+            <field name="default_location_src_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+            <field name="default_location_dest_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_im').lot_stock_id.id"/>
+            <field name="code">IM/MRN</field>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_im"/>
+        </record>
+
+        <!-- IM MTN - Material Transfer for IM from IM/Stock to GD3 -->
+        <record id="requisition_type_im_mtn" model="requisition.type">
+            <field name="requisition_type_name">IM MTN</field>
+            <field name="default_location_src_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_im').lot_stock_id.id"/>
+            <field name="default_location_dest_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+            <field name="code">IM/MTN</field>
+            <field name="fg_transfer" eval="True"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_im"/>
+        </record>
+
+        <!-- IM RETURNS - Material Return for IM from IM/Stock to GD1 -->
+        <record id="requisition_type_im_returns" model="requisition.type">
+            <field name="requisition_type_name">IM RETURNS</field>
+            <field name="default_location_src_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_im').lot_stock_id.id"/>
+            <field name="default_location_dest_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_im"/>
+            <field name="code">IM/RETURNS</field>
+            <field name="fg_transfer" eval="True"/>
+        </record>
+
+        <!-- IM SCRAP - Material Scrapping for IM from IM/Stock to SCRAP -->
+        <record id="requisition_type_im_scrap" model="requisition.type">
+            <field name="requisition_type_name">IM SCRAP</field>
+            <field name="default_location_src_id" ref="ks_aupl_custom.stock_location_im_scrap"/>
+            <field name="default_location_dest_id" ref="ks_aupl_custom.stock_location_scrap_main"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_im"/>
+            <field name="code">IM/SCRAP</field>
+            <field name="fg_transfer" eval="True"/>
+        </record>
+
+        <!-- UV MRN - Material Requisition for UV from GD1 to UV/Stock -->
+        <record id="requisition_type_uv_mrn" model="requisition.type">
+            <field name="requisition_type_name">UV1 MRN</field>
+            <field name="default_location_src_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+            <field name="default_location_dest_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_uv').lot_stock_id.id"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_uv"/>
+            <field name="code">UV1/MRN</field>
+        </record>
+
+        <!-- UV MTN - Material Transfer for UV from UV/Stock to GD5 -->
+        <record id="requisition_type_uv_mtn" model="requisition.type">
+            <field name="requisition_type_name">UV1 MTN</field>
+            <field name="default_location_src_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_uv').lot_stock_id.id"/>
+            <field name="default_location_dest_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+            <field name="code">UV1/MTN</field>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_uv"/>
+            <field name="fg_transfer" eval="True"/>
+            <field name="do_quality" eval="True"/>
+        </record>
+
+        <!-- UV RETURNS - Material Return for UV from UV/Stock to GD1 -->
+        <record id="requisition_type_uv_returns" model="requisition.type">
+            <field name="requisition_type_name">UV1 RETURNS</field>
+            <field name="default_location_src_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_uv').lot_stock_id.id"/>
+            <field name="default_location_dest_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_uv"/>
+            <field name="code">UV1/RETURNS</field>
+            <field name="fg_transfer" eval="True"/>
+        </record>
+
+        <!-- UV SCRAP - Material Scrapping for UV from UV/Stock to SCRAP -->
+        <record id="requisition_type_uv_scrap" model="requisition.type">
+            <field name="requisition_type_name">UV1 SCRAP</field>
+            <field name="default_location_src_id" ref="ks_aupl_custom.stock_location_uv_scrap"/>
+            <field name="default_location_dest_id" ref="ks_aupl_custom.stock_location_scrap_main"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_uv"/>
+            <field name="code">UV1/SCRAP</field>
+            <field name="fg_transfer" eval="True"/>
+        </record>
+
+        <!-- TR MRN - Material Requisition for Tool Room from GD1 to Tool Room -->
+        <record id="requisition_type_tr_mrn" model="requisition.type">
+            <field name="requisition_type_name">TR MRN</field>
+            <field name="default_location_src_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+            <field name="default_location_dest_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_tr').lot_stock_id.id"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_tr"/>
+            <field name="code">TR/MRN</field>
+        </record>
+
+        <!-- TR MTN - Material Transfer for Tool Room from Tool Room to GD2 (IM) -->
+        <record id="requisition_type_tr_mtn" model="requisition.type">
+            <field name="requisition_type_name">TR MTN</field>
+            <field name="default_location_src_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_tr').lot_stock_id.id"/>
+            <field name="default_location_dest_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_tr"/>
+            <field name="code">TR/MTN</field>
+            <field name="fg_transfer" eval="True"/>
+        </record>
+
+        <!-- MT MRN - Material Requisition for Maintenance from GD1 to GD8 (Maintenance) -->
+        <record id="requisition_type_mt_mrn" model="requisition.type">
+            <field name="requisition_type_name">MT MRN</field>
+            <field name="default_location_src_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+            <field name="default_location_dest_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_mt').lot_stock_id.id"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_mt"/>
+            <field name="code">MT/MRN</field>
+        </record>
+
+        <!-- MT MTN - Material Transfer for Maintenance from GD8 (Maintenance) to GD1 -->
+        <record id="requisition_type_mt_mtn" model="requisition.type">
+            <field name="requisition_type_name">MT MTN</field>
+            <field name="default_location_src_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_mt').lot_stock_id.id"/>
+            <field name="default_location_dest_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_mt"/>
+            <field name="code">MT/MTN</field>
+        </record>
+
+        <record id="requisition_type_om_mrn" model="requisition.type">
+            <field name="requisition_type_name">OM MRN</field>
+            <field name="default_location_src_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+            <field name="default_location_dest_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_om').lot_stock_id.id"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_om"/>
+            <field name="code">OM/MRN</field>
+        </record>
+        <record id="requisition_type_om_mtn" model="requisition.type">
+            <field name="requisition_type_name">OM MTN</field>
+            <field name="default_location_src_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_om').lot_stock_id.id"/>
+            <field name="default_location_dest_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_om"/>
+            <field name="code">OM/MTN</field>
+        </record>
+
+        <!-- UV2 MRN - Material Requisition for UV from GD1 to UV/Stock -->
+        <record id="requisition_type_uv2_mrn" model="requisition.type">
+            <field name="requisition_type_name">UV2 MRN</field>
+            <field name="default_location_src_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+            <field name="default_location_dest_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_uv2').lot_stock_id.id"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_uv2"/>
+            <field name="code">UV2/MRN</field>
+        </record>
+
+        <!-- UV MTN - Material Transfer for UV from UV/Stock to GD5 -->
+        <record id="requisition_type_uv2_mtn" model="requisition.type">
+            <field name="requisition_type_name">UV2 MTN</field>
+            <field name="default_location_src_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_uv2').lot_stock_id.id"/>
+            <field name="default_location_dest_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+            <field name="code">UV2/MTN</field>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_uv2"/>
+            <field name="fg_transfer" eval="True"/>
+            <field name="do_quality" eval="True"/>
+        </record>
+
+        <!-- UV RETURNS - Material Return for UV from UV/Stock to GD1 -->
+        <record id="requisition_type_uv2_returns" model="requisition.type">
+            <field name="requisition_type_name">UV2 RETURNS</field>
+            <field name="default_location_src_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_uv2').lot_stock_id.id"/>
+            <field name="default_location_dest_id" model="stock.location" eval="obj().env.ref('stock.warehouse0').lot_stock_id.id"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_uv2"/>
+            <field name="code">UV2/RETURNS</field>
+            <field name="fg_transfer" eval="True"/>
+        </record>
+
+        <!-- UV SCRAP - Material Scrapping for UV from UV/Stock to SCRAP -->
+        <record id="requisition_type_uv2_scrap" model="requisition.type">
+            <field name="requisition_type_name">UV2 SCRAP</field>
+            <field name="default_location_src_id" ref="ks_aupl_custom.stock_location_uv2_scrap"/>
+            <field name="default_location_dest_id" ref="ks_aupl_custom.stock_location_scrap_main"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_uv2"/>
+            <field name="code">UV2/SCRAP</field>
+            <field name="fg_transfer" eval="True"/>
+        </record>
+        <!-- Fixture Requisition Type for uv1 warehouse-->
+
+        <record id="requisition_type_fx_assembly_to_uv" model="requisition.type">
+            <field name="requisition_type_name">FX Assembly to UV(UV1)</field>
+            <field name="default_location_src_id" ref="ks_aupl_custom.stock_location_fix_assembly"/>
+            <field name="default_location_dest_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_uv').lot_stock_id.id"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_uv"/>
+            <field name="code">FX/MRN1</field>
+            <field name="fixture_transfer">True</field>
+        </record>
+         <record id="requisition_type_fx_uv_to_disassembly" model="requisition.type">
+            <field name="requisition_type_name">FX UV to Disassembly(UV1)</field>
+            <field name="default_location_src_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_uv').lot_stock_id.id"/>
+            <field name="default_location_dest_id" ref="ks_aupl_custom.stock_location_fix_disassembly"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_uv"/>
+            <field name="code">FX/MTN1</field>
+            <field name="fixture_transfer">True</field>
+        </record>
+         <record id="requisition_type_fx_stock_to_assembly" model="requisition.type">
+            <field name="requisition_type_name">FX Stock to Assembly(UV1)</field>
+            <field name="default_location_src_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_fix').lot_stock_id.id"/>
+            <field name="default_location_dest_id" ref="ks_aupl_custom.stock_location_fix_assembly"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_uv"/>
+            <field name="code">FX/MRN2</field>
+            <field name="fixture_transfer">True</field>
+        </record>
+         <record id="requisition_type_disassembly_to_fxstock" model="requisition.type">
+            <field name="requisition_type_name">FX Disassembly to FX stock(UV1)</field>
+            <field name="default_location_src_id" ref="ks_aupl_custom.stock_location_fix_disassembly"/>
+            <field name="default_location_dest_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_fix').lot_stock_id.id"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_uv"/>
+            <field name="code">FX/MTN2</field>
+            <field name="fixture_transfer">True</field>
+        </record>
+        <!-- Fixture  Requisition Type for UV2 warehouse-->
+        <record id="requisition_type_fx_assembly_to_uv2" model="requisition.type">
+            <field name="requisition_type_name">FX Assembly to UV(UV2)</field>
+            <field name="default_location_src_id" ref="ks_aupl_custom.stock_location_fix_assembly"/>
+            <field name="default_location_dest_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_uv2').lot_stock_id.id"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_uv2"/>
+            <field name="code">FX/MRN3</field>
+            <field name="fixture_transfer">True</field>
+        </record>
+         <record id="requisition_type_fx_uv2_to_disassembly" model="requisition.type">
+            <field name="requisition_type_name">FX UV to Disassembly(UV2)</field>
+            <field name="default_location_src_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_uv2').lot_stock_id.id"/>
+            <field name="default_location_dest_id" ref="ks_aupl_custom.stock_location_fix_disassembly"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_uv2"/>
+            <field name="code">FX/MTN3</field>
+            <field name="fixture_transfer">True</field>
+        </record>
+         <record id="requisition_type_fx_stock_to_assembly_uv2" model="requisition.type">
+            <field name="requisition_type_name">FX Stock to Assembly(UV2)</field>
+            <field name="default_location_src_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_fix').lot_stock_id.id"/>
+            <field name="default_location_dest_id" ref="ks_aupl_custom.stock_location_fix_assembly"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_uv2"/>
+            <field name="code">FX/MRN4</field>
+            <field name="fixture_transfer">True</field>
+        </record>
+         <record id="requisition_type_disassembly_to_fxstock_uv2" model="requisition.type">
+            <field name="requisition_type_name">FX Disassembly to FX stock(UV2)</field>
+            <field name="default_location_src_id" ref="ks_aupl_custom.stock_location_fix_disassembly"/>
+            <field name="default_location_dest_id" model="stock.location" eval="obj().env.ref('ks_aupl_custom.wh_fix').lot_stock_id.id"/>
+            <field name="warehouse_id" ref="ks_aupl_custom.wh_uv2"/>
+            <field name="code">FX/MTN4</field>
+            <field name="fixture_transfer">True</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<odoo noupdate="1">
+    <record id="whatsapp_template_birthday" model="whatsapp.template">
+        <field name="name">Birthday</field>
+        <field name="template_name">birthday_template</field>
+        <field name="lang_code">en</field>
+        <field name="template_type">utility</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="phone_field">work_phone</field>
+        <field name="footer_text">Write 'stop' to stop receiving messages</field>
+        <field name="body">Dear [Employee’s Name],
+
+On behalf of the entire AUPL team, I want to extend our warmest birthday wishes to you! 🎂
+
+Enjoy your day to the fullest!
+
+Regards
+[Company name]
+        </field>
+    </record>
+</odoo>

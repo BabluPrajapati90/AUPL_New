@@ -1,0 +1,548 @@
+<odoo>
+    <data>
+        <record id="view_sale_order_form_inherit" model="ir.ui.view">
+            <field name="name">sale.order.form.inherit</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//button[@name='action_unlock']" position="attributes">
+                    <attribute name="groups">account.group_account_manager</attribute>
+                </xpath>
+<!--                <xpath expr="//button[@name='action_cancel']" position="attributes">-->
+<!--                    <attribute name="invisible">state not in ['draft', 'sent'] or not id or locked</attribute>-->
+<!--                </xpath>-->
+                <xpath expr="//page[@name='other_information']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <button id="send_proforma_primary" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </button>
+                <xpath expr="//field[@name='order_line']//tree//field[@name='product_template_id']" position="attributes">
+                    <attribute name="options">{'no_open': True,'no_create':True,'no_edit':True}</attribute>
+                </xpath>
+                <xpath expr="//field[@name='date_order']" position="after">
+                    <field name="hide_on_sale_calender" string="Hide on Sale Calender"/>
+                </xpath>
+                <xpath expr="//field[@name='order_line']//tree//field[@name='product_id']" position="attributes">
+                    <attribute name="options">{'no_open': True,'no_create':True,'no_edit':True}</attribute>
+                </xpath>
+                <xpath expr="//field[@name='partner_shipping_id']" position="after">
+                    <field name="create_grn" readonly="state != 'draft'"/>
+                </xpath>
+                <xpath expr="//field[@name='order_line']//tree//field[@name='product_id']" position="after">
+                    <field name="packing_for_line_id" column_invisible="1"/>
+                </xpath>
+                <xpath expr="//header" position="inside">
+                    <button id="print_aupl_quotation" name="%(ks_aupl_custom.action_report_aupl_quotation_report)d"
+                            type="action" string="Quotation" icon="fa-download"
+                            invisible="state in ['cancel','sale']"
+                            confirm = "Are you sure you have added the correct information in the Quotation/Order tab?"
+                    />
+                    <button id="print_aupl_agreement" name="%(ks_aupl_custom.action_report_aupl_agreement)d"
+                            type="action" string="Agreement" icon="fa-download"
+                            invisible="state in ['cancel','sale']"
+                           confirm = "Are you sure you have added the correct information in the Agreement Info tab?"
+                    />
+                    <!-- <field name="is_bom_created" invisible="1"/> -->
+                    <button name="action_confirm" id="action_confirm" data-hotkey="q"
+                            string="Confirm" class="btn-primary" type="object" context="{'validate_analytic': True}"
+                            invisible="state != 'sent'"/>
+                    <button name="action_confirm" data-hotkey="q" class="btn-primary"
+                            string="Confirm" type="object" context="{'validate_analytic': True}"
+                            invisible="state != 'draft'"/>
+                    <button name="send_inspection_mail_to_customer" type="object" string="Send Inspection Email"
+                            invisible="1"/>
+                    <button name="action_quotation_send" id="send_inspection_mail" type="object" string="Send Inspection Email"  invisible="state != 'sale'" context="{'inspection': True}"/>
+                    <!-- <field name="is_bom_request_sent" invisible="1"/> -->
+
+                    <!-- <button name="action_request_bom" class="btn-primary"
+                            string="Request BoM" type="object" invisible="is_bom_created or is_bom_request_sent or state in ['sale','cancel']"/> -->
+                </xpath>
+                <xpath expr="//div[@name='so_button_below_order_lines']" position="inside">
+                    <button name="action_open_packing_charges_wizard" type="object" string="Packing Charges"
+                            class="btn btn-secondary" invisible="state != 'draft' or not job_type"/>
+                </xpath>
+                <!-- <xpath expr="//div[@name='button_box']" position="before">
+                    <widget name="web_ribbon" title="BOM Request Sent" bg_color="text-bg-info" invisible="(not is_bom_request_sent or is_bom_created) or state in ['sale','cancel'] "/>
+                    <widget name="web_ribbon" title="BOM Done" bg_color="text-bg-success" invisible="not is_bom_created or state in ['sale']"/>
+                </xpath> -->
+                <xpath expr="//button[@id='create_invoice']" position="replace">
+                    <button id="create_invoice" name="action_create_invoice_custom"
+                            string="Create Invoice"
+                            type="object" class="btn-primary" data-hotkey="q"
+                            groups="account.group_account_manager,account.group_account_user"
+                            invisible="invoice_status != 'to invoice'"/>
+                </xpath>
+                <xpath expr="//button[@id='create_invoice_percentage']" position="replace">
+                    <button id="create_invoice_percentage" name="action_create_invoice_custom"
+                            string="Create Invoice"
+                            groups="account.group_account_manager,account.group_account_user"
+                            type="object" context="{'default_advance_payment_method': 'percentage'}" data-hotkey="q"
+                            invisible="invoice_status != 'no' or state != 'sale'"/>
+                </xpath>
+                <xpath expr="//field[@name='partner_id']" position="before">
+                    <field name="job_type"  readonly="state != 'draft'"/>
+<!--                    <field name="is_receipt_created" invisible="job_type != 'job_work'"-->
+<!--                           readonly="state != 'draft'" required="state == 'draft'"/>-->
+<!--                    <field name="in_picking_ref" domain="[('picking_type_code', '=', 'incoming')]"-->
+<!--                           required="is_receipt_created == 'yes'"-->
+<!--                           invisible="is_receipt_created != 'yes'"-->
+<!--                           readonly="state != 'draft'"-->
+<!--                    />-->
+                </xpath>
+                <xpath expr="//field[@name='partner_id']" position="attributes">
+                    <attribute name="domain">[('is_company', '=', True)]</attribute>
+                </xpath>
+                <field name="user_id" position="replace"/>
+                <field name="team_id" position="replace"/>
+                <field name="tag_ids" position="replace"/>
+                <field name="opportunity_id" position="replace"/>
+                <xpath expr="//field[@name='date_order'][2]" position="after">
+                    <field name="expected_receive_date" readonly="state == 'sale'" invisible="job_type != 'job_work'"/>
+                </xpath>
+                <xpath expr="//field[@name='sale_order_template_id']" position="replace">
+                    <field name="contact_name" required="1" readonly="state != 'draft'"/>
+                    <field name="user_id" widget="many2one_avatar_user"/>
+                    <field name="team_id" context="{'kanban_view_ref': 'sales_team.crm_team_view_kanban'}"
+                           options="{'no_create': True}"/>
+                </xpath>
+                <xpath expr="//field[@name='payment_term_id']" position="after">
+
+<!--                    <field name="client_order_ref" string="Job order/PO Number" invisible="job_type != 'job_work'"-->
+<!--                           readonly="state != 'draft'"/>-->
+                    <field name="origin" string="Job order/PO Number" invisible="job_type not in ('job_work','self_prod')"/>
+                    <field name="job_order_pdf" invisible="job_type not in ('job_work','self_prod')"
+                           filename="job_order_pdf_name"/>
+                    <field name="job_order_pdf_name" invisible="1" readonly="state != 'draft'"/>
+                    <field name="in_challan_number" readonly="1" invisible="job_type != 'job_work'"/>
+                    <field name="in_challan_pdf" filename="in_challan_pdf_name" readonly="1"
+                           invisible="job_type != 'job_work'"/>
+                    <field name="in_challan_pdf_name" invisible="1"/>
+
+                    <field name="tag_ids" widget="many2many_tags"
+                           options="{'color_field': 'color', 'no_create_edit': True}"/>
+                    <field name="opportunity_id" context="{                     'default_campaign_id': campaign_id,                     'default_company_id': company_id,                     'default_medium_id': medium_id,                     'default_partner_id': partner_id,                     'default_source_id': source_id,                     'default_tag_ids': tag_ids,                     'default_type': 'opportunity',                 }"/>
+
+
+                </xpath>
+
+                <!--                 <field name="payment_term_id" position="after">-->
+                <!--                     <field name="process_ids" required="1" widget="many2many_tags"/>-->
+                <!--                 </field>-->
+
+                <xpath expr="//page//field[@name='client_order_ref']" position="attributes">
+                    <attribute name='invisible'></attribute>
+                </xpath>
+                <xpath expr="//page//field[@name='origin']" position="replace"/>
+                <!--                preview button-->
+                <xpath expr="//button[@name='action_preview_sale_order']" position="replace"/>
+                <!--                confirm button-->
+                <xpath expr="//button[@id='action_confirm']" position="replace"/>
+                <xpath expr="//button[@name='action_confirm']" position="replace"/>
+                <!--                incoterm replace-->
+                <xpath expr="//field[@name='incoterm']" position="replace"/>
+                <!--                delivery field-->
+<!--                <xpath expr="//field[@name='incoterm_location']" position="before">-->
+<!--                    <field name="carrier_id" readonly="state != 'draft'"/>-->
+<!--                </xpath>-->
+                <!--                incoterm field-->
+                <xpath expr="//field[@name='job_type']" position="after">
+                    <field name="incoterm" options="{'no_open': True, 'no_create': True}"/>
+                    <field name="incoterm_text" invisible="1"/>
+                </xpath>
+
+
+                <xpath expr="//button[@name='action_view_invoice']" position="after">
+<!--                    <button name="action_view_pickings" type="object" class="oe_stat_button" icon="fa-truck"-->
+<!--                            invisible="receipt_count == 0">-->
+<!--                        <field string="Receipts" name="receipt_count" widget="statinfo" invisible="receipt_count == 0"/>-->
+<!--                    </button>-->
+<!--                    <button class="oe_stat_button" name="action_view_job_order_mrp_production" type="object"-->
+<!--                            icon="fa-wrench"-->
+<!--                            invisible="job_work_count == 0 or job_type != 'job_work' " groups="mrp.group_mrp_user">-->
+<!--                        <field name="job_work_count" widget="statinfo" string="Job Order MO"/>-->
+<!--                    </button>-->
+<!--                    <button type="object" name="action_view_internal_transfer" class="oe_stat_button" icon="fa-exchange"-->
+<!--                            invisible="internal_transfer_count == 0 or job_type != 'job_work'">-->
+<!--                        <field name="internal_transfer_count" widget="statinfo" string="Internal Transfer"/>-->
+<!--                    </button>-->
+<!--                    <button type="object" name="action_view_delivery_custom" class="oe_stat_button" icon="fa-truck"-->
+<!--                            invisible="delivery_count_custom == 0 or job_type != 'job_work'">-->
+<!--                        <field name="delivery_count_custom" widget="statinfo" string="Delivery"/>-->
+<!--                    </button>-->
+                    <button class="oe_stat_button" type="object" groups="stock.group_stock_user"
+                            name="action_view_scraps" icon="fa-recycle"
+                            invisible="scrap_count &lt;= 0">
+                        <field name="scrap_count" widget="statinfo" string="Scraps"/>
+                    </button>
+                    <button class="oe_stat_button" type="object" groups="account.group_account_user"
+                            name="action_view_payments" icon="fa-money"
+                            invisible="payment_count &lt;= 0">
+                        <field name="payment_count" widget="statinfo" string="Payments"/>
+                    </button>
+                </xpath>
+                 <xpath expr="//button[@name='action_view_delivery']" position="attributes">
+                   <attribute name="groups">base.group_system,account.group_account_manager</attribute>
+               </xpath>
+                <xpath expr="//button[@name='action_view_mrp_production']" position="attributes">
+                   <attribute name="groups">base.group_system</attribute>
+               </xpath>
+
+                <xpath expr="//tree/field[@name='product_template_id']" position="attributes">
+                    <attribute name="domain">[('sale_ok', '=', True)]</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/tree/field[@name='product_packaging_qty']" position="attributes">
+                    <attribute name="column_invisible">1</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/tree/field[@name='product_packaging_id']" position="attributes">
+                    <attribute name="column_invisible">1</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/tree/field[@name='customer_lead']" position="attributes">
+                    <attribute name="column_invisible">1</attribute>
+                </xpath>
+                <xpath expr="//tree/field[@name='name']" position="after">
+                    <field name="service_color" readonly="state != 'draft' or product_type != 'product'"
+                           column_invisible="parent.job_type not in ['self_prod','job_work']"/>
+                    <field name="service_product_id" domain="[('sale_ok', '=', True),('detailed_type','=','service')]"
+                           column_invisible="parent.job_type != 'job_work'"
+                           readonly="state != 'draft' or product_type != 'product'"
+                           required="parent.job_type == 'job_work' and product_type == 'product' "/>
+                     <field name="scrap_qty" readonly="1"  optional="hide"/>
+                     <field name="scrap_fg" readonly="1"  optional="hide"/>
+                     <field name="scrap_untraced" readonly="1"  optional="hide"/>
+                     <field name="ok_qty" readonly="1"  optional="hide"/>
+                     <field name="available_qty" readonly="1"  optional="show"/>
+
+                </xpath>
+                <xpath expr="//tree" position="inside">
+                    <field name="is_sfg" column_invisible="1"/>
+                    <field name="product_domain" column_invisible="1"/>
+                    <field name="hide_on_sale_calender" column_invisible="1"/>
+                    <field name="im_mo_schedule_date" column_invisible="parent.job_type in ['mould_mf','job_work']"
+                           readonly="product_type == 'service' or parent.state in ['sale','cancel'] "/>
+                    <field name="mo_schedule_date" column_invisible="parent.job_type == 'mould_mf'"
+                           readonly="product_type == 'service' or parent.state in ['sale','cancel'] or is_sfg"/>
+                    <field name="mo_schedule_date" string="Mould Production Date"
+                           column_invisible="parent.job_type != 'mould_mf'"
+                           readonly="product_type == 'service' or parent.state in ['sale','cancel']"/>
+                    <field name="do_schedule_date"
+                           readonly="product_type == 'service' or parent.state in ['sale','cancel']"
+                    />
+                    <field name="lot_ids" widget="many2many_tags" optional="hide"
+                           readonly="1" />
+                    <field name="customer_product_name" column_invisible="parent.job_type != 'job_work'"
+                           readonly="1"  optional="hide"/>
+                    <field name="customer_item_code" column_invisible="parent.job_type != 'job_work'"
+                           readonly="1"  optional="hide"/>
+                    <field name="hsn_code" readonly="1"  optional="hide"
+                           column_invisible="parent.job_type != 'job_work'"/>
+                    <field name="customer_price_unit" column_invisible="parent.job_type != 'job_work'"
+                           readonly="1"  optional="hide"/>
+                    <button name="open_update_wizard"
+                        type="object" column_invisible="parent.job_type != 'job_work'"
+                         groups="account.group_account_manager"
+                        icon="fa-pencil" title="Edit Customer Details"/>
+                    <field name="request_bom_visible" column_invisible="1"/>
+                    <field name="request_bom_invisible" column_invisible="1"/>
+                    <field name="is_fixture" column_invisible="1"/>
+                    <button name="action_view_onhand_quantity" context="{'sale_order_line': 'SO Line'}"
+                            type="object" icon="fa-cubes" title="on hand"
+                            invisible = "not is_fixture"/>
+                    <button name="action_request_bom" class="btn-primary"
+                            string="Request BoM" type="object" invisible="not request_bom_visible or request_bom_invisible"/>
+                </xpath>
+<!--                <xpath expr="//tree/field[@name='product_template_id']" position="attributes">-->
+<!--                    <attribute name="domain">product_domain</attribute>-->
+<!--                </xpath>-->
+<!--                <xpath expr="//tree/field[@name='product_packaging_qty']" position="attributes">-->
+<!--                    <attribute name="required">parent.job_type == 'job_work' and product_type == 'product'</attribute>-->
+<!--                    <attribute name="readonly">parent.job_type == 'job_work' and product_type == 'service'</attribute>-->
+<!--                </xpath>-->
+<!--                <xpath expr="//tree/field[@name='product_packaging_id']" position="attributes">-->
+<!--                    <attribute name="required">parent.job_type == 'job_work' and product_type == 'product'</attribute>-->
+<!--                    <attribute name="readonly">parent.job_type == 'job_work' and product_type == 'service'</attribute>-->
+<!--                </xpath>-->
+                <xpath expr="//page[@name='customer_signature']" position="replace"/>
+                <xpath expr="//page[@name='other_information']" position="before">
+                    <page name="quotation_info" string="Quotation/Order Info">
+                        <group string="Quotation/Order Variables">
+                            <field name="title" readonly="state == 'sale'"/>
+                            <field name="tentative" invisible="job_type =='mould_mf' " readonly="state == 'sale'"/>
+                            <field name="specification" invisible="job_type !='mould_mf' " readonly="state == 'sale'"/>
+                            <field name="important_note" invisible="job_type !='job_work' " readonly="state == 'sale'"/>
+                            <field name="terms_and_condition" readonly="state == 'sale'"/>
+                            <field name="payment_term_id" readonly="1"/>
+                        </group>
+                    </page>
+                    <page name="agreement_info" string="Agreement Info">
+                        <group string="Agreement Variables">
+                            <field name="top_content" readonly="state == 'sale'"/>
+                            <field name="procedure" readonly="state == 'sale'"/>
+                            <field name="scheduling" readonly="state == 'sale'"/>
+                            <field name="rejection" readonly="state == 'sale'"/>
+                            <field name="complaint_and_debit" readonly="state == 'sale'"/>
+                            <field name="payment_terms" readonly="state == 'sale'"/>
+                        </group>
+                    </page>
+                    <page string="Pro-Forma Lines" >
+                        <field name="proforma_line_ids">
+                            <tree  editable="bottom">
+                                <field name="product_type" column_invisible="1"/>
+                                <field name="product_id" />
+                                <field name="name"  />
+                                <field name="ok_qty" invisible="product_type == 'service'"/>
+                                <field name="quantity"/>
+                                <field name="no_of_boxes" invisible="product_type == 'service'"/>
+                                <field name="price_unit" />
+                                <field name="tax_ids" widget="many2many_tags" />
+                                <field name="discount" readonly="1"/>
+                                <field name="price_subtotal" readonly="1"/>
+                                <field name="price_total" readonly="1"/>
+                            </tree>
+                        </field>
+                        <group col="6" class="mt-2 mt-md-0">
+                            <group class="oe_subtotal_footer">
+                                <field name="price_subtotal_amt" readonly="1" class="fw-bold" style="font-size: 1.3em;"
+                                       widget="monetary"/>
+                                <field name="price_total_tax_amt" readonly="1" class="fw-bold" style="font-size: 1.3em;"
+                                       widget="monetary"/>
+                                <field name="price_total_amt" readonly="1" class="fw-bold" style="font-size: 1.3em;"
+                                       widget="monetary"/>
+                            </group>
+                        </group>
+                    </page>
+                </xpath>
+                <xpath expr="//div[@name='button_box']" position="inside">
+                     <button type="object" name="action_view_delivery_custom" class="oe_stat_button" icon="fa-truck"
+                            invisible="delivery_count == 0" groups="ks_aupl_custom.show_delivery_and_mrp_to_salesperson,!base.group_system">
+                        <field name="delivery_count" widget="statinfo" string="View Transfers"/>
+                    </button>
+                    <button class="oe_stat_button" name="action_view_mrp_production_custom" type="object"
+                            icon="fa-wrench" invisible="job_work_count == 0"
+                            groups="ks_aupl_custom.show_delivery_and_mrp_to_salesperson,!base.group_system">
+                        <div class="o_field_widget o_stat_info">
+                            <span class="o_stat_value"><field name="job_work_count"/></span>
+                            <span class="o_stat_text">View Production</span>
+                        </div>
+                    </button>
+                </xpath>
+            </field>
+        </record>
+        <record id="view_sale_order_form_inherit_l10n" model="ir.ui.view">
+            <field name="name">sale.order.form.inherit.sale.l10n_in</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="l10n_in_sale.view_order_form_inherit_l10n_in_sale"/>
+            <field name="arch" type="xml">
+                <field name="l10n_in_reseller_partner_id" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </field>
+            </field>
+        </record>
+        <record id="view_sale_order_form_inherit_sale_mgt" model="ir.ui.view">
+            <field name="name">sale.order.form.inherit.sale.mgt</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale_management.sale_order_form_quote"/>
+            <field name="arch" type="xml">
+                <page name="optional_products" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </page>
+
+            </field>
+        </record>
+        <record id="crm_lead_source_id_form" model="ir.ui.view">
+            <field name="name">crm.lead.inherited.crm</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='source_id']" position="replace">
+                </xpath>
+                <xpath expr="//field[@name='team_id']" position="after">
+                    <field name="source_id"/>
+                </xpath>
+            </field>
+        </record>
+        <record id="view_order_form_inherit_sale_stock_inherit" model="ir.ui.view">
+            <field name="name">sale.order.form.sale.stock.inherit</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale_stock.view_order_form_inherit_sale_stock"/>
+            <field name="arch" type="xml">
+                <xpath expr="//button[@name='action_view_delivery']" position="replace">
+                    <button type="object" name="action_view_delivery" class="oe_stat_button" icon="fa-truck"
+                            invisible="delivery_count == 0"  groups="stock.group_stock_user">
+                        <field name="delivery_count" widget="statinfo" string="Transfers"/>
+                    </button>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="sale_order_tree_inherited" model="ir.ui.view">
+            <field name="name">sale.order.tree.inherited</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.sale_order_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//header/button[1]" position="replace">
+                    <button name="action_create_invoice_custom" type="object"
+                            string="Create Invoices" class="btn-secondary"/>
+                </xpath>
+                <field name="name" position="after">
+                    <field name="job_type" readonly="1"/>
+                </field>
+            </field>
+        </record>
+        <menuitem id="sales_config_payment_terms"
+                  name="Payment Terms"
+                  action="account.action_payment_term_form"
+                  parent="sale.menu_sale_config"
+                  groups="sales_team.group_sale_salesman"
+                  sequence="20"/>
+
+        <menuitem id="sale.sale_menu_root"
+                  groups="sales_team.group_sale_salesman"
+                  name="Sales"
+                  web_icon="sale_management,static/description/icon.png"
+        />
+<!-- =======================================res.partner=============================================== -->
+        <record id="view_res_partner_form_inherit_aupl" model="ir.ui.view">
+            <field name="name">res.partner.form.inherit.aupl</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_form"/>
+            <field name="arch" type="xml">
+                 <xpath expr="//div[hasclass('o_address_format')]" position="after">
+                    <field name="delivery_distance" />
+                    <field name="is_transporter"/>
+                </xpath>
+               <xpath expr="//group/field[@name='user_id']" position="before">
+                       <field name="is_po_not_required"/>
+               </xpath>
+            </field>
+        </record>
+
+
+        <record id="sale_order_tree_view_inherit" model="ir.ui.view">
+            <field name="name">sale.order.tree.view.inherit</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_tree"/>
+            <field name="arch" type="xml">
+                 <xpath expr="//field[@name='amount_total']" position="attributes">
+                     <attribute name="groups">sales_team.group_sale_manager,account.group_account_invoice</attribute>
+                </xpath>
+                <xpath expr="//field[@name='amount_to_invoice']" position="attributes">
+                     <attribute name="groups">sales_team.group_sale_manager,account.group_account_invoice</attribute>
+                </xpath>
+            </field>
+        </record>
+<!--        <record id="view_order_form_with_carrier_inherit" model="ir.ui.view">-->
+<!--            <field name="name">delivery.sale.order.form.view.with_carrier.inherit</field>-->
+<!--            <field name="model">sale.order</field>-->
+<!--            <field name="inherit_id" ref="delivery.view_order_form_with_carrier"/>-->
+<!--            <field name="arch" type="xml">-->
+<!--                <button name="action_open_delivery_wizard" position="attributes">-->
+<!--                    <attribute name='invisible'>1</attribute>-->
+<!--                </button>-->
+<!--            </field>-->
+<!--        </record>-->
+            <record id="quality_inspection_email_template" model="mail.template">
+            <field name="name">Quality Inspection Email</field>
+            <field name="model_id" ref="model_sale_order"/>
+            <field name="subject">Inspection Report Information (Ref {{ object.name or 'n/a' }})</field>
+            <field name="partner_to">{{ object.partner_id.id }}</field>
+            <field name="description">Sent to the customers after inspection</field>
+            <field name="email_layout_xmlid">web.basic_layout</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 13px;">
+                    <p>Dear <t t-out="object.partner_id.name or ''"/>,
+                    </p>
+                    <p>Here Is The Inspection Information
+                        <t t-out="object.name or ''"/>
+                    </p>
+                    <br/>
+                    <t t-set="lines" t-value="ctx.get('inspection_data', [])"/>
+                    <t t-set="attachments" t-value="ctx.get('attachments', [])"/>
+                    <table border="1" cellpadding="4" cellspacing="0" style="border-collapse: collapse; width: 100%;">
+                        <tr style="border: 1px solid black;">
+                            <th style="border: 1px solid black;">Item Name</th>
+                            <th style="border: 1px solid black;">Quantity</th>
+                            <th style="border: 1px solid black;">Reference Number</th>
+                        </tr>
+                        <t t-foreach="lines" t-as="line">
+                            <tr style="border: 1px solid black;">
+                                <td style="border: 1px solid black;">
+                                    <t t-if="line['product']">
+                                        <t t-esc="line['product']"/>
+                                    </t>
+                                </td>
+                                <td style="border: 1px solid black;">
+                                    <t t-if="line['qty']">
+                                        <t t-esc="line['qty']"/>
+                                    </t>
+                                </td>
+                                <td style="border: 1px solid black;">
+                                    <t t-if="line['ref']">
+                                        <t t-esc="line['ref']"/>
+                                    </t>
+                                </td>
+                            </tr>
+                        </t>
+                    </table>
+                    <br/>
+                    <t t-out="object.user_id.signature or ''"/>
+                    <br/>
+                    <strong><p>Images for Quality Inspection</p></strong>
+                   <t t-if="attachments">
+                        <ul>
+                            <t t-foreach="attachments" t-as="img">
+                                <li>
+                                <img t-att-src="'data:image/png;base64,' + img[1]"
+                                    t-att-alt="img[0]"
+                                    style="max-width: 300px; max-height: 300px; object-fit: contain; border: 1px solid #ccc; padding: 5px;"/>
+                                </li>
+                            </t>
+                        </ul>
+                    </t>
+                </div>
+            </field>
+            <field name="lang">{{ object.partner_id.lang }}</field>
+            <field name="auto_delete" eval="False"/>
+        </record>
+        <template id="custom_mail_notification_layout" inherit_id="mail.mail_notification_layout">
+            <xpath expr="//table[@role='presentation']/tbody/tr[3]" position="replace">
+            </xpath>
+            <xpath expr="//div[contains(@style, 'color: #555555; font-size:11px;')]" position="replace"/>
+        </template>
+    <record id="sale_order_search_view_inherited" model="ir.ui.view">
+        <field name="name">sale.order.form</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_view_search_inherit_sale"/>
+        <field name="arch" type="xml">
+           <xpath expr="//field[@name='user_id']" position="after">
+                <field name="order_line"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="sale_order_line_view_form_readonly_inherit" model="ir.ui.view">
+        <field name="name">sale.order.line.form.readonly.date.only</field>
+        <field name="model">sale.order.line</field>
+        <field name="inherit_id" ref="sale.sale_order_line_view_form_readonly"/>
+        <field name="arch" type="xml">
+            <form  position="replace">
+                <form>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="product_template_id" readonly="1" options="{'no_create': True, 'no_open':True}"/>
+                                <field name="product_uom_qty" readonly="1"/>
+                            </group>
+                            <group>
+                            <field name="mo_schedule_date"/>
+                            <field name="im_mo_schedule_date"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </form>
+        </field>
+    </record>
+
+
+    </data>
+</odoo>

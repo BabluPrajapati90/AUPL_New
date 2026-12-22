@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_due_inv_warning_sale_order_form_inherit" model="ir.ui.view">
+        <field name="name">due.invoice.sale.order.form.inherit</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="before">
+                <field name="show_warning_danger" invisible="1"/>
+                <field name="show_warning_success" invisible="1"/>
+                <div class="alert alert-danger oe_edit_only" role="alert" name="warning_due_inv"
+                     invisible="not show_warning_danger or state != 'draft'">
+                    This Customer already has a due invoice amount of <field name="due_invoice_amount"/> !
+                </div>
+                <div class="alert alert-success oe_edit_only" role="alert" name="warning_due_inv"
+                     invisible="not show_warning_success or state != 'draft'">
+                    This Customer has no due invoice amount !
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+        <record id="view_location_form_aupl_inherit" model="ir.ui.view">
+            <field name="name">stock.location.form.aupl.inherit</field>
+            <field name="model">stock.location</field>
+            <field name="inherit_id" ref="stock.view_location_form"/>
+            <field name="arch" type="xml">
+
+                <xpath expr="//group[1]" position="before">
+                    <label for="short_code"/>
+                    <h2>
+                        <field name="short_code" placeholder="Enter Short code" options="{'no_create': True}"/>
+                    </h2>
+                </xpath>
+                <xpath expr="//field[@name='replenish_location']" position="after">
+                    <field name="is_empty"/>
+                    <field name="is_quality_location"/>
+                    <field name="is_rejection_location"/>
+                    <field name="is_hold_location"/>
+                    <field name="is_return_to_customer"/>
+                    <field name="jobwork_role" widget="selection"/>
+                    <button name="action_jobwork_detect_role" string="Detect Jobwork Role" type="object" icon="fa-magic"/>
+                </xpath>
+            </field>
+        </record>
+         <record id="view_location_tree_aupl_inherit" model="ir.ui.view">
+            <field name="name">stock.location.tree.aupl.inherit</field>
+            <field name="model">stock.location</field>
+            <field name="inherit_id" ref="stock.view_location_tree2"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='usage']" position="after">
+                    <field name="short_code"/>
+                    <field name="is_empty"/>
+                    <field name="jobwork_role" optional="hide"/>
+                </xpath>
+                <xpath expr="//tree" position="attributes">
+                    <attribute name="decoration-success" eval="short_code"/>
+                </xpath>
+            </field>
+         </record>
+
+    <!-- Server action to auto-detect jobwork roles for all locations -->
+    <record id="action_jobwork_detect_all_roles" model="ir.actions.server">
+        <field name="name">Detect Jobwork Roles</field>
+        <field name="model_id" ref="stock.model_stock_location"/>
+        <field name="binding_model_id" ref="stock.model_stock_location"/>
+        <field name="state">code</field>
+        <field name="code">model.action_jobwork_detect_all_roles()</field>
+    </record>
+
+</odoo>

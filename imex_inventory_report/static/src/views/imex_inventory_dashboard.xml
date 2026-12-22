@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates>
+    <t t-name="imex_inventory_report.ImexInventoryDashboard">
+        <div class="o_imex_inventory_dashboard container-fluid py-3 border-bottom bg-view">
+            <!-- Filter Panel -->
+            <div class="row g-2 align-items-end mb-3">
+                <div class="col-6 col-md-3 col-lg-2">
+                    <label class="form-label small text-muted">Date From</label>
+                    <DateTimeInput
+                        type="'date'"
+                        value="dateFromValue"
+                        onApply.bind="onDateFromChange"
+                        placeholder="'Start date'"/>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <label class="form-label small text-muted">Date To</label>
+                    <DateTimeInput
+                        type="'date'"
+                        value="dateToValue"
+                        onApply.bind="onDateToChange"
+                        placeholder="'End date'"/>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <label class="form-label small text-muted">Warehouse</label>
+                    <Many2XAutocomplete
+                        value="state.warehouse_name"
+                        update.bind="onWarehouseUpdate"
+                        resModel="'stock.warehouse'"
+                        getDomain.bind="getWarehouseDomain"
+                        fieldString="'Warehouse'"
+                        activeActions="m2oActiveActions"
+                        placeholder="'Select warehouse...'"/>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <label class="form-label small text-muted">From Warehouse</label>
+                    <Many2XAutocomplete
+                        value="state.from_warehouse_name"
+                        update.bind="onFromWarehouseUpdate"
+                        resModel="'stock.warehouse'"
+                        getDomain.bind="getWarehouseDomain"
+                        fieldString="'From Warehouse'"
+                        activeActions="m2oActiveActions"
+                        placeholder="'Select from warehouse...'"/>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <label class="form-label small text-muted">To Warehouse</label>
+                    <Many2XAutocomplete
+                        value="state.to_warehouse_name"
+                        update.bind="onToWarehouseUpdate"
+                        resModel="'stock.warehouse'"
+                        getDomain.bind="getWarehouseDomain"
+                        fieldString="'To Warehouse'"
+                        activeActions="m2oActiveActions"
+                        placeholder="'Select to warehouse...'"/>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <label class="form-label small text-muted">Location</label>
+                    <Many2XAutocomplete
+                        value="state.location_name"
+                        update.bind="onLocationUpdate"
+                        resModel="'stock.location'"
+                        getDomain.bind="getLocationDomain"
+                        fieldString="'Location'"
+                        activeActions="m2oActiveActions"
+                        placeholder="'Select location...'"/>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <div class="d-flex flex-column gap-1 mt-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" t-model="state.exclude_scrap_reject" id="chkExcludeScrap"/>
+                            <label class="form-check-label small" for="chkExcludeScrap">Exclude Scrap/Reject</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" t-model="state.is_groupby_location" id="chkGroupLoc"/>
+                            <label class="form-check-label small" for="chkGroupLoc">Group by Location</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <button class="btn btn-primary btn-sm w-100" t-on-click="applyFilters" t-att-disabled="state.loading">
+                        <t t-if="state.loading">
+                            <span class="spinner-border spinner-border-sm me-1"/>
+                            Loading...
+                        </t>
+                        <t t-else="">
+                            <i class="fa fa-refresh me-1"/> Apply
+                        </t>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

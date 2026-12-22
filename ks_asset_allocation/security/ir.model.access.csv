@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_emp_asset_line,access.emp.asset.line,model_emp_asset_line,base.group_user,1,1,1,1
+ks_asset_allocation.access_returned_wizard,access_returned_wizard,ks_asset_allocation.model_returned_wizard,base.group_user,1,1,1,1
+
+

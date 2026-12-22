@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="ks_aupl_custom.report_aupl_quotation">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="header_name" t-value="'Quotation'"/>
+                <t t-set="job_type" t-value="doc.job_type"/>
+                <t t-call="ks_aupl_custom.aupl_external_layout">
+                    <t t-if="not company">
+                        <!-- Multicompany -->
+                        <t t-if="company_id">
+                            <t t-set="company" t-value="company_id"/>
+                        </t>
+                        <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                            <t t-set="company" t-value="o.company_id.sudo()"/>
+                        </t>
+                        <t t-else="else">
+                            <t t-set="company" t-value="res_company"/>
+                        </t>
+                    </t>
+
+
+                    <div class="page">
+                        <div>
+                            <div class="row mt-3">
+                                <div class="col-6 text-start fw-bold">M/S: <span t-field="doc.partner_id.name"/></div>
+                                <div class="col-6 text-end">
+                                    Date:
+                                    <t t-esc="(doc.date_order or fields.Date.context_today()).strftime('%d/%m/%Y')"/>
+                                    <br/>
+                                    Order No.:
+                                    <b>
+                                        <t t-esc="doc.name"/>
+                                    </b>
+                                </div>
+                            </div>
+                            <div>Kind Attn:
+                                <span t-field="doc.contact_name"/>
+                            </div>
+                            <div>Mob:
+                                <span t-field="doc.partner_id.mobile"/>
+                            </div>
+                            <p>Dear <t t-esc="doc.title"/>, we are pleased to quote as per our discussion for the
+                                following item: -
+                            </p>
+                        </div>
+                        <div>
+                            <table class="table">
+                                <thead class="text-center">
+                                    <th>Item Description</th>
+                                    <th t-if="doc.job_type=='job_work' or doc.job_type=='self_prod'" class="text-wrap"
+                                        style="width:20%">
+                                        MOQ Per
+                                        Item/Per Color/per lot
+                                    </th>
+                                    <th  class="text-wrap" style="width:20%">
+                                        Ordered Qty
+                                    </th>
+                                    <th>
+                                        <t t-if="doc.job_type=='job_work'">Price /Piece</t>
+                                        <t t-elif="doc.job_type=='mould_mf'">Mould Cost</t>
+                                        <t t-elif="doc.job_type=='self_prod'">Price</t>
+                                    </th>
+                                    <th t-if="doc.job_type=='job_work' or doc.job_type=='self_prod'">Color</th>
+                                    <th>Item Picture</th>
+                                </thead>
+                                <tbody class="text-center">
+                                    <t t-foreach="doc.order_line" t-as="line">
+
+                                        <t t-set="min_ord_qty" t-value="line.product_id.moq"/>
+                                        <t t-if="line.pricelist_item_id and line.pricelist_item_id.min_quantity">
+                                            <t t-set="min_ord_qty" t-value="line.pricelist_item_id.min_quantity"/>
+                                        </t>
+
+                                        <tr>
+                                            <td t-if="doc.job_type=='job_work'">
+                                                <t t-esc="line.name"/>
+<!--                                                <t t-if="line.service_product_id">for-->
+<!--                                                    <t t-esc="line.service_product_id.name"/>-->
+<!--                                                </t>-->
+                                            </td>
+                                            <td t-elif="doc.job_type=='mould_mf' or doc.job_type=='self_prod'"
+                                                name="td_name" class="text-start ">
+                                                <span t-field="line.name"/>
+                                            </td>
+                                            <td t-if="doc.job_type=='job_work' or doc.job_type=='self_prod'">
+<!--                                                <t t-if="doc.job_type=='job_work'" t-esc="line.service_product_id.moq"/>-->
+                                                <t  t-esc="min_ord_qty" t-options="{'widget': 'float', 'precision': 0}"/>
+                                            </td>
+                                            <td>
+                                                <span t-field="line.product_uom_qty" t-options="{'widget': 'float', 'precision': 0}"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.price_unit"/>
+                                            </td>
+                                            <td t-if="doc.job_type=='job_work' or doc.job_type=='self_prod'">
+                                                <t t-esc="line.service_color.name"/>
+                                            </td>
+                                            <td align="center" valign="center">
+                                                <img t-if="line.product_id.image_1920"
+                                                     t-att-src="image_data_uri(line.product_id.image_1920)"
+                                                     style="max-height:85pt;" alt="Product Image"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div>
+                            <t t-if="doc.job_type=='job_work'">
+                                <t t-esc="doc.tentative"/>
+                                <br/>
+                                <br/>
+                                <span>
+                                    <span class="fw-bold text-decoration-underline">Important Note:
+                                    </span>
+                                    <t t-esc="doc.important_note"/>
+                                </span>
+                                <br/>
+                            </t>
+                            <t t-elif="doc.job_type=='mould_mf'">
+                                <span>
+                                    <span class="fw-bold text-decoration-underline fs-4">Specifications:
+                                    </span>
+                                </span>
+                                <t t-esc="doc.specification"/>
+                            </t>
+                            <t t-elif="doc.job_type=='self_prod'">
+                                <t t-esc="doc.tentative"/>
+                            </t>
+                            <br/>
+                            <span>
+                                <span class="fw-bold text-decoration-underline fs-4">Terms &amp; Conditions:
+                                </span>
+                            </span>
+                            <style>
+                                ol li{
+                                line-height: 1.6;
+                                }
+                                #bank-details div{
+                                line-height: 1.3;
+                                }
+                            </style>
+                            <div>
+                                <t t-esc="doc.terms_and_condition"/>
+                                <span><strong>Payment Terms:</strong><t t-esc="doc.payment_term_id.name"/></span>
+                            </div>
+
+                            <p>
+                                We hope that our rate will be the most competitive and thus we expect your valuable
+                                order for the above article.
+                            </p>
+                        </div>
+                        <span>
+                            <span class="fw-bold text-decoration-underline fs-4">Our Bank Details:
+                            </span>
+
+                        </span>
+                        <div id="bank-details" class="avoid-page-break-inside">
+                            <span style="font-size:17px"><t t-esc="company.bank_details"/></span>
+                        </div>
+<!--                        <div id="bank-details" class="avoid-page-break-inside">-->
+<!--                            <div class="fw-bold text-decoration-underline fs-4">Our Bank Details:</div>-->
+<!--                            <div>Beneficiary Name: Aadinath UV Pack Private Limited</div>-->
+<!--                            <div>Bank Name: Yes Bank</div>-->
+<!--                            <div>Account No: 034863700000583</div>-->
+<!--                            <div>Account Type: Current Account</div>-->
+<!--                            <div>IFSC Code: YESB0000348</div>-->
+<!--                            <div>Branch: AG-23, Shalimar Bagh New Delhi-110088</div>-->
+<!--                        </div>-->
+
+                        <br/>
+                        <div class="mt-1">
+                            <span class="fw-bold">Best Regards,
+                                <br/>
+                                <t t-esc="doc.user_id.name"/>
+                            </span>
+                        </div>
+
+                        <div class="last-page" t-if="doc.job_type=='job_work'"
+                             style="page-break-before: before; text-align: center;font-size:10px; color:#002060">
+                            <span>
+                                <span t-esc="company.street"/>
+                                <span t-esc="company.street2"/>
+                                <span t-esc="company.city"/>
+                                -
+                                <span t-esc="company.zip"/>
+                                ,
+                                <span t-if="company.state_id" t-esc="company.state_id.name"/>
+                                <t t-if="company.phone">
+                                    ,Phone: <span t-esc="company.phone"/>
+                                </t>
+                                <t t-if="company.mobile">
+                                    ,Mobile: <span t-esc="company.mobile"/>
+                                </t>
+
+                            </span>
+                            <br/>
+                            <span>
+                                <t t-if="company.email" >
+                                    Email:<span t-esc="company.email"/>
+                                </t>
+                                <t t-if="company.social_skype" >
+                                    | Skype:<span t-esc="company.social_skype"/>
+                                </t>
+                                <t t-if="company.tin_no" >
+                                    | TIN:<span t-esc="company.tin_no"/>
+                                </t>
+
+                            </span>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+
+        </t>
+    </template>
+</odoo>
+
+

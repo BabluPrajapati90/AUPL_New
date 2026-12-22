@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="employee_birthday_template" model="mail.template">
+            <field name="name">Happy Birthday</field>
+            <field name="model_id" ref="hr.model_hr_employee"/>
+            <field name="email_from">{{ object.company_id.email_formatted }}</field>
+            <field name="email_cc">hr@aadinathindustries.com</field>
+            <field name="email_to">{{ (object.private_email or object.work_email) }}</field>
+            <field name="subject">Happy Birthday -- {{ object.name }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                        Dear
+                        <t t-out="object.name or ''"/>
+                        <br/>
+                        <br/>
+                        On behalf of the entire
+                        <t t-out="object.company_id.name or ''"/>
+                        team, I want to extend our warmest birthday wishes to you! 🎂
+                        <br/>
+                        <br/>
+                        Enjoy your day to the fullest!
+                        <br/>
+                        <br/>
+                        Thanks and Regards,
+                        <br/>
+                        <br/>
+                        <t t-out="object.company_id.name or ''"/>
+                    </p>
+                </div>
+            </field>
+        </record>
+
+        <record id="employee_summary_report_attendance" model="mail.template">
+            <field name="name">Attendance Summary Report</field>
+            <field name="model_id" ref="hr_attendance.model_hr_attendance"/>
+            <field name="subject">Attendance Modified on {{ ctx.get('today', '') }}</field>
+            <field name="email_to">{{ ctx.get('email_to', '') }}</field>
+           <field name="email_cc">saurabh@aupl.info</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                        Hi,
+                        <br/>
+                        Please find below the attendances modified or created today:-
+                        <br/>
+                        <t t-set="lines" t-value="ctx.get('lines', [])"/>
+                        <t t-if="lines">
+                            <table cellspacing="0" cellpadding="6"
+                                   style="border-collapse: collapse; color: #333; font-family: Arial, sans-serif; font-size: 13px;">
+                                <thead>
+                                    <tr style="background-color: #3177ad; color: white; text-align: left;">
+                                        <th style="border: 1px solid #ccc; padding: 8px;">Employee Name</th>
+                                        <th style="border: 1px solid #ccc; padding: 8px;">Check In</th>
+                                        <th style="border: 1px solid #ccc; padding: 8px;">Check Out</th>
+                                        <th style="border: 1px solid #ccc; padding: 8px;">Remarks</th>
+                                        <th style="border: 1px solid #ccc; padding: 8px;">Changes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="lines" t-as="line">
+                                        <tr style="background-color: #f9f9f9;">
+                                            <td style="border: 1px solid #ccc; padding: 8px; color: #222;">
+                                                <t t-out="line['employee_name']"/>
+                                            </td>
+                                            <td style="border: 1px solid #ccc; padding: 8px; color: #222;">
+                                                <t t-out="line['check_in']"/>
+                                            </td>
+                                            <td style="border: 1px solid #ccc; padding: 8px; color: #222;">
+                                                <t t-out="line['check_out']"/>
+                                            </td>
+                                            <td style="border: 1px solid #ccc; padding: 8px; color: #222;">
+                                                <t t-out="line['remarks']"/>
+                                            </td>
+                                            <td style="border: 1px solid #ccc; padding: 8px; color: #222; vertical-align: top;">
+                                                <t t-if="line['changes']">
+                                                    <p t-raw="line['changes'][0]" style="margin-bottom: 4px;"/>
+                                                </t>
+<!--                                                <t t-else="">-->
+<!--                                                    Created on <t t-out="line['date']"/>-->
+<!--                                                </t>-->
+
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+
+                        </t>
+                        <br/>
+                        <br/>
+                        Thanks and Regards,
+                    </p>
+                </div>
+            </field>
+        </record>
+    </data>
+
+</odoo>

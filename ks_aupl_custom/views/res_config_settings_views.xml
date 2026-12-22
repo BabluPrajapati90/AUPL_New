@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ks_res_config_settings_inherit" model="ir.ui.view">
+        <field name="name">ks.res.config.setting.form.inherit</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='general_settings']" position="inside">
+                <block name="hide_odoo_pdf" title="Hide Odoo pdf">
+                    <setting>
+                        <field name="hide_odoo_pdf"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.account</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='accounting_import_setting_container']" position="after">
+                <block title="Reminder Vendor Bill" name="accounting_import_setting_container">
+                    <span class="o_form_label">Accounting Bill Reminder For Partners</span>
+                    <div class="text-muted">
+                        Select partners to receive accounting emails
+                    </div>
+                    <div class="content-group">
+                        <field name="accounting_email_partners" widget="many2many_tags"/>
+                    </div>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_config_settings_view_form_aupl" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.account.reports.aupl</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account_reports.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+           <block id="account_reports_settings" position="after">
+               <block title="AUPL COA Report" id="aupl_reports_settings">
+                    <setting>
+                        <field name="document_no"/>
+                    </setting>
+                    <setting>
+                        <field name="effective_date"/>
+                    </setting>
+                    <setting>
+                        <field name="revision_no"/>
+                    </setting>
+                    <setting>
+                        <field name="revised_on"/>
+                    </setting>
+                    <setting>
+                        <field name="approved_by"/>
+                    </setting>
+                    <setting>
+                        <field name="prepared_by"/>
+                    </setting>
+                </block>
+           </block>
+        </field>
+    </record>
+
+     <record id="res_config_settings_view_form_mrp" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.mrp.aupl</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="mrp.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='mrp']" position="inside">
+                <block title="Costing" name="power_unit_rate" groups="ks_aupl_custom.group_mis">
+                    <setting help="Unit Price of Power" >
+                        <field name="power_unit_rate"/>
+                    </setting>
+                    <setting help="Unit Price of Diesel per Liter" >
+                        <field name="diesel_unit_rate"/>
+                    </setting>
+                    <setting help="Interest Amount per shift in Rupees" >
+                        <field name="interest_amount_per_shift"/>
+                    </setting>
+                    <setting help="Misc expense in %" >
+                        <field name="misc_expense_percent"/>
+                    </setting>
+                    <setting help="Diwali Bonus in % (per shift and multiplied by manpower cost)" >
+                        <field name="diwali_bonus_percent"/>
+                    </setting>
+                    <setting help="OverHead in % (per shift and multiplied by MO cost and adds up in Total )" >
+                        <field name="overhead_percent"/>
+                    </setting>
+                    <setting help="Daily Wages in Rupee" >
+                        <field name="daily_wage"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_company_form_view_inherit_aupl" model="ir.ui.view">
+        <field name="name">res.company.form.view.inherit.aupl</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <field name="currency_id" position="after">
+                <field name="tin_no"/>
+                <field name="social_skype"/>
+                <field name="msme_no"/>
+            </field>
+            <xpath expr="//group[@name='social_media']" position="after">
+                <group name="bank_details" string="Bank Details">
+                    <field name="bank_details"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_config_settings_view_form_inherit" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.sale.inherit</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='connectors_setting_container']" position="after">
+                  <block title="Sales/BoM Users" name="request_bom">
+                      <div class="row">
+                            <div class="col-md-6 col-sm-12">
+                             <div class="text-muted">
+                                    User responsible for the creation of BoM.
+                             </div>
+                                <setting>
+                                    <field name="sale_email_to_ids" widget="many2many_tags"/>
+                                </setting>
+                            </div>
+                            <div class="col-md-6 col-sm-12">
+                             <div class="text-muted">
+                                    Sales Team Users.
+                            </div>
+                                <setting>
+                                    <field name="user_ids_setting" widget="many2many_tags"/>
+                                </setting>
+                            </div>
+                        </div>
+                        
+
+                  </block>
+            </xpath>
+        </field>
+    </record>
+
+     <record id="res_config_settings_view_form_stock" model="ir.ui.view">
+            <field name="name">res.config.settings.view.form.inherit.stock</field>
+            <field name="model">res.config.settings</field>
+            <field name="inherit_id" ref="stock.res_config_settings_view_form" />
+            <field name="arch" type="xml">
+               <xpath expr="//block[@name='operations_setting_container']" position="before">
+                    <block title="Add Store User" name="add_store_user">
+                      <div class="text-muted">
+                       Add Store Users
+                      </div>
+                      <div class="content-group">
+                          <setting>
+                            <field name="store_person_email_to_ids" widget="many2many_tags"/>
+                          </setting>
+                      </div>
+                  </block>
+                </xpath>
+            </field>
+     </record>
+</odoo>

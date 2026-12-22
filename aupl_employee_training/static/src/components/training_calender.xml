@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="training_calendar.TrainingDashboard" owl="1">
+        <div class="o_training_dashboard">
+            <!-- Header -->
+            <div class="o_dashboard_header mb-4">
+                <div class=" d-flex justify-content-between align-items-center">
+                    <h2 class="mb-0">Training Calendar Dashboard</h2>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="d-flex align-items-center">
+                            <label class="me-2">Fiscal Year:</label>
+                            <select class="form-select" t-model="state.year" t-on-change="onYearChange">
+                                <option t-foreach="getYearRange()" t-as="year"
+                                        t-key="year" t-att-value="year" t-esc="year + '-' + (year + 1)"/>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" t-on-click="refreshData">
+                            <i class="fa fa-refresh"/> Refresh
+                        </button>
+                        <button class="btn btn-success" t-on-click="exportToExcel">
+                            <i class="fa fa-file-excel-o"/> Export Excel
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div t-if="state.loading" class="text-center p-5">
+                <i class="fa fa-spinner fa-spin fa-2x"/>
+                <p class="mt-2">Loading dashboard data...</p>
+            </div>
+
+            <!-- Dashboard Table -->
+            <div t-else="" class="o_dashboard_table_container">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th class="text-start" >SN.</th>
+                                <th class="text-start" style="min-width: 200px;">Training Name</th>
+                                <th class="text-start" style="min-width: 200px;">Trainers</th>
+<!--                                <th class="text-center" style="min-width: 120px;">Department</th>-->
+                                <th t-foreach="state.months" t-as="month" t-key="month"
+                                    class="text-center month-header" t-esc="month"/>
+                                <th class="text-center bg-info">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-if="!state.data.length">
+                                <td t-att-colspan="state.months.length + 4" class="text-center text-muted p-4">
+                                    No training data found for the selected period
+                                </td>
+                            </tr>
+                            <tr t-foreach="state.data" t-as="row" t-key="row_index" class="training-row">
+                                <td class="fw-bold" t-esc="row_index + 1"/>
+                                <td class="fw-bold" t-esc="row.training_name"/>
+                                <td class="text-muted" t-esc="row.trainers"/>
+<!--                                <td class="text-center" t-esc="row.department"/>-->
+                                <td t-foreach="state.months" t-as="month" t-key="month"
+                                    class="text-center month-cell">
+                                    <span t-if="row.months[month].count > 0"
+                                          t-att-class="'badge bg-' + row.months[month].color + ' cursor-pointer'"
+                                          t-on-click="() => this.onBadgeClick(row.training_name_id, month, row.months[month].training_ids)"
+                                          t-esc="row.months[month].count"/>
+                                    <span t-else="" class="text-muted"/>
+                                </td>
+                                <td class="text-center bg-light">
+                                    <strong class="text-primary" t-esc="getTotalTrainings(row)"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="row mt-4" t-if="!state.loading and state.data.length">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <h5>Total Trainings</h5>
+                            <h3 t-esc="state.data.reduce((sum, row) => sum + getTotalTrainings(row), 0)"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <h5>Training Programs</h5>
+                            <h3 t-esc="state.data.length"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <h5>Active Months</h5>
+                            <h3 t-esc="state.months.length"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <h5>Fiscal Year</h5>
+                            <h3 t-esc="state.year + '-' + (state.year + 1)"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

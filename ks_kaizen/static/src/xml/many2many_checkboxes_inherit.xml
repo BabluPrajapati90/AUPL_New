@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-inherit="web.Many2ManyCheckboxesField" t-inherit-mode="extension">
+        <xpath expr="//div[1]" position="replace">
+            <div aria-atomic="true" style=" display: flex; flex-wrap: wrap;  ">
+            <t t-foreach="items" t-as="item" t-key="item[0]">
+                <div style="padding: 0 10px; width:50%">
+                    <CheckBox
+                            value="isSelected(item)"
+                            disabled="props.readonly"
+                            onChange="(ev) => this.onChange(item[0], ev)"
+                    >
+                        <t style="color:'red'" t-esc="item[1]"/>
+                    </CheckBox>
+                </div>
+            </t>
+        </div>
+        </xpath>
+    </t>
+</templates>

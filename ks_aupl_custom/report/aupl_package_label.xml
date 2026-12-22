@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_package_barcode_aupl">
+        <t t-call="web.basic_layout">
+            <t t-foreach="range(move_line.no_of_box)" t-as="i">
+                <div class="p-1 " style="height:140px;">
+                    <div class="row">
+                        <div class="col-3">
+                            <!-- QR Code for GRN No (Goods Receipt Note Number) -->
+                            <div class="p-1" style="height:52px; width:52px;">
+                               <t t-set="barcode_url"
+                                    t-value="env['ir.config_parameter'].sudo().get_param('web.base.url') + '/web#id=' + str(picking.id) + '&amp;model=stock.picking&amp;view_type=form'"/>
+
+                                <a t-att-href="barcode_url">
+                                    <div t-out="barcode_url"
+                                         t-options="{'widget': 'barcode', 'symbology': 'QR', 'img_style': 'width:50px;height:50px;'}">
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-9">
+                            <ul style="list-style-type:none; font-size:12px;" class="p-0">
+                                <li>
+                                    <strong>Box No:</strong>
+                                    <span style="font-size:14px"><t t-esc="i+1"/>/
+                                        <t t-esc="move_line.no_of_box"/>
+                                    </span>
+                                </li>
+                                <li t-if="picking.date_done">
+                                    <strong>Pack Date:</strong>
+                                    <span style="font-size:14px" t-field="picking.date_done"/>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div>
+                        <ul style="list-style-type:none; font-size:12px;" class="p-0">
+                            <li t-if="picking">
+                                <strong>GRN No:</strong>
+                                <span t-field="picking.name" style="font-size:14px">Picking</span>
+                            </li>
+                            <li t-if="picking.partner_id">
+                                <strong>CONTACT:</strong>
+                                <span t-field="picking.partner_id.name"/>
+                            </li>
+                            <li>
+                                <strong>PRODUCT:</strong>
+                                <span t-field="move.product_id.display_name"/>
+                            </li>
+                            <li>
+                                <strong>QUANTITY:</strong>
+                                <span t-field="move_line.box_count"/>
+                                <t groups="uom.group_uom">
+                                    <span t-field="move.product_id.uom_id.name">units</span>
+                                </t>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <p style="page-break-after:always;"></p>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_picking_packages_aupl">
+        <t t-foreach="docs" t-as="picking">
+            <t t-foreach="picking.move_ids_without_package" t-as="move">
+                <t t-foreach="move.move_line_ids" t-as="move_line">
+                    <t t-call="ks_aupl_custom.report_package_barcode_aupl"/>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

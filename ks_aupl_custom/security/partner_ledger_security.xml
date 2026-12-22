@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Record rules restricting salespeople to their own customers' accounting
+         documents, used by the Partner Ledger copy in the Sales app.
+         Users with "Sales: All Documents" (or higher) get the OR-ed permissive
+         rule and keep full access. -->
+    <data noupdate="1">
+        <record id="account_move_own_customer_rule" model="ir.rule">
+            <field name="name">Journal Entries: own customers (sales)</field>
+            <field name="model_id" ref="account.model_account_move"/>
+            <field name="domain_force">[('partner_id.commercial_partner_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+        </record>
+        <record id="account_move_all_customers_rule" model="ir.rule">
+            <field name="name">Journal Entries: all documents (sales)</field>
+            <field name="model_id" ref="account.model_account_move"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman_all_leads'))]"/>
+        </record>
+
+        <record id="account_move_line_own_customer_rule" model="ir.rule">
+            <field name="name">Journal Items: own customers (sales)</field>
+            <field name="model_id" ref="account.model_account_move_line"/>
+            <field name="domain_force">[('partner_id.commercial_partner_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+        </record>
+        <record id="account_move_line_all_customers_rule" model="ir.rule">
+            <field name="name">Journal Items: all documents (sales)</field>
+            <field name="model_id" ref="account.model_account_move_line"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman_all_leads'))]"/>
+        </record>
+
+        <record id="account_payment_own_customer_rule" model="ir.rule">
+            <field name="name">Payments: own customers (sales)</field>
+            <field name="model_id" ref="account.model_account_payment"/>
+            <field name="domain_force">[('partner_id.commercial_partner_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+        </record>
+        <record id="account_payment_all_customers_rule" model="ir.rule">
+            <field name="name">Payments: all documents (sales)</field>
+            <field name="model_id" ref="account.model_account_payment"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman_all_leads'))]"/>
+        </record>
+    </data>
+</odoo>

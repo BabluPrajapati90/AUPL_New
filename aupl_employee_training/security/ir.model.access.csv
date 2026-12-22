@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_employee_training_schedule,access_employee_training_schedule,model_employee_training_schedule,,1,1,1,1
+access_training_session_manager,access_training_session_manager,model_training_session,base.group_system,1,1,1,1
+access_training_session_user,access_training_session_user,model_training_session,base.group_user,1,1,1,0
+access_training_session_public,access_training_session_public,model_training_session,,1,0,0,0
+aupl_employee_training.access_training_name,access_training_name,aupl_employee_training.model_training_name,base.group_user,1,1,1,1
+access_trainee_public,access_trainee_public,model_trainee_line,,1,1,1,1
+access_training_details,access_training.details,model_training_details,,1,1,1,1

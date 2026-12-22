@@ -1,0 +1,148 @@
+<odoo>
+    <record id="action_employee_bonus" model="ir.actions.act_window">
+        <field name="name">Bonus Calculation</field>
+        <field name="res_model">employee.bonus</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_employee_bonus_tree" model="ir.ui.view">
+        <field name="name">employee.bonus.tree</field>
+        <field name="model">employee.bonus</field>
+        <field name="arch" type="xml">
+            <tree default_order="name desc">
+                <field name="name"/>
+                <field name="structure_id"/>
+                <field name="from_date"/>
+                <field name="to_date"/>
+                <field name="employee_type"/>
+                <field name="employee_tag_ids" widget="many2many_tags"/>
+                <field name="include_archived_employee" widget="boolean_toggle"/>
+                <field name="number_of_employees"/>
+                <field name="total_final_bonus"/>
+                <field name="create_date"/>
+                <field name="bonus_repayment_date"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'"
+                       decoration-success="state == 'confirmed' or state == 'paid'"
+                       decoration-danger="state == 'cancel'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_employee_bonus_form" model="ir.ui.view">
+        <field name="name">employee.bonus.form</field>
+        <field name="model">employee.bonus</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,paid"/>
+                    <button name="action_compute" data-hotkey="w"
+                            string="Compute Bonus" type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_confirm" data-hotkey="q"
+                            string="Confirm" type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_mark_all_paid" string="Mark All as Paid" type="object"
+                            class="btn-primary" invisible="state != 'confirmed'"
+                            confirm="Mark all employees as paid?"/>
+                    <button name="generate_hdfc_excel" string="HDFC Excel" type="object"
+                            invisible="state not in ['confirmed', 'paid']"/>
+                    <button name="generate_yes_bank_excel" string="Yes Bank Excel" type="object"
+                            invisible="state not in ['confirmed', 'paid']"/>
+                    <button name="generate_monthly_report" string="Monthly Report" type="object"
+                            invisible="state not in ['confirmed', 'paid']"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            class="o_btn_cancel_registration"
+                            invisible="state in ['draft', 'cancel']"/>
+                    <button name="action_reset" string="Set to Draft" type="object"
+                            invisible="state in ['draft', 'paid']"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_cumulative_lines" type="object"
+                                class="oe_stat_button" icon="fa-list">
+                            <field name="number_of_employees" widget="statinfo" string="Bonus Lines"/>
+                        </button>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not duplicate_filter_warning">
+                        <field name="duplicate_filter_warning" nolabel="1" readonly="1"/>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="not existing_records_info">
+                        <field name="existing_records_info" nolabel="1" readonly="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <label for="from_date" string="Period"/>
+                            <div>
+                                <field name="from_date" class="oe_inline" readonly="state != 'draft'"/>
+                                -
+                                <field name="to_date" class="oe_inline" readonly="state != 'draft'"/>
+                            </div>
+                            <field name="employee_type" readonly="state != 'draft'"/>
+                            <field name="structure_id" readonly="state != 'draft'"/>
+                            <field name="employee_tag_ids" widget="many2many_tags" readonly="state != 'draft'"/>
+                            <field name="include_archived_employee" readonly="state != 'draft'"/>
+                            <field name="expected_employee_count" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="create_date" readonly="1"/>
+                            <field name="bonus_repayment_date" readonly="state != 'draft'"/>
+                            <field name="bank_id" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Cumulative Bonus">
+                            <field name="employee_list">
+                                <tree editable="bottom" create="0" default_order="employee_id">
+                                    <field name="employee_id" readonly="1"/>
+                                    <field name="salary_type" readonly="1"/>
+
+                                    <field name="bonus_amt" readonly="1"/>
+                                    <field name="multiplier" readonly="parent.state != 'draft'"/>
+                                    <field name="gift_amt" readonly="parent.state in ['paid', 'cancel']"/>
+                                    <field name="final_bonus" readonly="1" class="fw-bold"/>
+                                    <field name="roundoff_bonus_amt" readonly="1" class="fw-bold"/>
+                                    <field name="is_paid" readonly="1"/>
+                                    <button string="Mark Paid" type="object" name="action_mark_paid"
+                                            invisible="parent.state != 'confirmed' or is_paid"/>
+                                    <button string="View All" type="object" name="action_view_employee_bonus_line"/>
+                                </tree>
+                            </field>
+                            <group col="6" class="mt-2 mt-md-0">
+                                <group class="oe_subtotal_footer oe_right">
+                                    <field name="total_final_bonus" class="fw-bold" style="font-size: 1.3em;"
+                                           widget="monetary"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Bonus Line">
+                            <field name="sub_bonus_line">
+                                <tree editable="bottom" create="0" default_order="employee_id">
+                                    <field name="employee_id" readonly="1"/>
+                                    <field name="salary_type" readonly="1"/>
+                                    <field name="payslip_id" readonly="1"/>
+                                    <field name="monthly_salary" readonly="1"/>
+                                    <field name="attendance" readonly="1"/>
+                                    <field name="bonus_amt" readonly="1" sum="Total"/>
+                                    <field name="is_paid" readonly="1"/>
+                                </tree>
+                            </field>
+
+                        </page>
+                    </notebook>
+
+
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+</odoo>

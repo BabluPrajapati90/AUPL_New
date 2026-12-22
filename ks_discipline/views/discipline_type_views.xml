@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_discipline_type_form" model="ir.ui.view">
+        <field name="name">discipline.type.form</field>
+        <field name="model">discipline.type</field>
+        <field name="arch" type="xml">
+            <form string="Discipline Type">
+                <sheet>
+                    <group>
+                        <field name="name" required="1"/>
+                        <field name="code" required="1"/>
+                        <field name="hide_com_benefit" widget="boolean_toggle"/>
+                        <field name="hide_com_loss" widget="boolean_toggle"/>
+                        <field name="hide_action_taken" widget="boolean_toggle"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_discipline_type_tree" model="ir.ui.view">
+        <field name="name">discipline.type.tree</field>
+        <field name="model">discipline.type</field>
+        <field name="arch" type="xml">
+            <tree string="Discipline Types" editable="bottom">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="hide_com_benefit" widget="boolean_toggle"/>
+                <field name="hide_com_loss" widget="boolean_toggle"/>
+                <field name="hide_action_taken" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_discipline_type" model="ir.actions.act_window">
+        <field name="name">Discipline Types</field>
+        <field name="res_model">discipline.type</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="discipline_configuration" name="Configuration" parent="discipline_menu" sequence="20"/>
+    <menuitem id="discipline_type_menu" name="Discipline Types" parent="discipline_configuration"
+              action="action_discipline_type" sequence="20"/>
+</odoo>

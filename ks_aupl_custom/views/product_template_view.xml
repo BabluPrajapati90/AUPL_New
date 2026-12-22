@@ -1,0 +1,217 @@
+<odoo>
+    <data>
+        <record id="ks_product_template_form_view" model="ir.ui.view">
+            <field name="name">ks.product.template.common.form</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_form_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//page[@name='invoicing']" position="after">
+                    <page name="coa_inspection" string="Quality Inspection">
+                        <field name="coa_inspection_ids" >
+                            <tree>
+                                <field name="customer_id"/>
+                                <field name="type_of_defect"/>
+                                <field name="critical_val" />
+                                <field name="major_val" />
+                                <field name="minor_val" />
+                            </tree>
+                            <form>
+                                <form>
+                                    <div class="oe_title">
+                                        <label for="customer_id" string="Customer Name"/>
+                                        <h2>
+                                            <div class="d-flex">
+                                                <field class="text-break" name="customer_id"
+                                                       domain="[('is_company', '=', True)]"
+                                                       options="{'line_breaks': False, 'no_open':True}" />
+                                            </div>
+                                        </h2>
+                                    </div>
+                                    <group>
+                                        <group>
+<!--                                            <field name="type_of_defect"/>-->
+                                            <field name="critical_val" />
+                                            <field name="major_val" />
+                                            <field name="minor_val" />
+                                        </group>
+                                        <group>
+                                            <field name="product_template_id" readonly="1" options="{ 'no_open':True}"/>
+<!--                                            <field name="product_id" readonly="1" options="{'no_open':True}"/>-->
+<!--                                            <field name="reliability_test"/>-->
+<!--                                            <field name="value_of_visual"/>-->
+<!--                                            <field name="value_of_rt"/>-->
+<!--                                            <field name="defect_types"/>-->
+                                        </group>
+                                    </group>
+                                    <notebook>
+                                        <page string="Reliability Test Line">
+                                            <field name="rt_line">
+                                                <tree editable="bottom">
+                                                    <field name="test_name"/>
+                                                    <field name="expected"/>
+                                                </tree>
+                                            </field>
+                                        </page>
+                                    </notebook>
+                                </form>
+                            </form>
+                        </field>
+                    </page>
+                </xpath>
+                <xpath expr="//label[@for='list_price']" position="attributes">
+                    <attribute name="groups">sales_team.group_sale_manager</attribute>
+                </xpath>
+                <xpath expr="//div[@name='pricing']" position="attributes">
+                    <attribute name="groups">sales_team.group_sale_manager</attribute>
+                </xpath>
+                <xpath expr="//label[@for='standard_price']" position="attributes">
+                    <attribute name="groups">purchase.group_purchase_manager</attribute>
+                </xpath>
+                <xpath expr="//div[@name='standard_price_uom']" position="attributes">
+                    <attribute name="groups">purchase.group_purchase_manager</attribute>
+                </xpath>
+<!--                <xpath expr="//div[@name='standard_price_uom']" position="after">-->
+<!--                    <div groups="!purchase.group_purchase_manager"/>-->
+<!--                </xpath>-->
+                <xpath expr="//label[@for='standard_price']" position="before">
+                    <field name="moq"/>
+
+                </xpath>
+                <xpath expr="//div[@name='options']" position="after">
+                    <label for="aupl_product_type" invisible="type != 'product'" />
+                    <field class="border border-info" name="aupl_product_type" invisible="type != 'product'" />
+                     <label for="is_sub_product" invisible="aupl_product_type not in ['manufacture'] or not is_sfg"/>
+                    <field name="is_sub_product" invisible="aupl_product_type not in ['manufacture'] or not is_sfg"/>
+                </xpath>
+                <xpath expr="//div[@name='options']" position="inside">
+                    <span class="d-inline-block">
+                        <field name="is_sfg"/>
+                        <label for="is_sfg"/>
+                        <field name="is_fg"/>
+                        <label for="is_fg"/>
+                        <field name="is_mould"/>
+                        <label for="is_mould"/>
+                    </span>
+                </xpath>
+                <xpath expr="//field[@name='uom_po_id']" position="after">
+                    <field name="material_type"/>
+                    <field name="im_report_column"/>
+                </xpath>
+                <xpath expr="//page[@name='inventory']" position="after">
+                    <page name="packing_charges" string="Packing Charges">
+                        <field name="packing_charges_ids">
+                            <form>
+                                <group>
+                                    <field name="customer_id"/>
+                                    <field name="packing_unit_price"/>
+                                </group>
+                            </form>
+                            <tree editable="bottom">
+                                <field name="customer_id" width="50%"/>
+                                <field name="packing_unit_price" width="50%"/>
+                            </tree>
+                        </field>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+        <record id="ks_product_normal_form_view" model="ir.ui.view">
+            <field name="name">ks.product.product.normal.form</field>
+            <field name="model">product.product</field>
+            <field name="inherit_id" ref="product.product_normal_form_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//label[@for='lst_price']" position="attributes">
+                    <attribute name="groups">sales_team.group_sale_manager</attribute>
+                </xpath>
+                <xpath expr="//div[@name='pricing']" position="attributes">
+                    <attribute name="groups">sales_team.group_sale_manager</attribute>
+                </xpath>
+            </field>
+        </record>
+        <record id="product_product_tree_view_inherited" model="ir.ui.view">
+            <field name="name">product.product.product.tree.inherited</field>
+            <field name="model">product.product</field>
+            <field name="inherit_id" ref="product.product_product_tree_view"/>
+            <field name="arch" type="xml">
+                <field name="lst_price" position="attributes">
+                    <attribute name="groups">sales_team.group_sale_manager</attribute>
+                </field>
+                <field name="standard_price" position="attributes">
+                    <attribute name="groups">purchase.group_purchase_manager</attribute>
+                </field>
+            </field>
+        </record>
+        <record id="ks_product_template_tree_view" model="ir.ui.view">
+              <field name="name">ks.product.template.tree</field>
+              <field name="model">product.template</field>
+              <field name="inherit_id" ref="product.product_template_tree_view"/>
+              <field name="arch" type="xml">
+                  <field name="list_price" position="attributes">
+                    <attribute name="groups">sales_team.group_sale_manager</attribute>
+                </field>
+                <field name="standard_price" position="attributes">
+                    <attribute name="groups">purchase.group_purchase_manager</attribute>
+                </field>
+              </field>
+        </record>
+        <record id="product_kanban_view_inherit" model="ir.ui.view">
+            <field name="name">product.kanban.view.inherit</field>
+            <field name="model">product.product</field>
+            <field name="inherit_id" ref="product.product_kanban_view"/> 
+            <field name="arch" type="xml">
+                <xpath expr="//div[@name='product_lst_price']" position="attributes">
+                    <attribute name="groups">sales_team.group_sale_manager</attribute>  
+                </xpath>
+            </field>
+        </record>
+        <record id="product_template_kanban_view_inherit" model="ir.ui.view">
+            <field name="name">product.kanban.template.view.inherit</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_kanban_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//div[@name='product_lst_price']" position="attributes">
+                    <attribute name="groups">sales_team.group_sale_manager</attribute>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="ks_product_template_only_form_view" model="ir.ui.view">
+            <field name="name">ks.product.template.template.only.form</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_only_form_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//div[@name='button_box']/button[1]" position="before">
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_linked_sfg"
+                                icon="fa-link"
+                                invisible="not linked_sfg_id">
+                            <field name="linked_sfg_id" invisible="1"/>
+                            <div class="o_form_field o_stat_info">
+                                <span class="o_stat_text">Linked SFG</span>
+                            </div>
+                        </button>
+                </xpath>
+                 <xpath expr="//header" position="inside">
+                    <field name="linked_sfg_id" invisible="1"/>
+                    <button name="create_product_sfg" type="object" class="oe_highlight" invisible="not(aupl_product_type in ['job_work','manufacture'] and is_fg) or linked_sfg_id" string="Create Product SFG"/>
+                </xpath>
+                <xpath expr="//field[@name='detailed_type']" position="before">
+                     <field name="customer_id" invisible="aupl_product_type not in ['job_work']"/>
+                     <field name="linked_sfg_id" invisible="not is_fg"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Product Category: add IM Report Column -->
+        <record id="ks_product_category_form_view_inherit" model="ir.ui.view">
+            <field name="name">ks.product.category.form.inherit</field>
+            <field name="model">product.category</field>
+            <field name="inherit_id" ref="product.product_category_form_view"/>
+            <field name="arch" type="xml">
+                <field name="parent_id" position="after">
+                    <field name="im_report_column"/>
+                </field>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--         Tree view -->
+    <record id="mrp_process_view_tree" model="ir.ui.view">
+        <field name="name">mrp.process.view.tree</field>
+        <field name="model">mrp.process</field>
+        <field name="arch" type="xml">
+            <tree string="MRP Process">
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="mrp_process_view_form" model="ir.ui.view">
+        <field name="name">mrp.process.view.form</field>
+        <field name="model">mrp.process</field>
+        <field name="arch" type="xml">
+            <form string="MRP Process">
+                <group>
+                    <field name="name"/>
+                </group>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mrp_process" model="ir.actions.act_window">
+        <field name="name">MRP Process</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">mrp.process</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem
+        id="menu_mrp_process"
+        action="action_mrp_process"
+        name="MRP Process"
+        sequence="85"
+        parent="mrp.menu_mrp_configuration"/>
+
+</odoo>

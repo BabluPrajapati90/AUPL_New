@@ -1,0 +1,48 @@
+<odoo>
+    <data>
+        <!-- Form Start -->
+            <record id="view_extra_requisition_form_wizard" model="ir.ui.view">
+                <field name="name">mrp.extra.requisition.wizard.form</field>
+                <field name="model">mrp.extra.requisition</field>
+                <field name="arch" type="xml">
+                    <form string="Extra Requisition Request">
+                        <sheet>
+                            <div class="oe_title mb24">
+                                <h1>                            
+                                    <field id="mo_id" class="text-break" name="mo_id" readonly="True"/>
+                                </h1>                         
+                            </div>
+                            <group>
+                                <group>
+                                    <field name="pick_from" required="True"/>
+                                </group>
+                                <group>
+                                    <field name="extra_requisition_reason" required="True"/>
+                                </group>
+                            </group>
+                            <notebook>
+                                <page string="Component">
+                                    <field name="extra_requsition_lines">
+                                        <tree editable="bottom" create='1'>
+                                            <field name="product_id" readonly='0'/>
+                                            <field name="mo_qty"/>
+                                            <field name="issued_qty"/>
+                                            <field name="request_qty"/>
+                                            <field name="uom_id" readonly="0" required='1'/>
+                                            <field name="extra_requisition_reason"/>
+                                        </tree>
+                                    </field>
+                                </page>
+                            </notebook>
+                        </sheet>
+                        <footer>
+                            <button name="action_create_reqisition" string="Create Requisition Request" type="object" class="btn-primary"/>
+                            <button string="Cancel" class="btn-secondary" special="cancel"/>
+                        </footer>
+                    </form>
+                </field>
+            </record>
+        <!-- Form End -->
+    </data>
+
+</odoo>

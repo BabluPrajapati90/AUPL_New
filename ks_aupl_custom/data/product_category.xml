@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+    <record id="product_category_job_work" model="product.category">
+        <field name="name">JOB WORK</field>
+    </record>
+    <record id="product_category_job_work_fg" model="product.category">
+        <field name="name">FG_UV</field>
+        <field name="parent_id" ref="product_category_job_work"/>
+    </record>
+    <record id="product_category_job_work_mould" model="product.category">
+        <field name="name">MOULD (HELD IN TRUST)</field>
+        <field name="parent_id" ref="product_category_job_work"/>
+    </record>
+    <record id="product_category_job_work_sfg" model="product.category">
+        <field name="name">SFG_UV</field>
+        <field name="parent_id" ref="product_category_job_work"/>
+    </record>
+    <record id="product_category_job_work_fg_om" model="product.category">
+        <field name="name">FG_OM</field>
+        <field name="parent_id" ref="product_category_job_work"/>
+    </record>
+    <record id="product_category_job_work_sfg_om" model="product.category">
+        <field name="name">SFG_OM</field>
+        <field name="parent_id" ref="product_category_job_work"/>
+    </record>
+
+
+    <!-- Raw Category -->
+    <record id="product_category_raw" model="product.category">
+        <field name="name">Raw</field>
+    </record>
+
+    <!-- Raw Subcategories -->
+    <record id="product_category_chemicals" model="product.category">
+        <field name="name">Chemicals</field>
+        <field name="parent_id" ref="product_category_raw"/>
+    </record>
+
+    <record id="product_category_granules" model="product.category">
+        <field name="name">Granules</field>
+        <field name="parent_id" ref="product_category_raw"/>
+    </record>
+
+    <record id="product_category_master_batches" model="product.category">
+        <field name="name">Master Batches</field>
+        <field name="parent_id" ref="product_category_raw"/>
+    </record>
+
+    <record id="product_category_gloves" model="product.category">
+        <field name="name">Gloves</field>
+        <field name="parent_id" ref="product_category_raw"/>
+    </record>
+
+    <record id="product_category_wire" model="product.category">
+        <field name="name">Wire</field>
+        <field name="parent_id" ref="product_category_raw"/>
+    </record>
+
+    <record id="product_category_other_raw_materials" model="product.category">
+        <field name="name">Other Raw materials</field>
+        <field name="parent_id" ref="product_category_raw"/>
+    </record>
+
+    <record id="product_category_packing" model="product.category">
+        <field name="name">Packing</field>
+        <field name="parent_id" ref="product_category_raw"/>
+    </record>
+
+    <record id="product_category_stationery" model="product.category">
+        <field name="name">Stationery</field>
+        <field name="parent_id" ref="product_category_raw"/>
+    </record>
+
+    <!-- Maint. Category -->
+    <record id="product_category_maint" model="product.category">
+        <field name="name">Maint.</field>
+    </record>
+
+    <!-- Maint. Subcategories -->
+    <record id="product_category_other_maint_items" model="product.category">
+        <field name="name">Other Maint. Items</field>
+        <field name="parent_id" ref="product_category_maint"/>
+    </record>
+
+    <record id="product_category_spare_parts" model="product.category">
+        <field name="name">Spare Parts</field>
+        <field name="parent_id" ref="product_category_maint"/>
+    </record>
+
+    <!-- Tool Room Category -->
+    <record id="product_category_tool_room" model="product.category">
+        <field name="name">Tool Room</field>
+    </record>
+
+    <!-- Tool Room Subcategories -->
+    <record id="product_category_misumi_standard_parts" model="product.category">
+        <field name="name">Misumi Standrd Parts</field>
+        <field name="parent_id" ref="product_category_tool_room"/>
+    </record>
+
+    <record id="product_category_plates" model="product.category">
+        <field name="name">Plates</field>
+        <field name="parent_id" ref="product_category_tool_room"/>
+    </record>
+
+    <record id="product_category_pillar_bush" model="product.category">
+        <field name="name">Pillar &amp; Bush</field>
+        <field name="parent_id" ref="product_category_tool_room"/>
+    </record>
+
+    <record id="product_category_hot_runner" model="product.category">
+        <field name="name">Hot Runner</field>
+        <field name="parent_id" ref="product_category_tool_room"/>
+    </record>
+
+    <record id="product_category_allen_bolts" model="product.category">
+        <field name="name">Allen Bolts</field>
+        <field name="parent_id" ref="product_category_tool_room"/>
+    </record>
+
+    <record id="product_category_moulds" model="product.category">
+        <field name="name">Moulds</field>
+        <field name="parent_id" ref="product_category_tool_room"/>
+    </record>
+
+    <!-- Prodt. Category -->
+    <record id="product_category_prodt" model="product.category">
+        <field name="name">Prodt.</field>
+    </record>
+
+    <!-- Prodt. Subcategories -->
+    <record id="product_category_fg" model="product.category">
+        <field name="name">FG</field>
+        <field name="parent_id" ref="product_category_prodt"/>
+    </record>
+
+    <record id="product_category_sfg" model="product.category">
+        <field name="name">SFG</field>
+        <field name="parent_id" ref="product_category_prodt"/>
+    </record>
+
+    <!-- ASSETS Category -->
+    <record id="product_category_assets" model="product.category">
+        <field name="name">ASSETS</field>
+    </record>
+
+    <!-- ASSETS Subcategories -->
+    <record id="product_category_office_equipment" model="product.category">
+        <field name="name">Office Equipments</field>
+        <field name="parent_id" ref="product_category_assets"/>
+    </record>
+
+    <record id="product_category_furniture_fixtures" model="product.category">
+        <field name="name">Furniture &amp; Fixtures</field>
+        <field name="parent_id" ref="product_category_assets"/>
+    </record>
+
+    <record id="product_category_electrical_electronic" model="product.category">
+        <field name="name">Electrical &amp; Electronic Equipment</field>
+        <field name="parent_id" ref="product_category_assets"/>
+    </record>
+
+    <record id="product_category_machinery_equipment" model="product.category">
+        <field name="name">Machinery &amp; Equipments</field>
+        <field name="parent_id" ref="product_category_assets"/>
+    </record>
+
+    <record id="product_category_vehicle" model="product.category">
+        <field name="name">Vehicle</field>
+        <field name="parent_id" ref="product_category_assets"/>
+    </record>
+
+    <record id="product_category_other_assets" model="product.category">
+        <field name="name">Other Assets</field>
+        <field name="parent_id" ref="product_category_assets"/>
+    </record>
+    <record id="product_category_fixtures" model="product.category">
+        <field name="name">Fixture</field>
+    </record>
+</data>
+
+</odoo>

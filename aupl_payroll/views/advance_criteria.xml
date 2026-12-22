@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_advance_criteria_tree" model="ir.ui.view">
+        <field name="name">advance.criteria.view.tree</field>
+        <field name="model">advance.criteria</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="attendance_from"/>
+                <field name="attendance_to"/>
+                <field name="advance_limit"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_view_advance_criteria" model="ir.actions.act_window">
+        <field name="name">Advance Criteria</field>
+        <field name="res_model">advance.criteria</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <menuitem
+                id="menu_config_employee_advance"
+                name="Employee Advance"
+                parent="hr_work_entry_contract_enterprise.menu_hr_payroll_configuration"
+                sequence="20"/>
+
+    <menuitem id="advance_criteria_menu"
+              name="Advance Criteria"
+              parent="menu_config_employee_advance"
+              action="action_view_advance_criteria"
+              sequence="1"/>
+</odoo>

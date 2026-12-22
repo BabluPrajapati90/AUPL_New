@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_hr_payslip_form_inherit_payroll_attendance_new" model="ir.ui.view">
+        <field name="name">hr.payslip.form.inherit.payroll.attendance.new</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="hr_payroll.view_hr_payslip_form"/>
+        <field name="arch" type="xml">
+            <div class="oe_button_box" position="inside">
+                <button type="object" class="oe_stat_button" id="open_ot_calculation"
+                        name="action_ot_calculation" >
+                    <field name="ot_line_count" string="OT Lines" widget="statinfo"/>
+                </button>
+
+                <button type="object" icon="fa-clock-o" class="oe_stat_button" id="action_attendance_report"
+                        name="action_attendance_report" string="Attendance Report">
+                </button>
+
+                <!-- Replace Work Entries smart button with Leaves for the payslip period -->
+                <button type="object" class="oe_stat_button" id="open_leaves"
+                        icon="fa-plane" name="action_open_leaves">
+                    <field name="leave_count" string="Leave Records" widget="statinfo"/>
+                </button>
+            </div>
+            <xpath expr="//button[@id='open_work_entries']" position="replace"/>
+            <xpath expr="//group[@col='4']" position="before">
+                <div class="alert alert-warning" role="alert" invisible="not exist_warning_message">
+                    <field name="exist_warning_message" style="white-space: pre-wrap;"/>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']/tree/field[@name='quantity']" position="replace"/>
+            <xpath expr="//field[@name='line_ids']/tree/field[@name='rate']" position="replace"/>
+            <xpath expr="//group" position="replace">
+                <group>
+                    <group>
+                        <label for="date_from" string="Period"/>
+                        <div>
+                            <field name="date_from" class="oe_inline" readonly="state in ['cancel', 'done', 'paid']"/>
+                            -
+                            <field name="date_to" class="oe_inline" readonly="state in ['cancel', 'done', 'paid']"/>
+                        </div>
+                        <field name="company_id" invisible="1"/>
+                        <field name="contract_id" context="{'default_employee_id': employee_id}" required="1"
+                               readonly="state in ['cancel', 'done', 'paid']"/>
+                        <field name="country_id" invisible="1"/>
+                        <field name="country_code" invisible="1"/>
+                        <field name="payslip_run_id" string="Batch" readonly="state not in ['draft', 'verify']"/>
+                        <field name="struct_id" required="1" readonly="state in ['cancel', 'done', 'paid']"/>
+                        <field name="salary_attachment_ids" invisible="1" force_save="1"/>
+                        <field name="wage_type" invisible="1"/>
+                        <field name="sum_worked_hours" invisible="1"/>
+                        <field name="credit_note" invisible="1" readonly="state not in ['draft', 'verify']"/>
+                        <field name="is_superuser" invisible="1"/>
+                        <field name="has_refund_slip" invisible="1"/>
+                        <field name="use_worked_day_lines" invisible="1"/>
+                    </group>
+                    <group>
+                        <field name="working_days"/>
+                        <field name="weekly_off_count"/>
+                        <field name="penalty_week_offs" readonly="1"/>
+                        <field name="public_holiday_count"/>
+                        <field name="employee_leave_count"/>
+                        <field name="paid_leave_count"/>
+                        <field name="unpaid_leave_count"/>
+                        <field name="overtime_hrs"/>
+                        <field name="total_days"/>
+                        <field name="adjusted_days" readonly="1"/>
+                        <field name="salary_mode" readonly="1"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_hr_payslip_tree" model="ir.ui.view">
+        <field name="name">hr.payslip.view.list.inherit.aupl</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="hr_payroll.view_hr_payslip_tree"/>
+        <field name="arch" type="xml">
+            <field name="net_wage" position="after">
+                <field name="cash_pay" optional="hide"/>
+            </field>
+
+              <header position="inside">
+
+                    <button string="HDFC Bank"
+                            class="oe_stat_button btn-info"
+                            icon="fa-bars"
+                            type="object"
+                            name="generate_advice_excel"
+                            >
+                    </button>
+                    <button string="Yes Bank"
+                            class="oe_stat_button btn-info"
+                            icon="fa-bars"
+                            type="object"
+                            name="generate_yes_bank_excel"
+                            >
+                    </button>
+
+            </header>
+
+        </field>
+    </record>
+    <record id="view_hr_payslip_pivot" model="ir.ui.view">
+        <field name="name">hr.payslip.pivot.inherit</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="hr_payroll.view_hr_payslip_pivot"/>
+        <field name="arch" type="xml">
+            <xpath expr="//pivot" position="replace">
+                <pivot string="Payslips" sample="1" >
+                    <field name="gross_wage" type="measure"/>
+                    <field name="advance_bank" type="measure"/>
+                    <field name="advance_cash" type="measure"/>
+                    <field name="esic" type="measure"/>
+                    <field name="pf" type="measure"/>
+                    <field name="other_deduction" type="measure"/>
+                    <field name="security_ded" type="measure"/>
+                    <field name="net_wage" type="measure"/>
+                    <field name="cash_pay" type="measure"/>
+                    <field name="reimbursement" type="measure"/>
+                    <field name="total_gross" type="measure"/>
+
+                    <field name="incentive" />
+                    <field name="deduction" />
+                    <field name="employer_lwf" />
+                    <field name="lwf" />
+                    <field name="employer_pf" />
+                    <field name="employer_esic"/>
+                    <field name="bonus_ded" />
+                    <field name="gratuity_ded" />
+                    <field name="insurance_ded"/>
+                    <field name="department_id" type="row"/>
+                </pivot>
+            </xpath>
+
+        </field>
+    </record>
+    <record id="hr_payroll.action_view_hr_payslip_month_form" model="ir.actions.act_window">
+        <field name="name">Employee Payslips</field>
+        <field name="res_model">hr.payslip</field>
+        <field name="view_mode">tree,pivot,kanban,form,activity</field>
+        <field name="search_view_id" ref="hr_payroll.view_hr_payslip_filter"/>
+        <field name="context">{"search_default_group_by_batch":1}</field>
+    </record>
+    <record id="view_hr_payslip_form_inherit" model="ir.ui.view">
+        <field name="name">hr.payslip.form.inherit</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="hr_payroll.view_hr_payslip_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//separator[1]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='worked_days_line_ids']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <field name="employee_id" position="after">
+                <field name="employee_domain" invisible="1"/>
+            </field>
+            <xpath expr="//field[@name='employee_id']" position="attributes">
+                <attribute name="domain">employee_domain</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!--        Inheriting wizard view of generate payslip in batches-->
+    <record id="view_hr_payslip_wizard_form_inherit" model="ir.ui.view">
+        <field name="name">hr.payslip.employees.wizard.form.inherit</field>
+        <field name="model">hr.payslip.employees</field>
+        <field name="inherit_id" ref="hr_payroll.view_hr_payslip_by_employees"/>
+        <field name="arch" type="xml">
+            <form position="replace">
+                <form string="Payslips by Employees">
+                    <span nolabel="1" colspan="2" class="mb-2">This wizard will generate payslips for all selected employee(s) based on the dates and credit note specified on Payslips Run.</span>
+                    <separator/>
+                    <group>
+                        <group>
+                             <field name="structure_id_domain" invisible="1"/>
+                            <field name="structure_type_id" required="1"/>
+                            <field name="structure_id" domain="structure_id_domain" />
+                            <field name="salary_mode"/>
+                            <field name="employee_count"/>
+                        </group>
+                        <group>
+                            <field name="department_ids" widget="many2many_tags"/>
+                            <field name="category_ids" widget="many2many_tags"/>
+                            <field name="aupl_employee_type"/>
+                            <field name="warning_msg" invisible="1"/>
+                        </group>
+                    </group>
+                    <separator string="Employees"/>
+                    <field name="employee_ids" nolabel="1">
+                        <tree>
+                            <field name="name"/>
+                            <field name="work_email"/>
+                            <field name="department_id"/>
+                        </tree>
+                    </field>
+                    <div name="warning_msg" invisible="not warning_msg" class="alert alert-warning mb-0" role="alert">
+                        <span><field name="warning_msg"/></span>
+                    </div>
+                    <footer>
+                        <button string="Generate" name="compute_sheet" type="object" class="oe_highlight" data-hotkey="q"/>
+                        <button string="Cancel" class="btn btn-secondary" special="cancel" data-hotkey="x"/>
+                    </footer>
+               </form>
+            </form>
+        </field>
+    </record>
+
+    <!--    Inheriting batch payslip generation form view-->
+    <record id="hr_payslip_run_form_inherit_aupl" model="ir.ui.view">
+        <field name="name">hr.payslip.run.form.inherit.aupl</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="inherit_id" ref="hr_payroll.hr_payslip_run_form"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <group>
+                    <field name="department_ids" widget="many2many_tags" readonly="1"/>
+                    <field name="advice_id" readonly="1"/>
+                </group>
+            </field>
+        </field>
+    </record>
+    <record id="view_hr_payslip_filter" model="ir.ui.view">
+        <field name="name">hr.payslip.view.filter</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="hr_payroll.view_hr_payslip_filter"/>
+        <field name="arch" type="xml">
+            <filter name="group_by_department_id" position="after">
+                <filter name="salary_mode" context="{'group_by': 'salary_mode'}"/>
+                <filter name="group_by_aupl_employee_type" string="AUPL Employee Type" context="{'group_by': 'aupl_employee_type'}"/>
+            </filter>
+        </field>
+    </record>
+
+    <!-- Payroll Menus -->
+    <record id="hr_work_entry_contract_enterprise.menu_hr_payroll_root" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <record id="hr_payroll.menu_hr_payroll_payslips" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <record id="hr_payroll.menu_hr_payroll_employee_payslips" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <record id="hr_payroll.menu_hr_payroll_employees_root" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+    <record id="hr_payroll.hr_menu_all_contracts" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <!-- OT Calculation Menu -->
+    <record id="aupl_payroll.menu_salary_ot_calculation" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <!-- Advance Payment Menus -->
+    <record id="ohrms_loan.hr_loan_menu_root" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('aupl_payroll.group_contractor')),(4, ref('hr_payroll.group_hr_payroll_employee_manager'))]"/>
+    </record>
+
+    <record id="aupl_payroll.menu_generate_advance_sheet" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('aupl_payroll.group_contractor'))]"/>
+    </record>
+
+    <!-- Hide the Work Entries top-menu from the Payroll root -->
+    <record id="hr_payroll.menu_hr_payroll_work_entries_root" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+
+</odoo>

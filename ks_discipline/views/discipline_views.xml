@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_discipline_form" model="ir.ui.view">
+        <field name="name">discipline.record.form</field>
+        <field name="model">discipline.record</field>
+        <field name="arch" type="xml">
+            <form string="Discipline Record">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirm,in_progress,done"/>
+                    <button name="action_confirm" type="object"
+                            invisible="state not in ['draft']"
+                            string="Confirm"
+                            class="btn-primary"/>
+                    <button name="action_done" type="object"
+                            invisible="state not in ['in_progress']"
+                            string="Mark as Done"
+                            class="btn-primary"/>
+                    <button name="action_cancel" type="object"
+                            invisible="state != 'in_progress'"
+                            string="Cancel"
+                            class="btn-secondary"/>
+                    <button name="action_in_progress" type="object"
+                            invisible="state != 'confirm'"
+                            string="Set In Progress"
+                            class="btn-success"/>
+                    <button name="action_reopen" type="object"
+                            invisible="state not in ['confirm', 'cancel']"
+                            string="Set to Draft"
+                            class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="document_type_id" readonly="state != 'draft'"/>
+                            <field name="employee_id" readonly="state != 'draft'"/>
+                            <field name="department_id"/>
+                            <field name="job_position_id"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="by_emp_id" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Info">
+                            <group>
+                                <field name="hide_com_benefit" invisible="1"/>
+                                <field name="hide_com_loss" invisible="1"/>
+                                <field name="hide_action_taken" invisible="1"/>
+                                <field name="detail" readonly="state == 'done'"/>
+                                <field name="benefit_to_company" invisible="hide_com_benefit or not document_type_id" readonly="state != 'draft'"/>
+                                <field name="loss_to_company" invisible="hide_com_loss or not document_type_id " readonly="state != 'draft'"/>
+                                <field name="action_taken" invisible="hide_action_taken or not document_type_id" readonly="state != 'draft'"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="view_discipline_search" model="ir.ui.view">
+        <field name="name">discipline.record.search</field>
+        <field name="model">discipline.record</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="document_type_id"/>
+                <field name="employee_id"/>
+                <field name="by_emp_id"/>
+                <field name="state"/>
+                <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_done" string="Done" domain="[('state', '=', 'done')]"/>
+                <filter name="filter_cancel" string="Cancelled" domain="[('state', '=', 'cancel')]"/>
+                <group>
+                    <filter name="group_by_employee" string="Employee" domain="[]"
+                            context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_by_by_emp_id" string="Responsible Emp" domain="[]"
+                            context="{'group_by': 'by_emp_id'}"/>
+                    <filter name="group_by_state" string="State" domain="[]" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_document_type" string="Document Type" domain="[]"
+                            context="{'group_by': 'document_type_id'}"/>
+                    <filter string="Date" name="date" domain="[]" context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_discipline_tree" model="ir.ui.view">
+        <field name="name">discipline.record.tree</field>
+        <field name="model">discipline.record</field>
+        <field name="arch" type="xml">
+            <tree string="Discipline Records">
+                <field name="name" class="fw-bold"/>
+                <field name="document_type_id"/>
+                <field name="employee_id"/>
+                <field name="by_emp_id"/>
+                <field name="date"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'"
+                       decoration-success="state == 'done'" decoration-danger="state == 'cancel'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_discipline" model="ir.actions.act_window">
+        <field name="name">Discipline Records</field>
+        <field name="res_model">discipline.record</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_discipline_search"/>
+    </record>
+
+    <menuitem id="discipline_menu" name="Discipline" sequence="10" web_icon="ks_discipline,static/description/icon.png"/>
+    <menuitem id="discipline_management_menu" name="Discipline Records" parent="discipline_menu"
+              action="action_discipline" sequence="10"/>
+</odoo>

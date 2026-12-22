@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--         Tree view -->
+    <record id="weekly_off_policy_tree" model="ir.ui.view">
+        <field name="name">weekly.off.policy.tree</field>
+        <field name="model">weekly.off.policy</field>
+        <field name="arch" type="xml">
+            <tree string="Weekly Off Policy" editable="bottom">
+                <field name="leave_count_from"/>
+                <field name="leave_count_to"/>
+                <field name="weekly_off_deducted"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="weekly_off_policy_form" model="ir.ui.view">
+        <field name="name">weekly.off.policy.form</field>
+        <field name="model">weekly.off.policy</field>
+        <field name="arch" type="xml">
+            <form string="Weekly Off Policy">
+                <group>
+                    <group>
+                        <field name="leave_count_from"/>
+                        <field name="leave_count_to"/>
+                        <field name="weekly_off_deducted"/>
+                    </group>
+                </group>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_weekly_off_policy" model="ir.actions.act_window">
+        <field name="name">Weekly Off Policy</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">weekly.off.policy</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem
+        id="menu_weekly_off_policy"
+        action="action_weekly_off_policy"
+        name="Weekly Off Policy"
+        sequence="12"
+        parent="hr_holidays.menu_hr_holidays_configuration"/>
+
+</odoo>

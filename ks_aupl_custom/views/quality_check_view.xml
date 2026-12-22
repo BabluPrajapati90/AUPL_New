@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+    <data>
+<!--        <record id="ks_quality_point_form_inherit" model="ir.ui.view">-->
+<!--            <field name="name">view.quality.point.form.inherit</field>-->
+<!--            <field name="model">quality.point</field>-->
+<!--            <field name="inherit_id" ref="quality.quality_point_view_form"/>-->
+<!--            <field name="arch" type="xml">-->
+<!--                <xpath expr="//field[@name='team_id']" position="after">-->
+<!--                    <field name="quality_category"/>-->
+
+<!--                </xpath>-->
+<!--                <xpath expr="//field[@name='test_type_id']" position="after">-->
+<!--                    <field name="sample_size" invisible="test_type != 'defect_type'"/>-->
+<!--                    <field name="defect_count" invisible="test_type != 'defect_type'"/>-->
+<!--                    <field name="norm" invisible="test_type != 'defect_type'"/>-->
+<!--                    <field name="defect_percentage" invisible="test_type != 'defect_type'"/>-->
+<!--                    <field name="remarks"/>-->
+<!--                </xpath>-->
+<!--            </field>-->
+<!--        </record>-->
+
+<!--        <record id="ks_quality_check_form_inherit" model="ir.ui.view">-->
+<!--            <field name="name">view.quality.check.form.inherit</field>-->
+<!--            <field name="model">quality.check</field>-->
+<!--            <field name="inherit_id" ref="quality_control.quality_check_view_form"/>-->
+<!--            <field name="arch" type="xml">-->
+<!--                <xpath expr="//field[@name='measure']" position="after">-->
+<!--                    <field name="norm" invisible="test_type != 'defect_type'"/>-->
+<!--                    <field name="sample_size" invisible="test_type != 'defect_type'"/>-->
+<!--                    <field name="defect_count" invisible="test_type != 'defect_type'"/>-->
+<!--                    <label for="defect_percent" invisible="test_type != 'defect_type'"/>-->
+<!--                    <div invisible="test_type != 'defect_type'">-->
+<!--                        <field name="defect_percent" class="oe_inline"/><span>%</span>-->
+<!--                    </div>-->
+<!--                    <field name="reliability_type" invisible="test_type != 'passfail'"/>-->
+<!--                    <field name="sample_size" invisible="test_type != 'defect_type'"/>-->
+<!--                    <field name="sample_1" invisible="test_type != 'passfail'" />-->
+<!--                    <field name="sample_2" invisible="test_type != 'passfail'" />-->
+<!--                    <field name="sample_3" invisible="test_type != 'passfail'" />-->
+<!--                    <field name="sample_4" invisible="test_type != 'passfail'" />-->
+<!--                    <field name="sample_5" invisible="test_type != 'passfail'" />-->
+<!--                </xpath>-->
+<!--                <xpath expr="//field[@name='user_id']" position="attributes">-->
+<!--                    <attribute name="invisible">0</attribute>-->
+<!--                    <attribute name="string">Checked By</attribute>-->
+<!--                </xpath>-->
+<!--                <xpath expr="//field[@name='user_id']" position="after">-->
+
+<!--                        <field name="workorder_remark"/>-->
+<!--                        <field name="workorder_check_sheet"/>-->
+
+<!--                </xpath>-->
+<!--            </field>-->
+<!--        </record>-->
+
+<!--        <record id="view_quality_check_wizard_inherit_defect_count" model="ir.ui.view">-->
+<!--        <field name="name">quality_check_wizard_inherit_defect_count</field>-->
+<!--        <field name="model">quality.check.wizard</field>-->
+<!--        <field name="inherit_id" ref="quality_control.view_quality_check_wizard"/>-->
+<!--        <field name="arch" type="xml">-->
+<!--            <xpath expr="//form/group[2]/group/div[hasclass('o_row')]" position="after">-->
+<!--                <label for="defect_count" invisible="test_type != 'defect_type'"/>-->
+<!--                <div invisible="test_type != 'defect_type'" class="o_row">-->
+<!--                    <field name="defect_count" invisible="test_type != 'defect_type'"/>-->
+<!--                </div>-->
+<!--                <field name="defect_percent" invisible="test_type != 'defect_type'" class="oe.inline"/>-->
+<!--                <field name="sample_size" invisible="test_type != 'defect_type'" class="oe.inline"/>-->
+<!--                <field name="sample_1" invisible="test_type != 'passfail'"/>-->
+<!--                <field name="sample_2" invisible="test_type != 'passfail'"/>-->
+<!--                <field name="sample_3" invisible="test_type != 'passfail'"/>-->
+<!--                <field name="sample_4" invisible="test_type != 'passfail'"/>-->
+<!--                <field name="sample_5" invisible="test_type != 'passfail'"/>-->
+<!--            </xpath>-->
+<!--&lt;!&ndash;            <xpath expr="//button[@name='do_measure']" position="after">&ndash;&gt;-->
+<!--&lt;!&ndash;                <button name="do_defect" type="object" class="btn-primary" string="Validate"&ndash;&gt;-->
+<!--&lt;!&ndash;                        invisible="quality_state != 'none' or test_type != 'defect_type'" data-hotkey="q"/>&ndash;&gt;-->
+<!--&lt;!&ndash;            </xpath>&ndash;&gt;-->
+
+<!--        </field>-->
+<!--        </record>-->
+    </data>
+</odoo>

@@ -1,0 +1,22 @@
+<odoo>
+    <record id="mail_template_inventory_adjustment" model="mail.template">
+        <field name="name">Inventory Adjustment Notification</field>
+        <field name="model_id" ref="stock.model_stock_quant"/>
+        <field name="subject">Inventory Adjustment Performed</field>
+        <field name="email_from">{{user.email or ''}}</field>
+        <field name="email_to">{{object.company_id.email or ''}}</field>
+        <field name="body_html" type="html">
+            <!-- <![CDATA[ -->
+            <p>Inventory Adjustment has been validated.</p>
+
+            <p>
+                <b>Product : </b> <t t-esc="object.product_id.display_name"/>,<br/>
+                <b>Location : </b> <t t-esc="object.location_id.display_name"/>,<br/>
+                <b>User : </b> <t t-esc="object.write_uid.name"/>,<br/>
+                <b>Lot/Serial Number : </b> <t t-esc="object.lot_id.display_name"/>,<br/>
+                <b>Quantity : </b> <t t-esc="object.inventory_quantity_auto_apply"/>,<br/>
+            </p>
+            <!-- ]]> -->
+        </field>
+    </record>
+</odoo>

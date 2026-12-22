@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_inherit_original_ref" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.original.ref</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="original_reference" invisible="not original_reference"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="vpicktree_inherit_original_ref" model="ir.ui.view">
+        <field name="name">stock.picking.tree.inherit.original.ref</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="original_reference" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

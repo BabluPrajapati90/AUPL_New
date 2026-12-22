@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Roles -->
+        <record id="planning_role_mgmt" model="planning.role">
+            <field name="name">MGMT</field>
+            <field name="color">8</field>
+        </record>
+
+        <record id="planning_role_store" model="planning.role">
+            <field name="name">STORE</field>
+            <field name="color">8</field>
+        </record>
+
+        <record id="planning_role_toolroom" model="planning.role">
+            <field name="name">TOOLROOM</field>
+            <field name="color">9</field>
+        </record>
+
+        <record id="planning_role_im" model="planning.role">
+            <field name="name">IM</field>
+            <field name="color">10</field>
+        </record>
+
+
+        <record id="planning_role_quality" model="planning.role">
+            <field name="name">QUALITY</field>
+            <field name="color">11</field>
+        </record>
+
+        <record id="planning_role_house_keeping" model="planning.role">
+            <field name="name">HOUSE KEEPING</field>
+            <field name="color">1</field>
+        </record>
+
+        <record id="planning_role_uv" model="planning.role">
+            <field name="name">UV</field>
+            <field name="color">2</field>
+        </record>
+
+        <record id="planning_role_loading_and_unloading" model="planning.role">
+            <field name="name">LOADING &amp; UNLOADING</field>
+            <field name="color">3</field>
+        </record>
+
+        <record id="planning_role_packing" model="planning.role">
+            <field name="name">PACKING</field>
+            <field name="color">4</field>
+        </record>
+
+        <record id="planning_role_hr" model="planning.role">
+            <field name="name">HR</field>
+            <field name="color">5</field>
+        </record>
+
+        <record id="planning_role_accounts" model="planning.role">
+            <field name="name">ACCOUNTS</field>
+            <field name="color">6</field>
+        </record>
+
+        <record id="planning_role_marketing" model="planning.role">
+            <field name="name">MARKETING</field>
+            <field name="color">7</field>
+        </record>
+
+        <record id="planning_role_im_engg" model="planning.role">
+            <field name="name">IM ENGG</field>
+            <field name="color">8</field>
+        </record>
+
+        <record id="planning_role_maintenance" model="planning.role">
+            <field name="name">MAINTENANCE</field>
+            <field name="color">9</field>
+        </record>
+
+        <record id="planning_role_uv_engg" model="planning.role">
+            <field name="name">UV ENG</field>
+            <field name="color">10</field>
+        </record>
+         <record id="planning_role_operations" model="planning.role">
+            <field name="name">OPERATIONS</field>
+            <field name="color">11</field>
+        </record>
+        <record id="planning_role_maintenance" model="planning.role">
+            <field name="name">MAINTENANCE</field>
+            <field name="color">1</field>
+        </record>
+        <record id="planning_role_casting" model="planning.role">
+            <field name="name">CASTING</field>
+            <field name="color">2</field>
+        </record>
+
+        <!-- Shift templates (morning shifts) -->
+        <record id="planning_template_mgmt" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_mgmt"/>
+            <field name="start_time" eval="9.5"/>
+            <field name="duration" eval="7.5"/>
+            <field name="sequence">41</field>
+            <field name="short_code">MGT</field>
+        </record>
+        <record id="planning_template_maintenance2" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_maintenance"/>
+            <field name="start_time" eval="8.5"/>
+            <field name="duration" eval="10.5"/>
+            <field name="sequence">42</field>
+            <field name="short_code">MT2</field>
+        </record>
+        <record id="planning_template_operation" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_operations"/>
+            <field name="start_time" eval="9.5"/>
+            <field name="duration" eval="10.5"/>
+            <field name="sequence">43</field>
+            <field name="short_code">OP</field>
+        </record>
+
+        <record id="planning_template_store_night" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_store"/>
+            <field name="start_time" eval="20"/>
+            <field name="duration" eval="9.99"/>
+            <field name="sequence">44</field>
+            <field name="short_code">STN1</field>
+            <field name="is_night_slot" eval="True"/>
+        </record>
+
+        <record id="planning_template_store_morning" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_store"/>
+            <field name="start_time" eval="8"/>
+            <field name="duration" eval="10"/>
+            <field name="sequence">45</field>
+            <field name="short_code">ST0</field>
+        </record>
+
+        <record id="planning_template_casting_morning" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_casting"/>
+            <field name="start_time" eval="8"/>
+            <field name="duration" eval="12"/>
+            <field name="sequence">46</field>
+            <field name="short_code">CT1</field>
+        </record>
+
+        <record id="planning_template_store_morning1" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_store"/>
+            <field name="start_time" eval="9"/>
+            <field name="duration" eval="10"/>
+            <field name="sequence">13</field>
+            <field name="short_code">ST1</field>
+        </record>
+
+        <record id="planning_template_store_morning2" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_store"/>
+            <field name="start_time" eval="9.50"/>
+            <field name="duration" eval="10"/>
+            <field name="sequence">14</field>
+            <field name="short_code">ST2</field>
+
+        </record>
+
+        <record id="planning_template_toolroom" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_toolroom"/>
+            <field name="start_time" eval="9"/>
+            <field name="duration" eval="9"/>
+            <field name="sequence">15</field>
+            <field name="short_code">TR1</field>
+
+        </record>
+
+        <record id="planning_template_im_morning" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_im"/>
+            <field name="start_time" eval="8"/>
+            <field name="duration" eval="12"/>
+            <field name="sequence">16</field>
+            <field name="short_code">IM1</field>
+
+        </record>
+
+        <record id="planning_template_im_evening" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_im"/>
+            <field name="start_time" eval="20.00"/>
+            <field name="duration" eval="11.99"/>
+            <field name="sequence">17</field>
+            <field name="short_code">IMN1</field>
+            <field name="is_night_slot" eval="True"/>
+
+        </record>
+
+        <record id="planning_template_quality_morning" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_quality"/>
+            <field name="start_time" eval="8"/>
+            <field name="duration" eval="12"/>
+            <field name="sequence">18</field>
+            <field name="short_code">QA1</field>
+
+        </record>
+
+        <record id="planning_template_quality_evening" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_quality"/>
+            <field name="start_time" eval="20"/>
+            <field name="duration" eval="11.99"/>
+            <field name="sequence">19</field>
+            <field name="short_code">QAN1</field>
+            <field name="is_night_slot" eval="True"/>
+        </record>
+
+        <record id="planning_template_house_keeping_morning" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_house_keeping"/>
+            <field name="start_time" eval="8"/>
+            <field name="duration" eval="9"/>
+            <field name="sequence">20</field>
+            <field name="short_code">HK1</field>
+        </record>
+        <record id="planning_template_house_keeping_evening" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_house_keeping"/>
+            <field name="start_time" eval="20"/>
+            <field name="duration" eval="9"/>
+            <field name="sequence">20</field>
+            <field name="short_code">HK2</field>
+        </record>
+
+        <record id="planning_template_uv_morning" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_uv"/>
+            <field name="start_time" eval="8"/>
+            <field name="duration" eval="10"/>
+            <field name="sequence">21</field>
+            <field name="short_code">UV1</field>
+        </record>
+
+        <record id="planning_template_uv_evening" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_uv"/>
+            <field name="start_time" eval="20"/>
+            <field name="duration" eval="09.99"/>
+            <field name="sequence">22</field>
+            <field name="short_code">UVN1</field>
+            <field name="is_night_slot" eval="True"/>
+        </record>
+
+        <record id="planning_template_loading_and_unloading_morning" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_loading_and_unloading"/>
+            <field name="start_time" eval="8"/>
+            <field name="duration" eval="12"/>
+            <field name="sequence">23</field>
+            <field name="short_code">LU1</field>
+        </record>
+
+        <record id="planning_template_loading_and_unloading_evening" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_loading_and_unloading"/>
+            <field name="start_time" eval="20"/>
+            <field name="duration" eval="11.99"/>
+            <field name="sequence">24</field>
+            <field name="short_code">LUN1</field>
+            <field name="is_night_slot" eval="True"/>
+        </record>
+
+        <record id="planning_template_packing_morning" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_packing"/>
+            <field name="start_time" eval="8"/>
+            <field name="duration" eval="12"/>
+            <field name="sequence">25</field>
+            <field name="short_code">PG1</field>
+        </record>
+
+        <record id="planning_template_packing_evening" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_packing"/>
+            <field name="start_time" eval="20"/>
+            <field name="duration" eval="11.99"/>
+            <field name="sequence">26</field>
+            <field name="short_code">PGN1</field>
+            <field name="is_night_slot" eval="True"/>
+        </record>
+
+        <record id="planning_template_hr_morning" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_hr"/>
+            <field name="start_time" eval="10"/>
+            <field name="duration" eval="8"/>
+            <field name="sequence">27</field>
+            <field name="short_code">HR1</field>
+        </record>
+
+        <record id="planning_template_hr_morning2" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_hr"/>
+            <field name="start_time" eval="9.50"/>
+            <field name="duration" eval="9"/>
+            <field name="sequence">28</field>
+            <field name="short_code">HR2</field>
+        </record>
+
+        <record id="planning_template_accounts_morning" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_accounts"/>
+            <field name="start_time" eval="9.00"/>
+            <field name="duration" eval="9"/>
+            <field name="sequence">29</field>
+            <field name="short_code">AC1</field>
+        </record>
+
+        <record id="planning_template_accounts_morning1" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_accounts"/>
+            <field name="start_time" eval="9.50"/>
+            <field name="duration" eval="9"/>
+            <field name="sequence">30</field>
+            <field name="short_code">AC2</field>
+        </record>
+        <record id="planning_template_accounts_morning3" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_accounts"/>
+            <field name="start_time" eval="10"/>
+            <field name="duration" eval="9"/>
+            <field name="sequence">30</field>
+            <field name="short_code">AC3</field>
+        </record>
+
+        <record id="planning_template_marketing" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_marketing"/>
+            <field name="start_time" eval="10"/>
+            <field name="duration" eval="8"/>
+            <field name="sequence">31</field>
+            <field name="short_code">MK1</field>
+        </record>
+
+        <record id="planning_template_im_engg1" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_im_engg"/>
+            <field name="start_time" eval="9"/>
+            <field name="duration" eval="10"/>
+            <field name="sequence">32</field>
+            <field name="short_code">IME1</field>
+        </record>
+
+        <record id="planning_template_im_engg2" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_im_engg"/>
+            <field name="start_time" eval="8"/>
+            <field name="duration" eval="10.5"/>
+            <field name="sequence">33</field>
+            <field name="short_code">IME2</field>
+
+        </record>
+
+        <record id="planning_template_maintenance" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_maintenance"/>
+            <field name="start_time" eval="9"/>
+            <field name="duration" eval="11.5"/>
+            <field name="sequence">34</field>
+            <field name="short_code">MT1</field>
+
+        </record>
+
+        <record id="planning_template_store" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_store"/>
+            <field name="start_time" eval="9"/>
+            <field name="duration" eval="10.5"/>
+            <field name="sequence">35</field>
+            <field name="short_code">ST3</field>
+        </record>
+
+
+        <record id="planning_template_uv_engg1" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_uv_engg"/>
+            <field name="start_time" eval="8"/>
+            <field name="duration" eval="10.5"/>
+            <field name="sequence">36</field>
+            <field name="short_code">UE1</field>
+        </record>
+
+        <record id="planning_template_uv_engg2" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_uv_engg"/>
+            <field name="start_time" eval="10"/>
+            <field name="duration" eval="10.5"/>
+            <field name="sequence">37</field>
+            <field name="short_code">UE2</field>
+        </record>
+
+        <record id="planning_template_uv_engg3" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_uv_engg"/>
+            <field name="start_time" eval="12"/>
+            <field name="duration" eval="10.5"/>
+            <field name="sequence">38</field>
+            <field name="short_code">UE3</field>
+        </record>
+
+        <record id="planning_template_uv_engg4" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_uv_engg"/>
+            <field name="start_time" eval="20"/>
+            <field name="duration" eval="10.49"/>
+            <field name="sequence">39</field>
+            <field name="short_code">UEN1</field>
+            <field name="is_night_slot" eval="True"/>
+        </record>
+
+        <record id="planning_template_uv_engg5" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_uv_engg"/>
+            <field name="start_time" eval="22"/>
+            <field name="duration" eval="10.49"/>
+            <field name="sequence">40</field>
+            <field name="short_code">UEN2</field>
+            <field name="is_night_slot" eval="True"/>
+        </record>
+        <record id="planning_role_om" model="planning.role">
+            <field name="name">OLD METALIZING</field>
+            <field name="color">10</field>
+        </record>
+        <record id="planning_template_om" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_om"/>
+            <field name="start_time" eval="9"/>
+            <field name="duration" eval="9.5"/>
+            <field name="sequence">40</field>
+            <field name="short_code">OM</field>
+            <field name="is_night_slot" eval="False"/>
+        </record>
+        <record id="planning_role_ppc" model="planning.role">
+            <field name="name">PPC</field>
+            <field name="color">11</field>
+        </record>
+        <record id="planning_role_ppc_shift1" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_ppc"/>
+            <field name="start_time" eval="9.00"/>
+            <field name="duration" eval="9.5"/>
+            <field name="sequence">29</field>
+            <field name="short_code">PPC1</field>
+        </record>
+        <record id="planning_role_admin" model="planning.role">
+            <field name="name">ADMIN</field>
+            <field name="color">12</field>
+        </record>
+        <record id="planning_role_admin1" model="planning.slot.template">
+            <field name="role_id" ref="planning_role_admin"/>
+            <field name="start_time" eval="8.00"/>
+            <field name="duration" eval="11"/>
+            <field name="sequence">29</field>
+            <field name="short_code">AD1</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Kaizen Category Form View -->
+    <record id="view_kaizen_category_form" model="ir.ui.view">
+        <field name="name">kaizen.category.form</field>
+        <field name="model">kaizen.category</field>
+        <field name="arch" type="xml">
+            <form string="Kaizen Category">
+                <sheet>
+                    <group>
+                        <field name="name" required="1"/>
+                        <field name="color" widget="color_picker"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Kaizen Category Tree View -->
+    <record id="view_kaizen_category_tree" model="ir.ui.view">
+        <field name="name">kaizen.category.tree</field>
+        <field name="model">kaizen.category</field>
+        <field name="arch" type="xml">
+            <tree string="Kaizen Categories" editable="bottom">
+                <field name="name"/>
+                <field name="color" widget="color_picker"/>
+            </tree>
+        </field>
+    </record>
+
+
+    <!-- Kaizen Category Action -->
+    <record id="action_kaizen_category" model="ir.actions.act_window">
+        <field name="name">Kaizen Categories</field>
+        <field name="res_model">kaizen.category</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+     <!-- Kaizen Category Menu Item -->
+    <menuitem id="kaizen_category_config" name="Configuration" parent="kaizen_menu_root"  sequence="10"/>
+    <menuitem id="kaizen_category_menu" name="Kaizen Categories" parent="kaizen_category_config" action="action_kaizen_category" sequence="10"/>
+
+</odoo>
+

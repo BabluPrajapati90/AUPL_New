@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record model="ir.ui.view" id="custom_mrp_production_form_view_inherited">
+            <field name="name">mrp.production.form.mrp</field>
+            <field name="model">mrp.production</field>
+            <field name="priority" eval="99"/>
+            <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//header" position="before">
+                     <div class="alert alert-warning oe_edit_only" role="alert" name="warning_check_workorder"
+                         invisible="state != 'progress'">
+                        Make sure to enter correct quantity before finishing first workorder, you will not be able to update quantity in To Close state
+                    </div>
+                </xpath>
+                <field name="product_id" position="attributes">
+                    <attribute name="options">{'no_open':True}</attribute>
+                </field>
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <button class="oe_stat_button" name="action_view_mrp_production_im"
+                            type="object" icon="fa-wrench" invisible="im_mo_count &lt; 1 ">
+                        <field name="im_mo_count" widget="statinfo" string="IM MOs"/>
+                    </button>
+                </xpath>
+<!--                <xpath name="//div/field[@name='qty_producing']" position="attributes">-->
+<!--                    <attribute name="readonly">state == 'cancel' or (state == 'done' and is_locked) or state != 'to_close'</attribute>-->
+<!--                </xpath>-->
+                <field name="bom_id" position="attributes">
+                    <attribute name="required">sale_order_job_type</attribute>
+                </field>
+                 <button name="button_scrap" position="attributes">
+                     <attribute name="string">Scrap/Untraced</attribute>
+                 </button>
+                <xpath expr="//field[@name='user_id']" position="after">
+                    <field name="sale_order_job_type" string="Job Type" invisible="1"/>
+                    <field name="target_qty" required="1" readonly="state not in ['draft','confirmed']"/>
+                    <field name="total_sfg_scrap" invisible="not total_sfg_scrap" help="Scraped SFG product from component line" readonly="1"/>
+                    <field name="total_fg_scrap" invisible="not total_fg_scrap" help="Scraped FG products" readonly="1"/>
+                    <field name="untraced_qty_fg" invisible="not untraced_qty_fg" help="Untraced FG products" readonly="1"/>
+                    <field name="ok_produced_fg" invisible="not ok_produced_fg" help="Total Produced - scrapped FG" readonly="1"/>
+                    <field name="fixture_product_id" invisible="not fixture_product_id" help="Fixture Product"
+                           readonly="1" options="{'no_edit': True, 'no_create': True, 'no_open': True}"/>
+                </xpath>
+                <xpath expr="//tree/field[@name='product_type']" position="after">
+                    <field name="scrap_quantity" readonly="1"/>
+                    <field name="currency_id" column_invisible="True"/>
+                    <field name="cost" groups="ks_aupl_custom.group_costing" sum="Total" widget="monetary"/>
+                </xpath>
+                <field name="lot_producing_id" position="attributes">
+                    <attribute name="readonly">state not in ['draft','confirmed']</attribute>
+                </field>
+                <xpath expr="//div[@name='bom_div']" position="after">
+                    <field name="service_color"  options="{'no_edit': True, 'no_create': True, 'no_open': True}"  readonly="1"/>
+                </xpath>
+                <xpath expr="//button[@name='action_toggle_is_locked']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+<!--                <xpath expr="//button[@name='do_unreserve']" position="attributes">-->
+<!--                    <attribute name="invisible">0</attribute>-->
+<!--                </xpath>-->
+                <xpath expr="//button[@name='action_open_label_type']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//button[@name='button_unbuild']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//button[@name='button_unplan']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//page[@name='miscellaneous']//group//field[@name='origin']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//field[@name='move_byproduct_ids']//tree//field[@name='product_id']" position="attributes">
+                    <attribute name="options">{'no_open': True,'no_create':True,'no_edit':True}</attribute>
+                </xpath>                         
+                <xpath expr="//field[@name='move_raw_ids']//tree//field[@name='product_id']" position="attributes">
+                    <attribute name="options">{'no_open': True,'no_create':True,'no_edit':True}</attribute>
+                </xpath>
+                <xpath expr="//group[1]/group" position="inside">
+                    <field name="grn_qty" invisible="not grn_qty" readonly="1"/>
+                    <field name="active_operation" widget="many2many_tags" readonly="1"/>
+                    <field name="origin" readonly="0"/>
+                    <field name="sale_order_job_type" invisible="not sale_order_job_type" readonly="1" force_save="1"/>
+                    <field name="supervisor_id" required="state == 'done'" options="{'no_open': True,'no_create':True,'no_edit':True}" />
+                    <field name="supervisor2_id" options="{'no_open': True,'no_create':True,'no_edit':True}" />
+                </xpath>
+                <xpath expr="//group/div/div[hasclass('o_row')]" position="replace">
+                   <div invisible="state == 'draft'" style="min-width:100px" class="o_row flex-grow-1">
+                        <field name="qty_producing" class="text-start text-truncate" readonly="state in ['cancel','to_close','confirmed'] or (state == 'done' and is_locked)"/>
+                        /
+                    </div>
+                </xpath>
+
+                <xpath expr="//field[@name='lot_producing_id']" position="attributes">
+                    <attribute name="string">Shift</attribute>
+                </xpath>
+                 <xpath expr="//button[@name='%(mrp.action_report_mo_overview)d']" position="attributes">
+                    <attribute name="groups">base.group_system</attribute>
+                </xpath>
+                <xpath expr="//notebook" position="inside">
+                    <page string="OEE Calculation">
+                        <group col="3">
+                            <group string="Time">
+                                <field name="duration_hours" widget="float_time"/>
+                                <field name="productive_hours" widget="float_time"/>
+                                <field name="downtime_hours" widget="float_time"/>
+                            </group>
+                            <group string="Quantity">
+                                <field name="multiplier"/>
+                                <field name="multiplied_ok_qty"/>
+                                <field name="qty_producing" readonly="1" digits="[12,0]" string="Total Produced Qty"/>
+                                <field name="ok_produced_fg"/>
+                                <field name="total_fg_scrap"/>
+                                <field name="expected_target_qty"/>
+                            </group>
+                            <group string="Index">
+                                <field name="quality_rate"/>
+                                <field name="rejected_qty_rate"/>
+                                <field name="efficiency"/>
+                                <field name="utilization_index"/>
+                                <field name="oee_rate"/>
+                            </group>
+                        </group>
+                    </page>
+                    <page string="Costing" groups="ks_aupl_custom.group_mis">
+                        <group string="Cost" col="3">
+                            <group >
+                                <field name="currency_id" invisible="True"/>
+                                <field name="raw_material_cost" widget="monetary"/>
+                                <field name="labor_cost" widget="monetary"/>
+                                <field name="scrapped_product_cost" widget="monetary"/>
+                                <field name="power_consumption" widget="monetary"/>
+                            </group>
+                            <group>
+                                <field name="interest_amount"/>
+                                <field name="misc_expense_amount"/>
+                                <field name="diwali_bonus_amount"/>
+                                <field name="diesel_consumption" widget="monetary"/>
+                                <field name="overhead_cost" widget="monetary"/>
+                            </group>
+                            <group>
+                                <field name="rejected_qty_rate"/>
+                                <field name="total_produced_lots"/>
+                                <field name="produced_per_lot"/>
+                                <field name="lots_on_hold"/>
+                            </group>
+                        </group>
+                        <group col="3">
+                             <group string="Manpower">
+                                <field name="direct_emp_count"/>
+                                <field name="direct_dept_cost"/>
+                                <field name="indirect_emp_count"/>
+                                <field name="indirect_dept_cost"/>
+                                <field name="casual_labour"/>
+                                <field name="casual_labour_cost"/>
+                            </group>
+                            <group string="Unit">
+                                <field name="sale_line_unit_price"/>
+                                <field name="sale_line_packing_unit_price"/>
+                                <field name="ok_produced_fg"/>
+                                <field name="power_unit_rate"/>
+                                <field name="diesel_unit_rate"/>
+                            </group>
+                            <group string="Net" >
+                                <field name="total_cost" class="fs-4 fw-bold" widget="monetary" readonly="1"/>
+                                <field name="sale_line_price_total"  class="fs-4 fw-bold"/>
+                                <field name="profit_loss" invisible="True"/>
+                                <field name="profit_loss"  class="fs-4 fw-bold"  decoration-danger="profit_loss &lt; 0" decoration-success="profit_loss &gt; 0"/>
+                                <field name="cost_per_unit"/>
+                                <field name="manpower_per_unit"/>
+                            </group>
+                        </group>
+                        <group col="2">
+                             <group string="Direct Employees">
+                                <field name="present_employee_ids" string="" readonly="1" options="{'no_edit': True, 'no_create': True, 'no_open': True}" nolable="1">
+                                    <tree decoration-muted="1">
+                                        <field name="display_name"/>
+                                        <field name="department_id"/>
+                                        <field name="currency_id" column_invisible="True"/>
+                                        <field name="hourly_rate" sum="Total" widget="monetary"/>
+                                    </tree>
+                                    <form>
+                                        <group>
+                                            <field name="display_name"/>
+                                            <field name="currency_id" invisible="True"/>
+                                            <field name="hourly_rate" sum="Total" widget="monetary"/>
+                                        </group>
+                                    </form>
+                                </field>
+                            </group>
+                            <group string="In Direct Employees">
+                                <field name="indirect_employee_ids" string=""  readonly="1"      options="{'no_edit': True, 'no_create': True, 'no_open': True}" nolable="1">
+                                    <tree decoration-muted="1">
+                                        <field name="display_name"/>
+                                        <field name="department_id"/>
+                                        <field name="currency_id" column_invisible="True"/>
+                                        <field name="hourly_rate" sum="Total" widget="monetary"/>
+                                    </tree>
+                                    <form>
+                                        <group>
+                                            <field name="display_name"/>
+
+                                            <field name="currency_id" invisible="True"/>
+                                            <field name="hourly_rate" sum="Total" widget="monetary"/>
+                                        </group>
+                                    </form>
+                                </field>
+                            </group>
+                        </group>
+
+                    </page>
+                </xpath>
+            </field>
+        </record>
+        <record id="mrp_production_subcontracting_tree_view_inherit" model="ir.ui.view">
+            <field name="name">mrp.production.custom.tree.inherit</field>
+            <field name="model">mrp.production</field>
+            <field name="priority">1000</field>
+            <field name="inherit_id" ref="mrp.mrp_production_tree_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='product_qty']" position="before">
+                    <field name="total_sfg_scrap" readonly="1" optional="hide"/>
+                    <field name="total_fg_scrap" readonly="1" optional="hide"/>
+                    <field name="ok_produced_fg" readonly="1" optional="hide"/>
+                    <field name="untraced_qty_fg" readonly="1" optional="hide"/>
+                    <field name="active_operation" widget="many2many_tags"/>
+                    <field name="sale_order_job_type"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="mrp.menu_mrp_manufacturing" model="ir.ui.menu">
+            <field name="sequence">4</field>
+        </record>
+    </data>
+
+</odoo>

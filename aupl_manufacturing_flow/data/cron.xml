@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <data noupdate='1'>
+        <record id="ir_cron_mo_delay_notification" model="ir.cron">
+            <field name="name">MO In-Progress Delay Notification</field>
+            <field name="model_id" ref="mrp.model_mrp_production"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_notify_long_running_mo()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active">True</field>
+        </record>
+
+        <record id="ir_cron_release_material_delivered_delay_notification" model="ir.cron">
+            <field name="name">Release Material Delivered Delay Notification</field>
+            <field name="model_id" ref="aupl_manufacturing_flow.model_mrp_release_production"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_notify_long_running_release()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active">True</field>
+        </record>
+
+        <record id="ir_cron_material_requisition_delay_notification" model="ir.cron">
+            <field name="name">Material Requisition Delay Notification</field>
+            <field name="model_id" ref="aupl_manufacturing_flow.model_mrp_material_requisition"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_notify_long_running_material_requisition()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active">True</field>
+        </record>
+
+        <record id="ir_cron_material_return_delay_notification" model="ir.cron">
+            <field name="name">Material Return Delay Notification</field>
+            <field name="model_id" ref="aupl_manufacturing_flow.model_mrp_material_return"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_notify_long_running_material_return()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active">True</field>
+        </record>
+
+        <record id="ir_cron_shift_release_delay_notification" model="ir.cron">
+            <field name="name">Shift Release Delay Notification</field>
+            <field name="model_id" ref="aupl_manufacturing_flow.model_delnex_shift"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_notify_long_time_pending_shifts()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active">True</field>
+        </record>
+    </data>
+</odoo>

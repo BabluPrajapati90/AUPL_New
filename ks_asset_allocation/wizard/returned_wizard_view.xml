@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="ks_returned_wizard_view" model="ir.ui.view">
+        <field name="name">ks.returned.wizard.view</field>
+        <field name="model">returned.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Return Asset">
+                <group>
+                    <group >
+                        <field name="employee_id" readonly="1"/>
+                        <field name="asset_id" readonly="1"/>
+                        <field name="allocation_date" readonly="1"/>
+                        <field name="allocated_by" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="returned_date"/>
+                        <field name="returned_by"/>
+                    </group>
+                </group>
+
+
+                <footer>
+                    <button name="deallocate_asset" string="Return Asset" type="object" class="btn-primary"
+                            data-hotkey="q"/>
+                    <button special="cancel" data-hotkey="x" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+
+
+        </field>
+    </record>
+</odoo>

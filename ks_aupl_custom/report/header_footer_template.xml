@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <template id="aupl_external_layout_standard">
+            <div t-attf-class="header o_company_#{company.id}_layout "
+                 t-att-style="report_header_style"
+            >
+                 <t t-if="o._name == 'account.move' and  o.move_type == 'out_invoice' and o.l10n_in_gst_treatment in ['deemed_export','special_economic_zone']" >
+                    <div style="font-size:12px;" class="text-center">
+                        SUPPLY MEANT FOR EXPORT/SUPPLY TO SEZ UNIT OR SEZ DEVELOPER FOR AUTHORISED
+                    </div>
+                    <div style="font-size:12px;" class="text-center">
+                        OPERATIONS UNDER BOND OR LETTER OF UNDERTAKING WITHOUT PAYMENT OF IGST)
+                    </div>
+
+                </t>
+                <div style="background-image:url('/ks_aupl_custom/static/src/img/header_bg.jpg');
+                      background-position: left;
+                      background-size: cover;">
+
+                    <div class="row " style="height:150px">
+                        <div class="col-9 p-3  ps-5 text-light">
+                            <div class="row">
+
+                                <div class="col">
+                                    <div class="d-flex">
+                                        <div>
+                                            <span class="fw-bold text-uppercase"
+                                                  t-att-style="'color: black;font-size:%spx; padding-right:10px;' %  (title_font or 40)">
+                                                <t t-esc="header_name"/>
+                                            </span>
+                                        </div>
+                                        <div t-if="job_type" style="color: black;">
+                                            <t t-if="job_type == 'mould_mf'">
+                                                <div style="padding-top:15px;">
+                                                    MOULD
+                                                    <br/>
+                                                    MANUFACTURING
+                                                </div>
+                                            </t>
+                                            <t t-elif="job_type == 'self_prod'">
+                                                <span t-att-style="'color: black;font-size:%spx; font-weight:100;' %  (title_font or 40)">
+                                                    SALES
+                                                </span>
+                                            </t>
+                                            <t t-else="">
+                                                <span
+                                                        t-att-style="'font-size:%spx; font-weight:100;' %  (title_font or 40)">
+                                                    JOB WORK
+                                                </span>
+                                            </t>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row lh-sm" style="color:black;font-size:12px;">
+                                <div class="col-5">
+                                    <strong>Reg. Ofﬁce:</strong>
+                                    <br/>
+                                    cp-7 Maurya Enclave,
+                                    <br/>
+                                    Pitampura, Delhi - 110 034.
+
+                                </div>
+                                <div class="col-7">
+                                    <strong>Branch/Factory Ofﬁce:</strong>
+
+                                    <br/>
+                                    Plot No. 8, Phase 5, Sector 53,
+                                    <br/>
+                                    Kundli Industrial Estate, Haryana - 131 028.
+                                </div>
+                            </div>
+                        </div>
+                        <div t-if="header_name == 'Job Work Return Challan'" style="position:absolute" class="col-3 ms-3 text-center">
+                            <div style="font-size:11px;font-wight:bold;position:relative;left:50px" class="text-start mb-3 fs-bw" >
+                                <div>Original for Recipient</div>
+                                <div>Duplicate for Transporter</div>
+                                <div>Triplicate for Supplier</div>
+                            </div>
+                            <img src="/ks_aupl_custom/static/src/img/header_logo.jpg" style="max-height: 50px;"
+                                 alt="Logo"/>
+                            <div style="font-size:15px">
+                                GSTIN:
+                                <span t-field="company.vat"/>
+                                <br/>
+                                MSME:
+                                <span style="font-size:14px">UDYAM-DL-04-0009552</span>
+                            </div>
+                        </div>
+                        <div t-else="" class="col-3 ms-3 mt-5  text-center">
+                            <img src="/ks_aupl_custom/static/src/img/header_logo.jpg" style="max-height: 50px;"
+                                 alt="Logo"/>
+                            <div style="font-size:15px">
+                                GSTIN:
+                                <span t-field="company.vat"/>
+                                <br/>
+                                MSME:
+                                <span style="font-size:14px">UDYAM-DL-04-0009552</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout o_report_layout_background }}"
+                 t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else ('/ks_aupl_custom/static/src/img/job_work_bg.jpg' if job_type == 'job_work' else '/ks_aupl_custom/static/src/img/main_bg.jpg') }});
+                   background-repeat: repeat-y; background-size: 900px ; background-position: center center;"
+                 t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+                 t-att-data-oe-lang="o and o.env.context.get('lang')">
+                <div>
+                    <!-- This div ensures that the address is not cropped by the header. -->
+                    <t t-call="web.address_layout"/>
+                </div>
+                <t t-out="0"/>
+            </div>
+
+            <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
+                <div style="background-image:url('/ks_aupl_custom/static/src/img/footer_border_bg.jpg');
+                      background-position: center;
+                      background-size: cover; height: 2px;"/>
+                <div class="text-center">
+                    <ul class="list-inline mb-0">
+                        <div t-field="company.report_footer"/>
+                    </ul>
+
+                    <div t-if="report_type == 'pdf'" class="text-muted">
+                        Page:
+                        <span class="page"/>
+                        /
+                        <span class="topage"/>
+                    </div>
+                    <div t-if="report_type == 'pdf' and display_name_in_footer" class="text-muted">
+                        <span t-out="o.name">(document name)</span>
+                    </div>
+                </div>
+            </div>
+        </template>
+        <template id="aupl_external_layout">
+            <t t-if="not o" t-set="o" t-value="doc"/>
+
+            <t t-if="not company">
+                <!-- Multicompany -->
+                <t t-if="company_id">
+                    <t t-set="company" t-value="company_id"/>
+                </t>
+                <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                    <t t-set="company" t-value="o.company_id.sudo()"/>
+                </t>
+                <t t-else="else">
+                    <t t-set="company" t-value="res_company"/>
+                </t>
+            </t>
+
+            <t t-call="ks_aupl_custom.aupl_external_layout_standard">
+                <t t-out="0"/>
+            </t>
+
+        </template>
+    </data>
+</odoo>

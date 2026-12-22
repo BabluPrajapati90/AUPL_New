@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="incoterm_FOR" model="account.incoterms">
+            <field name="code">FOR</field>
+            <field name="name">FOR</field>
+        </record>
+    </data>
+</odoo>

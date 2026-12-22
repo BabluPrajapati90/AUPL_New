@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <!--    Supplier Performance Wizard Form View-->
+    <record id="view_supplier_performance_wizard_form" model="ir.ui.view">
+        <field name="name">supplier.performance.wizard.form</field>
+        <field name="model">supplier.performance.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="download_supplier_performance_report"
+                            string="Download Supplier Performance Report"
+                            type="object" class="oe_highlight"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action for the Supplier Performance Report -->
+    <record id="action_supplier_performance_wizard" model="ir.actions.act_window">
+        <field name="name">Supplier Performance Report</field>
+        <field name="res_model">supplier.performance.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!--Menu Item for Supplier Performance Report -->
+    <menuitem id="menu_supplier_performance"
+              name="Supplier Performance"
+              parent="purchase.purchase_report_main"
+              action="ks_aupl_custom.action_supplier_performance_wizard"/>
+</odoo>
+

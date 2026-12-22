@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Tree View for Carrier Delivery -->
+    <record id="view_carrier_delivery_tree" model="ir.ui.view">
+        <field name="name">carrier.delivery.tree</field>
+        <field name="model">carrier.delivery</field>
+        <field name="arch" type="xml">
+            <tree string="Carrier Deliveries">
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View for Carrier Delivery -->
+    <record id="view_carrier_delivery_form" model="ir.ui.view">
+        <field name="name">carrier.delivery.form</field>
+        <field name="model">carrier.delivery</field>
+        <field name="arch" type="xml">
+            <form string="Carrier Delivery">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_carrier_delivery" model="ir.actions.act_window">
+        <field name="name">Delivery Carriers</field>
+        <field name="res_model">carrier.delivery</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_carrier_delivery"
+              name="Delivery Carriers"
+              parent="account.menu_finance_configuration"
+              action="ks_aupl_custom.action_carrier_delivery"
+              groups="account.group_account_user"
+              sequence="100"
+    />
+
+</odoo>

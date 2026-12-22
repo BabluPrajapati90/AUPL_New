@@ -1,0 +1,14 @@
+<odoo>
+
+    <record id="view_hr_skill_form_inherit" model="ir.ui.view">
+        <field name="name">hr.skills.form.inherit</field>
+        <field name="model">hr.employee.skill</field>
+        <field name="inherit_id" ref="hr_skills.employee_skill_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='skill_type_id']" position="after">
+                <field name="skill_date"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

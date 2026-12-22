@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_attendance_report_wizard" model="ir.ui.view">
+        <field name="name">employee.attendance.report.wizard.form</field>
+        <field name="model">employee.attendance.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Attendance Report">
+
+                <header>
+                    <button string="Refresh Data" type="object" name="refresh_data" class="btn-primary" invisible="not report_html"/>
+                    <button name="action_print_pdf" string="Print PDF" type="object" class="btn-secondary" invisible="not report_html"/>
+                    <button name="action_export_excel" string="Export Excel" type="object" class="btn-secondary" invisible="not report_html"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box" >
+                        <button type="object" class="oe_stat_button" id="open_attendances" icon="fa-clock-o"
+                                name="action_open_attendances"
+                                string="Attendances" invisible="report_type != 'employee'"
+                        />
+
+                        <button type="object" class="oe_stat_button" id="open_ot_calculation"   icon="fa-list-ul"
+                                name="action_ot_calculation" invisible="report_type != 'employee'" string="OT line" />
+                        <button type="object" class="oe_stat_button" id="open_payslips"   icon="fa-money"
+                                name="action_open_payslips" invisible="report_type != 'employee'" string="Payslips" />
+                          <button type="object" class="oe_stat_button" id="open_timeoff"   icon="fa-calendar"
+                                name="action_open_time_off" invisible="report_type != 'employee'" string="Time Off" />
+
+                    </div>
+                    <group>
+                        <group>
+                            <field name="report_type" widget="radio" options="{'horizontal': true}"/>
+                            <field name="employee_id" options="{'no_create': True}" invisible="report_type != 'employee'" required="report_type == 'employee'"/>
+                            <field name="department_ids" widget="many2many_tags" options="{'no_create': True, 'no_open': True}" invisible="report_type != 'department'" />
+                            <field name="aupl_employee_type" invisible="report_type != 'department'"/>
+                            <field name="job_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="display_type" widget="radio" options="{'horizontal': true}"/>
+                            <field name="from_date" required="1"/>
+                            <field name="to_date" required="1"/>
+                        </group>
+                    </group>
+
+                    <div invisible="not report_html">
+                        <field name="report_html" widget="html" readonly="1"/>
+                    </div>
+                </sheet>
+                <footer>
+                    <button string="Generate" type="object" name="action_generate_report" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

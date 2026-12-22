@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_quality_inspection_form" model="ir.ui.view">
+            <field name="name">quality.inspection.view</field>
+            <field name="model">quality.inspection</field>
+            <field name="arch" type="xml">
+                <form string="Quality Inspection">
+                    <sheet>
+                        <div class="oe_title">
+                            <label for="customer_id" string="Customer Name"/>
+                            <h2>
+                                <div class="d-flex">
+                                    <field class="text-break" name="customer_id" readonly="1"
+                                           options="{'line_breaks': False, 'no_open':True}"/>
+                                </div>
+                            </h2>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="critical_val"/>
+                                <field name="major_val"/>
+                                <field name="minor_val"/>
+                            </group>
+                            <group>
+                                <field name="product_template_id" readonly="1" options="{ 'no_open':True}"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Reliability Test Line">
+                                <field name="rt_line">
+                                    <tree editable="bottom" delete="0">
+                                        <field name="test_name"/>
+                                        <field name="expected"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_quality_inspection_tree" model="ir.ui.view">
+            <field name="name">quality.inspection.view.tree</field>
+            <field name="model">quality.inspection</field>
+            <field name="arch" type="xml">
+                <tree string="Quality Inspection">
+                    <field name="product_template_id"/>
+                    <field name="product_id"/>
+                    <field name="type_of_defect"/>
+                    <field name="defect_types"/>
+                    <field name="customer_id"/>
+                    <field name="value_of_visual"/>
+                    <field name="value_of_rt"/>
+                </tree>
+            </field>
+        </record>
+
+        <!--        Quality Inspection View for defining defects criteria-->
+        <record id="view_quality_inspection_criteria_tree" model="ir.ui.view">
+            <field name="name">quality.inspection.criteria.view.tree</field>
+            <field name="model">quality.inspection</field>
+            <field name="arch" type="xml">
+                <tree string="Quality Inspection Criteria" editable="bottom">
+                    <field name="product_template_id" options="{'no_open':True, 'no_create':True}"/>
+                    <field name="customer_id" domain="" options="{'no_open':True, 'no_create':True}"/>
+                    <field name="critical_val"/>
+                    <field name="major_val"/>
+                    <field name="minor_val"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="action_quality_inspection_criteria" model="ir.actions.act_window">
+            <field name="name">Quality Inspection Criteria</field>
+            <field name="res_model">quality.inspection</field>
+            <field name="view_mode">tree</field>
+            <field name="view_id" ref="view_quality_inspection_criteria_tree"/>
+        </record>
+
+        <record id="action_quality_inspection" model="ir.actions.act_window">
+            <field name="name">Quality Inspection</field>
+            <field name="res_model">quality.inspection</field>
+            <field name="view_mode">tree,form</field>
+            <field name="view_id" ref="view_quality_inspection_tree"/>
+            <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'tree', 'view_id': ref('view_quality_inspection_tree')}),
+                (0, 0, {'view_mode': 'form', 'view_id': ref('view_quality_inspection_form')})]"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create a new quality inspection!
+                </p>
+            </field>
+        </record>
+
+        <!--        <record id="action_quality_area_2" model="ir.actions.act_window">-->
+        <!--            <field name="name">Quality Area Transfers</field>-->
+        <!--            <field name="res_model">stock.picking</field>-->
+        <!--            <field name="view_mode">tree,kanban,form,calendar</field>-->
+        <!--            <field name="context">{'search_default_available':1, 'search_default_inspection_incomplete':1}</field>-->
+        <!--            <field name="domain">[('location_id.is_quality_location','=',True)]</field>-->
+        <!--        </record>-->
+
+        <!--        <record id="action_hold_2" model="ir.actions.act_window">-->
+        <!--            <field name="name">Hold</field>-->
+        <!--            <field name="res_model">stock.picking</field>-->
+        <!--            <field name="view_mode">tree,kanban,form,calendar</field>-->
+
+        <!--            <field name="domain">[('location_dest_id.is_hold_location','=',True),("return_count","=",0)]</field>-->
+        <!--        </record>-->
+
+        <!--        <record id="action_reject_2" model="ir.actions.act_window">-->
+        <!--            <field name="name">Reject</field>-->
+        <!--            <field name="res_model">stock.picking</field>-->
+        <!--            <field name="view_mode">tree,kanban,form,calendar</field>-->
+
+        <!--            <field name="domain">[('location_dest_id.is_rejection_location','=',True),('state','=','done')]</field>-->
+        <!--        </record>-->
+
+        <menuitem
+                id="menu_config_quality_inspection"
+                name="COA Quality Inspection"
+                parent="account.menu_finance_configuration"
+                sequence="12"/>
+
+        <menuitem id="quality_inspection_menu"
+                  name="Quality Inspection"
+                  parent="menu_config_quality_inspection"
+                  action="action_quality_inspection"
+                  sequence="1"/>
+
+        <menuitem id="quality_inspection_criteria_menu"
+                  name="Defects Criteria"
+                  parent="ks_aupl_custom.menu_quality_inventory"
+                  groups="ks_aupl_custom.quality_users_group"
+                  action="action_quality_inspection_criteria"
+                  sequence="10"/>
+        <!--Quality/Transfer-->
+        <!--        <menuitem-->
+        <!--                id="menu_quality_transfers"-->
+        <!--                name="Transfers"-->
+        <!--                parent="quality_control.menu_quality_root"-->
+        <!--                sequence="15"/>-->
+        <!--        <menuitem-->
+        <!--                id="menu_quality_area_2"-->
+        <!--                name="Quality Area"-->
+        <!--                action="action_quality_area_2"-->
+        <!--                parent="menu_quality_transfers"-->
+        <!--                sequence="5"/>-->
+        <!--        <menuitem-->
+        <!--                id="menu_quality_hold_2"-->
+        <!--                name="Hold"-->
+        <!--                action="action_hold_2"-->
+        <!--                parent="menu_quality_transfers"-->
+        <!--                sequence="5"/>-->
+        <!--        <menuitem-->
+        <!--                id="menu_quality_reject_2"-->
+        <!--                name="Reject"-->
+        <!--                action="action_reject_2"-->
+        <!--                parent="menu_quality_transfers"-->
+        <!--                sequence="5"/>-->
+    </data>
+</odoo>

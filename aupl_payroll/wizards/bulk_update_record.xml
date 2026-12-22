@@ -1,0 +1,44 @@
+<odoo>
+    <record id="view_bulk_update_extra_ot_wizard" model="ir.ui.view">
+        <field name="name">bulk.update.extra.ot.wizard.form</field>
+        <field name="model">bulk.update.extra.ot.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Bulk Update Extra OT">
+                <group>
+                    <field name="extra_ot_hr"/>
+                    <field name="extra_ot_hr_reason" required="extra_ot_hr"/>
+                </group>
+                <footer>
+                    <button name="action_apply"
+                            confirm="Are you sure you want to provide Extra OT hours?"
+                            type="object" string="Apply" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_bulk_update_extra_ot" model="ir.actions.act_window">
+        <field name="name">Bulk Update Extra OT</field>
+        <field name="res_model">bulk.update.extra.ot.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="server_action_bulk_extra_ot" model="ir.actions.server">
+        <field name="name">Bulk Update Extra OT</field>
+        <field name="model_id" ref="model_salary_ot_calculation"/>
+        <field name="binding_model_id" ref="model_salary_ot_calculation"/>
+        <field name="binding_type">action</field>
+        <field name="state">code</field>
+        <field name="code">
+            action = {
+            "type": "ir.actions.act_window",
+            "res_model": "bulk.update.extra.ot.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"active_ids": records.ids},
+            }
+        </field>
+    </record>
+</odoo>

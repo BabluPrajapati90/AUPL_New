@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <template id="confirmation_letter_document">
+            <t t-set="header_name" t-value="'Confirmation Letter'"/>
+            <t t-call="aupl_payroll.aupl_payroll_external_layout">
+                <div class="page">
+
+
+                    <p>Dear,<br/>
+                        <t class="text-capitalize" t-esc="doc.name"/><br/>
+                        S/O.
+                        <t class="text-capitalize" t-esc="doc.employee_father_name"/>,
+                    </p>
+
+
+
+                    <p>Consequent to the review of your performance during
+                        <t t-esc="doc.doj.strftime('%d/%m/%Y')"/>
+                        to
+                        <t t-if="doc.confirmation_date" t-esc="doc.confirmation_date.strftime('%d/%m/%Y')"/>
+                        , we have the pleasure in informing you that your services are being
+                        confirmed as
+                        <t t-esc="doc.job_id.name"/>
+                        with effect from
+                        <t t-if="doc.confirmation_date" t-esc="doc.confirmation_date.strftime('%d/%m/%Y')"/>
+
+                    </p>
+
+                    <p>All the other terms and conditions as detailed in your appointment letter remain unchanged.</p>
+
+                    <p>We look forward to your valuable contributions and wish you all the very best for a rewarding
+                        career with the organization.
+                    </p>
+
+                    <p>Please sign the duplicate copy of this letter as a token of acceptance of the same.</p>
+
+                    <p>Regards,</p>
+
+                    <p>For <t t-esc="doc.company_id.name"/>.</p>
+                </div>
+            </t>
+        </template>
+        <template id="report_confirmation_letter">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+
+                    <t t-call="aupl_payroll.confirmation_letter_document"/>
+                </t>
+            </t>
+        </template>
+
+          <template id="report_confirmantion_template">
+            <t t-set="header_name" t-value="'Confirmation Letter'"/>
+            <t t-call="aupl_payroll.aupl_payroll_external_layout">
+                <div class="page">
+                    <t t-raw="doc.confirmation_letter"/>
+                </div>
+            </t>
+        </template>
+          <template id="report_confirmation_template_print">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-call="aupl_payroll.report_confirmantion_template"/>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

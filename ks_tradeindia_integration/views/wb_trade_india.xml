@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2022-Present Speeduplight (<https://speeduplight.com/>) -->
+<odoo>
+    <data>
+        <record id="wb_trade_india_form_view" model="ir.ui.view">
+            <field name="name">wb.trade.india.form</field>
+            <field name="model">wb.trade.india</field>
+            <field name="arch" type="xml">
+                <form string="Trade India">
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="user_id"/>
+                                <field name="profile_id"/>
+                                <field name="key"/>
+                            </group>
+                            <group>
+                                <field name="url" groups="base.group_no_one"/>
+                                <field name="source_id"/>
+                                <field name="company_id"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record model="ir.ui.view" id="view_wb_trade_india_tree">
+            <field name="name">wb.trade.india.tree</field>
+            <field name="model">wb.trade.india</field>
+            <field name="arch" type="xml">
+                <tree string="Trade India">
+                    <field name="name"/>
+                    <field name="user_id"/>
+                    <field name="profile_id"/>
+                    <field name="key"/>
+                    <field name="company_id"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="action_wb_trade_india" model="ir.actions.act_window">
+            <field name="name">Trade India</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">wb.trade.india</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+
+        <record id="view_crm_case_opportunities_filter_tradeindia_sl" model="ir.ui.view">
+            <field name="name">crm.lead.form.inherit.tradeindia.sl</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='lead_properties']" position="after">
+
+                    <filter string="Trade India" name="trade_india_filter"
+                            domain="[('source_id.name', '=', 'Tradeindia')]"/>
+                </xpath>
+            </field>
+        </record>
+        <record id="view_crm_case_opportunities_filter_trade_india_slead" model="ir.ui.view">
+            <field name="name">crm.lead.form.inherit.trade.india.slead</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.view_crm_case_leads_filter"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='lead_properties']" position="after">
+
+                    <filter string="Trade India" name="india_mart_filter"
+                            domain="[('source_id.name', '=', 'Tradeindia')]"/>
+                </xpath>
+            </field>
+        </record>
+
+
+        <menuitem id="wb_trade_india_crm_menu_set"
+                  name="Trade India"
+                  parent="crm.crm_menu_config"
+                  action="ks_tradeindia_integration.action_wb_trade_india"
+                  sequence="11"
+                  groups="base.group_user"/>
+
+        <menuitem id="wb_trade_india_crm_menu_sub_set"
+                  name="Trade India"
+                  parent="ks_tradeindia_integration.wb_trade_india_crm_menu_setting"
+                  action="ks_tradeindia_integration.action_wb_trade_india"
+                  sequence="11"/>
+
+<!--        TI Opportunity-->
+        <record id="action_wb_your_pipeline" model="ir.actions.server">
+            <field name="name">Trade India Opportunity</field>
+            <field name="model_id" ref="crm.model_crm_team"/>
+            <field name="state">code</field>
+            <field name="groups_id" eval="[(4, ref('base.group_user'))]"/>
+            <field name="code">
+                action = model.action_trade_india_update_to_pipeline()
+            </field>
+        </record>
+        <record model="ir.actions.act_window" id="crm_lead_action_pipeline_trade_india">
+            <field name="name">Trade India Pipeline</field>
+            <field name="res_model">crm.lead</field>
+            <field name="view_mode">kanban,tree,graph,pivot,form,calendar,activity</field>
+            <field name="domain">[('type','=','opportunity'),('source_id.name', '=', 'Tradeindia')]</field>
+            <field name="context">{
+                'default_type': 'opportunity',
+                'search_default_assigned_to_me': 1
+                }
+            </field>
+            <field name="search_view_id" ref="crm.view_crm_case_opportunities_filter"/>
+        </record>
+        <menuitem
+                id="wb_trade_india_crm_menu_op_sub"
+                name="Trade India Opportunity"
+                action="ks_tradeindia_integration.action_wb_your_pipeline"
+                parent="ks_tradeindia_integration.wb_trade_india_crm_menu_root"
+                sequence="2"/>
+
+<!--        TI leads-->
+        <record model="ir.actions.act_window" id="crm_lead_action_pipeline_trade_india_lead">
+            <field name="name">Trade India Pipeline</field>
+            <field name="res_model">crm.lead</field>
+            <field name="view_mode">kanban,tree,graph,pivot,form,calendar,activity</field>
+            <field name="domain">[('type','=','lead'),('source_id.name', '=', 'Tradeindia')]</field>
+            <field name="context">{
+                'default_type': 'lead',
+                }
+            </field>
+            <field name="search_view_id" ref="crm.view_crm_case_leads_filter"/>
+        </record>
+        <menuitem
+                id="wb_trade_india_crm_menu_op_sub_lead"
+                name="Trade India Lead"
+                action="ks_tradeindia_integration.crm_lead_action_pipeline_trade_india_lead"
+                parent="ks_tradeindia_integration.wb_trade_india_crm_menu_root"
+                sequence="1"/>
+    </data>
+</odoo>

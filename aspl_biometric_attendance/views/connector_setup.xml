@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="sqls_connection_tree" model="ir.ui.view">
+            <field name="name">SQL Server Connection tree</field>
+            <field name="model">connector.sqlserver</field>
+            <field name="type">tree</field>
+            <field name="arch" type="xml">
+                <tree string="SQL Server Connection">
+                    <field name="name"/>
+                    <field name="db_ip"/>
+                    <field name="db_user"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="sqls_connection_form" model="ir.ui.view">
+            <field name="name">SQL Server Connection form</field>
+            <field name="model">connector.sqlserver</field>
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+                <form string="SQL Server Connection">
+                    <header>
+                        <button name="connect" string="Test Connection" type="object" class="oe_highlight"
+                                invisible="state not in ['new']"/>
+                        <button name="active" string="Active" type="object" class="oe_highlight"
+                                invisible="state in ['active','new']"/>
+                        <button name="deactive" string="Deactive" type="object" class="oe_highlight"
+                                invisible="state in ['new','deactive']"/>
+                        <field name="state" widget="statusbar"/>
+                        <button name="import_monthly" string="Import Monthly Att." type="object" class="oe_highlight"
+                                groups="base.group_no_one" confirm="Are you sure you have selected the correct start date of the month you want to import?"
+                        />
+                        <button name="get_device_info" string="Import Device Info" type="object" class="oe_highlight"
+                                groups="base.group_no_one" display="always"
+                        />
+                        <button name="cron_generate_attendance" string="Generate Attendance Manually" type="object"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name" readonly="state == 'active'"/>
+                                <field name="db_ip"  readonly="state == 'active'"/>
+                                <field name="auto_gen_attendance" readonly="state == 'active'"/>
+                                <field name="employee_ids" domain="[('biometric_no','!=',False)]" widget="many2many_tags" readonly="state == 'active'"/>
+                                <field name="start_date"  readonly="state == 'active'"/>
+                            </group>
+                            <group>
+                                <field name="db_name"  readonly="state == 'active'"/>
+                                <field name="db_user" readonly="state == 'active'"/>
+                                <field name="password" password="True" readonly="state == 'active'"/>
+                                <field name="db_port" readonly="state == 'active'"/>
+
+                            </group>
+                            <group string="Configuration">
+                                <field name="night_time" widget="float_time" readonly="state == 'active'"/>
+                                <field name="day_time" widget="float_time" readonly="state == 'active'"/>
+                                <field name="punch_interval" readonly="state == 'active'"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <menuitem name="Sql Server Connections"
+                  id="menu_sqls_connection"
+                  parent="base.menu_administration"
+                  sequence="30"/>
+
+        <record id="sqls_connection_view" model="ir.actions.act_window">
+            <field name="name">SQL Server Connection</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">connector.sqlserver</field>
+            <field name="view_mode">tree,form</field>
+            <field name="view_id" ref="sqls_connection_tree"/>
+        </record>
+
+        <menuitem action="sqls_connection_view"
+                  id="menu_sqls_connection_settings"
+                  name="SQL Server Connections"
+                  parent="hr_attendance.menu_hr_attendance_settings"
+                  groups="hr_attendance.group_hr_attendance_manager"
+                  sequence="100"
+        />
+    </data>
+</odoo>

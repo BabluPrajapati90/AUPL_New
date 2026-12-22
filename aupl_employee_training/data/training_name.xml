@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Training Records -->
+        <record id="training_iso_9001_2015" model="training.name">
+            <field name="name">ISO 9001:2015 Awareness Training</field>
+        </record>
+
+        <record id="training_customer_complaint" model="training.name">
+            <field name="name">Customer Complaint Handling and Trend Analysis</field>
+        </record>
+
+        <record id="training_chemical_biological" model="training.name">
+            <field name="name">Chemical and biological control</field>
+        </record>
+
+        <record id="training_traceability_mass" model="training.name">
+            <field name="name">Traceability &amp; Mass Balance</field>
+        </record>
+
+        <record id="training_haccp_harm" model="training.name">
+            <field name="name">HACCP/HARM Training</field>
+        </record>
+
+        <record id="training_printed_packaging" model="training.name">
+            <field name="name">Printed packaging controls</field>
+        </record>
+
+        <record id="training_supplier_approval" model="training.name">
+            <field name="name">Supplier approval and monitoring system</field>
+        </record>
+
+        <record id="training_internal_audits" model="training.name">
+            <field name="name">Internal Audits</field>
+        </record>
+
+        <record id="training_roles_responsibilities" model="training.name">
+            <field name="name">Roles, Responsibilities, and Authority</field>
+        </record>
+
+        <record id="training_policies_objectives" model="training.name">
+            <field name="name">Policies &amp; Product Safety &amp; Quality Objectives</field>
+        </record>
+
+        <record id="training_product_safety_culture" model="training.name">
+            <field name="name">Product Safety Culture Plan</field>
+        </record>
+
+        <record id="training_threat_assessment" model="training.name">
+            <field name="name">Threat Assessment &amp; Site Security (Product defense)</field>
+        </record>
+
+        <record id="training_product_recall" model="training.name">
+            <field name="name">Product Recall &amp; Withdrawal, incidents</field>
+        </record>
+
+        <record id="training_equipment_maintenance" model="training.name">
+            <field name="name">Equipment Maintenance and Cleaning</field>
+        </record>
+
+        <record id="training_haccp" model="training.name">
+            <field name="name">HACCP</field>
+        </record>
+
+        <record id="training_product_inspection" model="training.name">
+            <field name="name">Product inspection, testing, and measuring</field>
+        </record>
+
+        <record id="training_operatives_manufacturing" model="training.name">
+            <field name="name">Operatives at manufacturing process control points</field>
+        </record>
+
+        <record id="training_calibration" model="training.name">
+            <field name="name">Calibration</field>
+        </record>
+
+        <record id="training_rca_capa" model="training.name">
+            <field name="name">RCA &amp; CAPA</field>
+        </record>
+
+        <record id="training_laboratory_testing" model="training.name">
+            <field name="name">Laboratory testing</field>
+        </record>
+
+        <record id="training_environmental_monitoring" model="training.name">
+            <field name="name">Environmental Monitoring Program</field>
+        </record>
+
+        <record id="training_fire_safety" model="training.name">
+            <field name="name">FIRE &amp; SAFTY</field>
+        </record>
+
+        <record id="training_process_controls" model="training.name">
+            <field name="name">Process Controls</field>
+        </record>
+    </data>
+</odoo>

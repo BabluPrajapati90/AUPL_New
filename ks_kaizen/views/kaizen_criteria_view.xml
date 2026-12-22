@@ -1,0 +1,38 @@
+<odoo>
+    <record id="view_kaizen_criteria_tree" model="ir.ui.view">
+        <field name="name">kaizen.criteria.tree</field>
+        <field name="model">kaizen.criteria</field>
+        <field name="arch" type="xml">
+            <tree string="Kaizen Criteria" >
+                <field name="name"/>
+                <field name="reward"/>
+                <field name="default_reward"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_kaizen_criteria_form" model="ir.ui.view">
+        <field name="name">kaizen.criteria.form</field>
+        <field name="model">kaizen.criteria</field>
+        <field name="arch" type="xml">
+            <form string="Kaizen Criteria">
+                <sheet>
+                    <group>
+                        <field name="name" required="1"/>
+                        <field name="reward" required="1"/>
+                        <field name="currency_id" required="1"/>
+                        <field name="default_reward" widget="boolean_toggle"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_kaizen_criteria" model="ir.actions.act_window">
+        <field name="name">Kaizen Criteria</field>
+        <field name="res_model">kaizen.criteria</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_kaizen_criteria" name="Kaizen Criteria" parent="ks_kaizen.kaizen_category_config" action="action_kaizen_criteria"/>
+</odoo>

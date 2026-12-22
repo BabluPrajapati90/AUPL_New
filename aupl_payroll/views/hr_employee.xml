@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="hr_employee_category_form_inherit" model="ir.ui.view">
+        <field name="name">hr.employee.category.list.inherit</field>
+        <field name="model">hr.employee.category</field>
+        <field name="inherit_id" ref="hr.view_employee_category_list"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="code" placeholder="e.g. STF, LBR (used to generate employee code)"/>
+            </field>
+        </field>
+    </record>
+    <record id="hr_employee_form_view_inherit" model="ir.ui.view">
+        <field name="name">hr.employee.form.view.inherit</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_generate_employee_code" type="object" string="Generate Code" class="btn-secondary" invisible="employee_code"/>
+            </xpath>
+            <xpath expr="//field[@name='biometric_no']" position="replace">
+                <field name="biometric_no" readonly="attendance_ids" groups="!aupl_payroll.show_payroll_details"/>
+                <field name="biometric_no" groups="aupl_payroll.show_payroll_details"/>
+                <field name="employee_code" />
+            </xpath>
+            <xpath expr="//group[1]/group[1]" position="inside">
+                <field name="employee_father_name"/>
+                <field name="allow_advance"/>
+                <field name="disbursal_type"/>
+                <field name="contract_id" invisible="1"/>
+
+                <field name="aupl_employee_type" required="1" groups="aupl_payroll.show_payroll_details"/>
+                <field name="aupl_employee_type" required="1" readonly="contract_id" groups="!aupl_payroll.show_payroll_details"/>
+
+            </xpath>
+            <field name="coach_id" position="after">
+                <field name="contractor_id" options="{'no_create': True}"/>
+                <field name="doj" required="1"/>
+                <field name="confirmation_date"/>
+                <field name="relieving_date"/>
+                <field name="test_score"/>
+            </field>
+            <field name="l10n_in_uan" position="after">
+                <field name="epf_no"/>
+
+            </field>
+            <xpath expr="//page[@name='hr_settings']" position="after">
+                <page name="hr_documents" string="HR Documents" groups="aupl_payroll.show_payroll_details">
+                    <field name="letter_type" widget="selection_badge" class="me-2"/>
+                    <button name="refresh_compute"
+                                type="object"
+                                confirm="This will reset all your changes, Are you sure you want to process?"
+                                string="Refresh"
+                                class="btn-primary me-2"/>
+                     <button name="print_letter"
+                                type="object"
+                                string="Print"
+                                class="btn-primary"/>
+                    <field name="appointment_letter" readonly="0" invisible="not letter_type == 'appointment_letter'"/>
+                    <field name="confirmation_letter" readonly="0" invisible="not letter_type == 'confirmation_letter'"/>
+                    <field name="relieving_letter" readonly="0" invisible="not letter_type == 'relieving_letter'"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="hr_hourly_cost_form_view_inherit" model="ir.ui.view">
+        <field name="name">hr.hourly.cost.form.view.inherit</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr_hourly_cost.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='hourly_cost']" position="after">
+               <label for="hourly_rate" groups="aupl_payroll.show_payroll_details"/>
+                <div name="hourly_rate" groups="aupl_payroll.show_payroll_details">
+                    <field name="hourly_rate" class="oe_inline"/>
+
+                </div>
+           </xpath>
+        </field>
+    </record>
+
+
+    <!--    <record id="payroll_hr_employee_view_form_inherit" model="ir.ui.view">-->
+    <!--        <field name="name">payroll.hr.employee.view.form.inherit</field>-->
+    <!--        <field name="model">hr.employee</field>-->
+    <!--        <field name="inherit_id" ref="hr_payroll.payroll_hr_employee_view_form"/>-->
+    <!--        <field name="arch" type="xml">-->
+    <!--            <field name="registration_number" position="after">-->
+    <!--                <field name="biometric_user_id" invisible="1"/>-->
+    <!--            </field>-->
+    <!--        </field>-->
+    <!--     </record>-->
+
+    <record id="ks_employee_form_inherit" model="ir.ui.view">
+        <field name="name">hr.employee.form.in.inherit.ks</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="l10n_in_hr_payroll.hr_employee_view_form_in_inherit"/>
+        <field name="arch" type="xml">
+            <field name="l10n_in_pan" position="after">
+                <field name="aadhar_no" placeholder="12 digit Aadhar Number"/>
+            </field>
+        </field>
+    </record>
+    <record id="hr_employee_view_search_inherit" model="ir.ui.view">
+        <field name="name">hr.employee.view.search.inherit</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_filter"/>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//field[@name='name']" position="replace">
+                    <field name="name" string="Employee"
+                           filter_domain="['|','|', ('work_email', 'ilike', self), ('name', 'ilike', self),('biometric_no', 'ilike', self)]"/>
+                    <field name="biometric_no" string="Biometric No"/>
+<!--                    <field name="esic_reg_date"/>-->
+                    <field name="test_score"/>
+                </xpath>
+                <filter name="my_department" position="after">
+                    <filter name="aupl_staff" string="Staff" domain="[('aupl_employee_type', '=', 'staff')]"/>
+                    <filter name="aupl_labour" string="Labour" domain="[('aupl_employee_type', '=', 'labour')]"/>
+                </filter>
+            </data>
+        </field>
+    </record>
+     <record id="view_employee_tree_inherit_plan" model="ir.ui.view">
+        <field name="name">hr.employee.tree.plan</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="%(action_generate_employee_shift_wizard)d" type="action" string="Generate Shift"
+                            class="oe_highlight"/>
+            </xpath>
+            <xpath expr="//tree/field[@name='name']" position="before">
+                <field name="biometric_no" string="Code"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_department_tree_inherit" model="ir.ui.view">
+        <field name="name">hr.department.view.tree</field>
+        <field name="model">hr.department</field>
+        <field name="inherit_id"
+               ref="hr.view_department_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//tree" position="inside">
+                <field name="is_indirect"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="hr_hr_employee_view_form3_inherit" model="ir.ui.view">
+        <field name="name">hr_hr_employee_view_form3</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr_contract.hr_hr_employee_view_form3"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_open_contract']" position="attributes">
+                <attribute name="groups" separator="," add="aupl_payroll.group_contractor"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr.open_view_employee_list_my" model="ir.actions.act_window">
+        <field name="view_mode">tree,kanban,form,activity,graph,pivot,hierarchy</field>
+    </record>
+
+</odoo>

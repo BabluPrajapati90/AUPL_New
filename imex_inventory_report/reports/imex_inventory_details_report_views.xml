@@ -1,0 +1,195 @@
+<odoo>
+    <record id="action_imex_inventory_details_report_html" model="ir.actions.report">
+        <field name="name">Inventory Details Report</field>
+        <field name="model">imex.inventory.details.report</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">imex_inventory_report.imex_inventory_details_report_html</field>
+        <field name="report_file">imex_inventory_report.imex_inventory_details_report_html</field>
+    </record>
+    <template id="imex_inventory_details_report_html">
+        <t t-call="web.html_container">
+            <t t-call="web.basic_layout">
+                <t t-set="docs" t-value="env['imex.inventory.details.report'].browse(detail_ids)"/>
+                <div class="o_inventory_reports_page">
+                    <link href="/imex_inventory_report/static/src/css/report.css" rel="stylesheet" />
+                    <t t-call="imex_inventory_report.report_imex_inventory_details_report_base" />
+                </div>
+            </t>
+        </t>
+    </template>
+    <template id="report_imex_inventory_details_report_base">
+        <div class="page">
+            <div class="row">
+                <h4 class="mt0" style="text-align: center;">
+                    <span>Inventory report - </span>
+                    <t t-out="product_default_code" />
+                    <span> - </span>
+                    <t t-out="product_name" />
+                </h4>
+            </div>
+            <!-- Display filters -->
+            <t t-call="imex_inventory_report.report_imex_inventory_details_report_filters" />
+            <!-- Display Inventory table -->
+            <div class="act_as_table data_table mt4" style="width: 100%;">
+                <!-- Display header line-->
+                <t t-call="imex_inventory_report.report_imex_inventory_details_lines_header" />
+                <!-- Display initial lines -->
+                <t t-if="docs">
+                    <t t-set="line_initial" t-value="docs.filtered(lambda l: not l.product_id)"/>
+                    <t t-set="lines" t-value="docs.filtered(lambda l: l.product_id)"/>
+                    <t t-if="line_initial">
+                        <div class="act_as_row lines">
+                            <div class="act_as_cell" />
+                            <div class="act_as_cell">
+                            Initial
+                            </div>
+                            <div class="act_as_cell" />
+                            <div class="act_as_cell" />
+                            <div class="act_as_cell" />
+                            <div class="act_as_cell" />
+                            <div class="act_as_cell" />
+                            <div class="act_as_cell" />
+                            <div class="act_as_cell right">
+                                <t t-out="'{0:,.2f}'.format(line_initial[0].initial)"/>
+                            </div>
+                            <div class="act_as_cell right">
+                                <t t-out="'{0:,.2f}'.format(line_initial[0].initial * standard_price)"/>
+                            </div>
+                        </div>
+                        <!-- Display each lines -->
+                        <t t-set="product_balance" t-value="line_initial[0].initial" />
+                        <t t-set="product_amount" t-value="line_initial[0].initial * standard_price" />
+                        <t t-if="lines">
+                            <t t-foreach="lines" t-as="product_line">
+                                <t t-set="product_balance" t-value="product_balance + product_line.product_in - product_line.product_out" />
+                                <t t-set="product_amount" t-value="product_balance * standard_price" />
+                                <t t-call="imex_inventory_report.report_imex_inventory_details_lines" />
+                            </t>
+                        </t>
+                    </t>
+                </t>
+            </div>
+            <p style="page-break-before:always;" />
+        </div>
+    </template>
+
+    <template id="imex_inventory_report.report_imex_inventory_details_report_filters">
+        <div class="act_as_table data_table" style="width: 100%;">
+            <div class="act_as_row labels">
+                <div class="act_as_cell">Date From</div>
+                <div class="act_as_cell">Date To</div>
+                <div class="act_as_cell">Warehouse</div>
+                <div class="act_as_cell">From Warehouse</div>
+                <div class="act_as_cell">To Warehouse</div>
+                <div class="act_as_cell">Location</div>
+                <div class="act_as_cell">Category</div>
+            </div>
+            <div class="act_as_row">
+                <div class="act_as_cell">
+                    <span t-out="date_from" />
+                </div>
+                <div class="act_as_cell">
+                    <span t-out="date_to" />
+                </div>
+                <div class="act_as_cell">
+                    <span t-if="warehouse">
+                        <t t-out="warehouse"/>
+                    </span>
+                    <span t-else="">All warehouses</span>
+                </div>
+                <div class="act_as_cell">
+                    <span t-if="from_warehouse">
+                        <t t-out="from_warehouse"/>
+                    </span>
+                    <span t-else="">-</span>
+                </div>
+                <div class="act_as_cell">
+                    <span t-if="to_warehouse">
+                        <t t-out="to_warehouse"/>
+                    </span>
+                    <span t-else="">-</span>
+                </div>
+                <div class="act_as_cell">
+                    <span t-if="location">
+                        <t t-out="location"/>
+                    </span>
+                    <span t-elif="warehouse">
+                        <t t-out="warehouse"/> / All locations
+                    </span>
+                    <span t-else="">All stocks</span>
+                </div>
+                <div class="act_as_cell">
+                    <span t-if="category" t-out="category"/>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="imex_inventory_report.report_imex_inventory_details_lines_header">
+        <div class="act_as_thead">
+            <div class="act_as_row labels">
+                <div class="act_as_cell" style="width: 8%;">Date</div>
+                <div class="act_as_cell" style="width: 22%;">Reference</div>
+                <div class="act_as_cell" style="width: 14%;">Partner</div>
+                <div class="act_as_cell" style="width: 20%;">Movement</div>
+                <div class="act_as_cell" style="width: 8%;">Type</div>
+                <div class="act_as_cell" style="width: 6%;">Price</div>
+                <div class="act_as_cell" style="width: 6%;">In</div>
+                <div class="act_as_cell" style="width: 6%;">Out</div>
+                <div class="act_as_cell" style="width: 6%;">Balance</div>
+                <div class="act_as_cell" style="width: 6%;">Amount</div>
+            </div>
+        </div>
+    </template>
+
+    <template id="imex_inventory_report.report_imex_inventory_details_lines">
+        <t t-set="src_usage" t-value="product_line.location_id.usage"/>
+        <t t-set="dest_usage" t-value="product_line.location_dest_id.usage"/>
+        <t t-set="move_type" t-value="'Transfer'"/>
+        <t t-if="src_usage == 'supplier' or src_usage == 'customer' or 'Partner' in (product_line.location_id.complete_name or '')">
+            <t t-set="move_type" t-value="'Receipt'"/>
+        </t>
+        <t t-if="dest_usage == 'customer' or dest_usage == 'supplier' or 'Partner' in (product_line.location_dest_id.complete_name or '')">
+            <t t-set="move_type" t-value="'Delivery'"/>
+        </t>
+        <t t-if="src_usage == 'inventory' or dest_usage == 'inventory'">
+            <t t-set="move_type" t-value="'Adjustment'"/>
+        </t>
+        <div t-att-class="'act_as_row lines row-' + str(product_line_index % 2)">
+            <div class="act_as_cell left">
+                <t t-out="product_line.date.strftime('%Y-%m-%d')" />
+            </div>
+            <div class="act_as_cell left">
+                <t t-out="product_line.display_name" />
+            </div>
+            <div class="act_as_cell left">
+                <t t-out="product_line.picking_id.partner_id.name or '-'" />
+            </div>
+            <div class="act_as_cell left">
+                <span class="loc-source"><t t-out="product_line.location_id.complete_name"/></span>
+                <span class="loc-arrow"> → </span>
+                <span class="loc-dest"><t t-out="product_line.location_dest_id.complete_name"/></span>
+            </div>
+            <div class="act_as_cell">
+                <span t-att-class="'inv-badge type-' + move_type.lower()">
+                    <t t-out="move_type"/>
+                </span>
+            </div>
+            <div class="act_as_cell right">
+                <t t-out="'{0:,.2f}'.format(standard_price)" />
+            </div>
+            <div class="act_as_cell right">
+                <t t-out="'{0:,.2f}'.format(product_line.product_in)" />
+            </div>
+            <div class="act_as_cell right">
+                <t t-out="'{0:,.2f}'.format(product_line.product_out)" />
+            </div>
+            <div class="act_as_cell right">
+                <t t-out="'{0:,.2f}'.format(product_balance)" />
+            </div>
+            <div class="act_as_cell right">
+                <t t-out="'{0:,.2f}'.format(product_amount)" />
+            </div>
+        </div>
+    </template>
+</odoo>

@@ -1,0 +1,335 @@
+<odoo>
+    <data>
+        <!--        Email Template for Purchase Requisition Confirmed-->
+        <record id="email_template_purchase_requisition_confirmed" model="mail.template">
+            <field name="name">Confirm Material Requisition Notification</field>
+            <field name="model_id" ref="employee_purchase_requisition.model_employee_purchase_requisition"/>
+            <field name="email_from">{{ object.request_by_user.email }}</field>
+            <field name="email_to">{{ object.user_id.email }}</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="subject">Material Requisition Request | {{ object.name }}</field>
+            <field name="body_html" type="html">
+                <p>Dear <t t-esc="object.user_id.name"/>,</p>
+
+                <p>We hope this email finds you well. Please find below the details for the material requisition request initiated by <t t-esc="object.request_by_user.name"/>.</p>
+
+                <p>Requisition Details:</p>
+                <ul>
+                    <li t-if="object.mo_id">
+                        <strong>Manufacturing Order:</strong> <t t-esc="object.mo_id.name"/>
+                    </li>
+                    <li t-if="object.product_id">
+                        <strong>Product:</strong> <t t-esc="object.product_id.name"/>
+                    </li>
+                    <li t-if="object.product_qty">
+                        <strong>Quantity Requested:</strong> <t t-esc="object.product_qty"/>
+                    </li>
+                    <li>
+                        <strong>Requisition Type:</strong> <t t-esc="object.requisition_type.requisition_type_name"/>
+                    </li>
+                    <li>
+                        <strong>Requisition Date:</strong> <t t-esc="object.requisition_date.strftime('%d/%m/%Y')"/>
+                    </li>
+                    <li t-if="object.requisition_deadline">
+                        <strong>Requisition Deadline:</strong>
+                        <t t-esc="object.requisition_deadline.strftime('%d/%m/%Y')"/>
+                    </li>
+<!--                    <li>-->
+<!--                        <strong>Source Location:</strong> <t t-esc="object.source_location_id.name"/>-->
+<!--                    </li>-->
+                    <li>
+                        <strong>Destination Location:</strong> <t t-esc="object.destination_location_id.name"/>
+                    </li>
+                     <li t-if="object.requisition_reason">
+                        <strong>Requisition Reason:</strong>
+                        <t t-esc="object.requisition_reason.name"/>
+                    </li>
+                </ul>
+
+                <p>The following items have been requested:</p>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr>
+                            <th style="border: 1px solid black; padding: 5px;">No.</th>
+                            <th style="border: 1px solid black; padding: 5px;">Product</th>
+                            <th style="border: 1px solid black; padding: 5px;">Quantity</th>
+                            <th style="border: 1px solid black; padding: 5px;">UOM</th>
+                            <th style="border: 1px solid black; padding: 5px;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-set="num" t-value="1"/>
+                        <t t-foreach="object.requisition_order_ids" t-as="requisition_order">
+                            <tr>
+                                <td style="border: 1px solid black; padding: 5px;">
+                                    <t t-esc="num"/>
+                                </td>
+                                <td style="border: 1px solid black; padding: 5px;">
+                                    <t t-esc="requisition_order.product_id.name"/>
+                                </td>
+                                <td style="border: 1px solid black; padding: 5px;">
+                                    <t t-esc="requisition_order.quantity"/>
+                                </td>
+                                <td style="border: 1px solid black; padding: 5px;">
+                                    <t t-esc="requisition_order.uom.name"/>
+                                </td>
+                                <td style="border: 1px solid black; padding: 5px;">
+                                    <t t-esc="requisition_order.description"/>
+                                </td>
+                            </tr>
+                            <t t-set="num" t-value="num+1"/>
+                        </t>
+                    </tbody>
+                </table>
+
+                <p>Please review the requisition details above. You can view the full requisition details by clicking on the following link:</p>
+                <p>
+                    <a t-att-href="ctx.get('url')" target="_blank">View Requisition Details</a>
+                </p>
+
+                <p>We kindly request you to process this requisition and provide the materials as per the specified quantity and location.</p>
+
+                <p>If you have any questions or require further details, please do not hesitate to reach out to us.</p>
+
+                <p>Best regards,</p>
+                <p><t t-esc="object.request_by_user.name"/></p>
+                <p><strong>Requestor</strong></p>
+            </field>
+        </record>
+
+
+
+        <!--        Email Template for Purchase Requisition Confirmed-->
+        <record id="email_template_purchase_requisition_received" model="mail.template">
+            <field name="name">Received Purchase Requisition Notification</field>
+            <field name="model_id" ref="employee_purchase_requisition.model_employee_purchase_requisition"/>
+            <field name="email_from">{{ object.request_by_user.email }}</field>
+            <field name="email_to">{{ object.user_id.email }}</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="subject">Material Received | {{ object.name }}</field>
+            <field name="body_html" type="html">
+                <p>Dear <t t-esc="object.user_id.name"/>,</p>
+
+                <p>We are writing to inform you that the material requisition request has been received and processed by <t t-esc="object.request_by_user.name"/>.</p>
+
+                <p>Requisition Details:</p>
+                <ul>
+                    <li t-if="object.mo_id">
+                        <strong>Manufacturing Order:</strong> <t t-esc="object.mo_id.name"/>
+                    </li>
+                    <li t-if="object.product_id">
+                        <strong>Product:</strong> <t t-esc="object.product_id.name"/>
+                    </li>
+                    <li t-if="object.product_qty">
+                        <strong>Quantity Received:</strong> <t t-esc="object.product_qty"/>
+                    </li>
+                    <li>
+                        <strong>Requisition Type:</strong> <t t-esc="object.requisition_type.requisition_type_name"/>
+                    </li>
+                    <li>
+                        <strong>Requisition Date:</strong> <t t-esc="object.requisition_date.strftime('%d/%m/%Y')"/>
+                    </li>
+                    <li t-if="object.requisition_deadline">
+                        <strong>Requisition Deadline:</strong>
+                        <t t-esc="object.requisition_deadline.strftime('%d/%m/%Y')"/>
+                    </li>
+                    <li>
+                        <strong>Received Date:</strong> <t t-esc="object.receive_date.strftime('%d/%m/%Y')"/>
+                    </li>
+<!--                    <li>-->
+<!--                        <strong>Source Location:</strong> <t t-esc="object.source_location_id.name"/>-->
+<!--                    </li>-->
+                    <li>
+                        <strong>Destination Location:</strong> <t t-esc="object.destination_location_id.name"/>
+                    </li>
+                </ul>
+
+                <p>The following items have been received:</p>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr>
+                            <th style="border: 1px solid black; padding: 5px;">No.</th>
+                            <th style="border: 1px solid black; padding: 5px;">Product</th>
+                            <th style="border: 1px solid black; padding: 5px;">Description</th>
+                            <th style="border: 1px solid black; padding: 5px;">Quantity</th>
+                            <th style="border: 1px solid black; padding: 5px;">UOM</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-set="num" t-value="1"/>
+                        <t t-foreach="object.requisition_order_ids" t-as="requisition_order">
+                            <tr>
+                                <td style="border: 1px solid black; padding: 5px;">
+                                    <t t-esc="num"/>
+                                </td>
+                                <td style="border: 1px solid black; padding: 5px;">
+                                    <t t-esc="requisition_order.product_id.name"/>
+                                </td>
+                                <td style="border: 1px solid black; padding: 5px;">
+                                    <t t-esc="requisition_order.description"/>
+                                </td>
+                                <td style="border: 1px solid black; padding: 5px;">
+                                    <t t-esc="requisition_order.quantity"/>
+                                </td>
+                                <td style="border: 1px solid black; padding: 5px;">
+                                    <t t-esc="requisition_order.uom.name"/>
+                                </td>
+                            </tr>
+                            <t t-set="num" t-value="num+1"/>
+                        </t>
+                    </tbody>
+                </table>
+
+                <p>Please review the requisition details above. You can view the full requisition details by clicking on the following link:</p>
+                <p>
+                    <a t-att-href="ctx.get('url')" target="_blank">View Requisition Details</a>
+                </p>
+
+                <p>If you have any questions or require further information, please feel free to contact us.</p>
+
+                <p>Best regards,</p>
+                <p><t t-esc="object.request_by_user.name"/></p>
+                <p><strong>Requestor</strong></p>
+            </field>
+        </record>
+
+
+        <record id="email_template_notify_purchase_requisition" model="mail.template">
+            <field name="name">Notify Purchase Requisition Manager</field>
+            <field name="model_id" ref="employee_purchase_requisition.model_employee_purchase_requisition"/>
+            <field name="email_from">{{ object.user_id.email }}</field>
+            <field name="email_to">{{ ctx.get('purchase_manager_email') }}</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="subject">New Purchase Requisition Request | {{ object.name }}</field>
+            <field name="body_html" type="html">
+                <p>Dear <t t-out="ctx.get('manager_name')"/>,</p>
+                <p>I hope this message finds you well. Please find below the details for the requisition request:</p>
+
+                <p><strong>Requisition Link:</strong>
+                    <a t-att-href="ctx.get('url')" target="_blank">
+                        <t t-out="object.name"/>
+                    </a>
+                </p>
+
+                <p><strong>Requisition Details:</strong></p>
+                <ul>
+                    <li t-if="object.requisition_type"><strong>Requisition Type:</strong> <t t-esc="object.requisition_type.requisition_type_name"/></li>
+                    <li t-if="object.requisition_date"><strong>Requisition Date:</strong> <t t-esc="object.requisition_date.strftime('%d/%m/%Y')"/></li>
+                    <li t-if="object.requisition_deadline"><strong>Requisition Deadline:</strong> <t t-esc="object.requisition_deadline.strftime('%d/%m/%Y')"/></li>
+                </ul>
+
+                <p><strong>Requisition Order Details:</strong></p>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr>
+                            <th style="border: 1px solid black; padding: 5px;">No.</th>
+                            <th style="border: 1px solid black; padding: 5px;">Product</th>
+                            <th style="border: 1px solid black; padding: 5px;">Description</th>
+                            <th style="border: 1px solid black; padding: 5px;">UOM</th>
+                            <th style="border: 1px solid black; padding: 5px;">Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-set="num" t-value="1"/>
+                        <t t-foreach="ctx.get('po_lines')" t-as="requisition_order">
+                            <tr>
+                                <td style="border: 1px solid black; padding: 5px;">
+                                    <t t-esc="num"/>
+                                </td>
+                                <td style="border: 1px solid black; padding: 5px;">
+                                    <t t-esc="requisition_order.product_id.name"/>
+                                </td>
+                                <td style="border: 1px solid black; padding: 5px;">
+                                    <t t-esc="requisition_order.description"/>
+                                </td>
+                                <td style="border: 1px solid black; padding: 5px;">
+                                    <t t-esc="requisition_order.quantity"/>
+                                </td>
+                                <td style="border: 1px solid black; padding: 5px;">
+                                    <t t-esc="requisition_order.uom.name"/>
+                                </td>
+                            </tr>
+                            <t t-set="num" t-value="num+1"/>
+                        </t>
+                    </tbody>
+                </table>
+
+                <p>Please review the requisition details and proceed with the necessary steps to generate the Purchase Order.</p>
+                <p>If you require any further information, feel free to reach out.</p>
+
+                <p>Best regards,</p>
+                <p><t t-out="object.user_id.name"/></p>
+            </field>
+        </record>
+
+        <record id="email_template_notify_requestor_approval" model="mail.template">
+            <field name="name">Notify Requestor - Requisition Approved</field>
+            <field name="model_id" ref="employee_purchase_requisition.model_employee_purchase_requisition"/>
+            <field name="email_from">{{ object.user_id.email }}</field>
+            <field name="email_to">{{ object.request_by_user.email }}</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="subject">Requisition Approved | {{ object.name }}</field>
+            <field name="body_html" type="html">
+                <p>Dear <t t-out="ctx.get('requestor_name')"/>,</p>
+                <p>We are pleased to inform you that your requisition request has been approved.</p>
+
+                <p><strong>Requisition Details:</strong></p>
+                <ul>
+                    <li><strong>Requisition Name:</strong> <t t-out="object.name"/></li>
+                    <li><strong>Requisition Date:</strong> <t t-esc="object.requisition_date.strftime('%d/%m/%Y')"/></li>
+                    <li><strong>Requisition Deadline:</strong> <t t-esc="object.requisition_deadline.strftime('%d/%m/%Y')"/></li>
+                </ul>
+
+                <p>Thank you for your submission</p>
+
+                <p>Best regards,</p>
+                <p><t t-out="object.user_id.name"/></p>
+            </field>
+        </record>
+        <record id="email_template_notify_requestor_rejection" model="mail.template">
+            <field name="name">Notify Requestor - Requisition Rejected</field>
+            <field name="model_id" ref="employee_purchase_requisition.model_employee_purchase_requisition"/>
+            <field name="email_from">{{ object.user_id.email }}</field>
+            <field name="email_to">{{ object.request_by_user.email }}</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="subject">Requisition Rejected | {{ object.name }}</field>
+            <field name="body_html" type="html">
+                <p>Dear <t t-out="ctx.get('requestor_name')"/>,</p>
+                <p>We regret to inform you that your requisition request has been rejected.</p>
+
+                <p><strong>Requisition Details:</strong></p>
+                <ul>
+                    <li><strong>Requisition Name:</strong> <t t-out="object.name"/></li>
+                    <li><strong>Requisition Date:</strong> <t t-esc="object.requisition_date.strftime('%d/%m/%Y')"/></li>
+                    <li><strong>Requisition Deadline:</strong> <t t-esc="object.requisition_deadline.strftime('%d/%m/%Y')"/></li>
+                </ul>
+
+                <p><strong>Reason for Rejection:</strong> <t t-out="ctx.get('rejection_reason')"/></p>
+
+                <p>If you have any further questions or need clarification, please feel free to reach out.</p>
+
+                <p>Best regards,</p>
+                <p><t t-out="object.user_id.name"/></p>
+            </field>
+        </record>
+
+        <record id="email_template_coa_inspection" model="mail.template">
+            <field name="name">COA Inspection Notification</field>
+            <field name="subject">COA Inspection - Action Required</field>
+            <field name="email_to">{{ctx.get('email_to')}}</field>
+            <field name="email_cc">{{ctx.get('email_cc')}}</field>
+            <field name="model_id" ref="employee_purchase_requisition.model_employee_purchase_requisition"/>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type='html'>
+                <div>
+                <p>Dear Inspection Team,</p>
+                <p>I hope this email finds you well.</p>
+                <p>A COA inspection is raised for the following requisition:</p>
+                <t t-set="requisition_id" t-value="ctx.get('requisition_id')"/>
+                <a  t-att-href="'/web#id=' + str(requisition_id) + '&amp;view_type=form&amp;model=employee.purchase.requisition'"><t t-out="object.name"/></a>
+                <p>Thank You</p>
+                </div>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,83 @@
+<odoo>
+    <odoo>
+        <record id="kaizen_group_category" model="ir.module.category">
+            <field name="description">Helps you handle your kaizen.</field>
+            <field name="name">Kaizen</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="group_kaizen_user" model="res.groups">
+            <field name="name">Kaizen User</field>
+            <field name="category_id" ref="kaizen_group_category"/>
+            <field name="comment">the user will have access to create data in the Kaizen application.</field>
+        </record>
+
+        <record id="group_kaizen_manager" model="res.groups">
+            <field name="name">Kaizen Manager</field>
+            <field name="category_id" ref="kaizen_group_category"/>
+            <field name="implied_ids" eval="[(4, ref('ks_kaizen.group_kaizen_user'))]"/>
+            <field name="comment">the user will have access to all data in the Kaizen application.</field>
+        </record>
+
+        <record id="kaizen_access_user" model="ir.model.access">
+            <field name="name">kaizen.access.user</field>
+            <field name="model_id" ref="model_kaizen_record"/>
+            <field name="group_id" ref="group_kaizen_user"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_unlink" eval="0"/>
+        </record>
+
+        <record id="kaizen_access_manager" model="ir.model.access">
+            <field name="name">kaizen.access.manager</field>
+            <field name="model_id" ref="model_kaizen_record"/>
+            <field name="group_id" ref="group_kaizen_manager"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
+        </record>
+        <!-- Access Rights for Kaizen Category -->
+        <record id="kaizen_category_access_user" model="ir.model.access">
+            <field name="name">kaizen.category.access.user</field>
+            <field name="model_id" ref="model_kaizen_category"/>
+            <field name="group_id" ref="group_kaizen_user"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="0"/>
+            <field name="perm_create" eval="0"/>
+            <field name="perm_unlink" eval="0"/>
+        </record>
+
+        <record id="kaizen_category_access_manager" model="ir.model.access">
+            <field name="name">kaizen.category.access.manager</field>
+            <field name="model_id" ref="model_kaizen_category"/>
+            <field name="group_id" ref="group_kaizen_manager"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
+        </record>
+
+        <record id="access_kaizen_reject_wizard" model="ir.model.access">
+            <field name="name">Access Kaizen Cancel Wizard</field>
+            <field name="model_id" ref="model_kaizen_reject_wizard"/>
+            <field name="group_id" ref="ks_kaizen.group_kaizen_manager"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
+        </record>
+        <record id="access_kaizen_criteria" model="ir.model.access">
+            <field name="name">Access Kaizen Criteria</field>
+            <field name="model_id" ref="model_kaizen_criteria"/>
+            <field name="group_id" ref="ks_kaizen.group_kaizen_manager"/>  <!-- Change to appropriate group -->
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
+        </record>
+
+
+    </odoo>
+
+</odoo>

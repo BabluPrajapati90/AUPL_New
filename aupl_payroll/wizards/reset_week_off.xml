@@ -1,0 +1,27 @@
+<odoo>
+    <record id="view_reset_week_off_wizard_form" model="ir.ui.view">
+        <field name="name">reset.week.off.wizard.form</field>
+        <field name="model">reset.week.off.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reset Weekly Off">
+                <p>This action will reset the weekly off of the selected employees to their previous weekly off.</p>
+                <group>
+                    <field name="reset_from" />
+                </group>
+                <footer>
+                    <button string="Reset" type="object" name="action_reset_week_off" class="btn-primary"
+                            confirm="Do you really want to reset weekly off for the selected employees?"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_reset_week_off_wizard" model="ir.actions.act_window">
+        <field name="name">Reset Weekly Off</field>
+        <field name="res_model">reset.week.off.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_reset_week_off_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+</odoo>

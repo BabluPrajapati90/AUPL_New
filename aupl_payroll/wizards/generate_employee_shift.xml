@@ -1,0 +1,21 @@
+<odoo>
+    <record id="view_generate_employee_shift_wizard" model="ir.ui.view">
+        <field name="name">generate.employee.shift.form</field>
+        <field name="model">generate.employee.shift</field>
+        <field name="arch" type="xml">
+            <form string="Generate Employee Shift">
+                <group>
+                    <field name="from_date"/>
+                    <field name="to_date" />
+                    <field name="shift_one" />
+                    <field name="shift_two" />
+                    <field name="strict" widget="boolean_toggle"/>
+                </group>
+                <footer>
+                    <button string="Generate" type="object" name="create_shifts" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

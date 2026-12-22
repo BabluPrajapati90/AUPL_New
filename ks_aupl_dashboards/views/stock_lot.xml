@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <record id="view_stock_lot_tree_dashboard" model="ir.ui.view">
+            <field name="name">stock.lot.tree</field>
+            <field name="model">stock.lot</field>
+            <field name="arch" type="xml">
+                <tree create="0" delete="0">
+                    <field name="name" string="Shift"/>
+                    <field name="product_id"/>
+                    <field name="efficiency"/>
+                    <field name="quality_rate"/>
+                    <field name="utilization_index"/>
+                    <field name="rejected_qty"/>
+                    <field name="total_mo_qty"/>
+                    <field name="rejected_qty_rate" string="Rejection Rate %" widget="percentage"/>
+                    <field name="mo_id"/>
+                </tree>
+            </field>
+        </record>
+
+       <record id="action_display_custom_lot_records" model="ir.actions.server">
+           <field name="name">Rejection Rate Records</field>
+           <field name="model_id" ref="model_stock_lot"/>
+           <field name="state">code</field>
+           <field name="code">
+               action = model.display_rejection_rate_records()
+           </field>
+       </record>
+
+        <menuitem id="menu_stock_lot_rejection_rate"
+                  name="Rejection Rate"
+                  parent="ks_aupl_dashboards.menu_mrp_production_dashboard_aupl"
+                  action="action_display_custom_lot_records"
+                  sequence="10" groups="base.group_system"/>
+
+    </data>
+</odoo>

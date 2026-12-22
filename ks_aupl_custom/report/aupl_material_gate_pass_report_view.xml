@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <template id="report_material_gate_pass_document">
+            <t t-call="web.html_container">
+                <t t-call="web.internal_layout">
+                    <t t-if="not company">
+                        <!-- Multicompany -->
+                        <t t-if="company_id">
+                            <t t-set="company" t-value="company_id"/>
+                        </t>
+                        <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                            <t t-set="company" t-value="o.company_id.sudo()"/>
+                        </t>
+                        <t t-else="else">
+                            <t t-set="company" t-value="res_company"/>
+                        </t>
+                    </t>
+                    <t t-foreach="docs" t-as="doc">
+                        <t t-set="o" t-value="doc"/>
+                        <div class="page">
+                            <style>
+
+                                .bg-black-color{
+                                background-color: black;
+                                color: white;
+                                }
+                                .bg-black-orange{
+                                background-color: #ffbf00;
+                                color: black;
+                                }
+                                .bg-black-orange-rev{
+                                background-color: black ;
+                                color: #ffbf00;
+                                }
+                                .vertical-heading {
+                                transform: rotate(270deg);
+                                width: fit-content;
+                                }
+                                .box-text{
+                                background-color: white;
+                                color: black;
+                                width:fit-content;
+                                font-size: 13px;
+                                padding: 4px;
+
+                                }
+                                .pill{
+                                border-radius:10px;
+                                color: black;
+                                background-color: #ffbf00;
+                                width: 50%;
+                                font-size: 13px;
+                                padding: 4px;
+
+                                }
+                                .round-text{
+                                background-color: white; min-height:20px; min-width:100px;border-radius:5px;margin-top:5px;
+                                transform: translate(0px,5px);color:black;padding:3px;
+                                }
+                                .round-text-top{
+                                background-color: white; padding:2px; margin-bottom:3px;color:black;
+                                min-height:18px;border-radius:5px;
+                                }
+                                .box-text{
+                                border-bottom:1px solid black; min-height:20px;
+                                }
+                                .vertical-pill{
+                                margin: 0 auto;
+                                border-radius: 10px;
+                                background-color:black;
+                                height:65px;
+                                color:#ffbf00;
+                                width:100%;
+                                }
+                                .vertical-pill-foot{
+                                margin: 0 auto;
+                                border-radius: 10px;
+                                background-color:black;
+                                height:70px;
+                                color:#ffbf00;
+                                width:60%;
+                                }
+                                .checkbox{
+                                height: 10px;
+                                width: 10px;
+                                background-color: white;
+                                display:inline-block;
+                                margin: 3px;
+                                margin-bottom: 0px;
+                                }
+
+
+                            </style>
+                            <div class="container">
+                                <div class="container px-0 row" style="background-color: black;">
+                                    <div class="col-9">
+                                        <div class="row ps-2 bg-black-color justify-content-between">
+                                            <div class="col-6 align-self-start fw-bold">
+                                                <h2>Material Gate Pass</h2>
+                                            </div>
+                                            <div class="col-6 ">
+                                                <div class="d-flex justify-content-end ">
+                                                    <span>SL No:</span>
+                                                    <div class="round-text d-inline-block"><t t-esc="o.name"/></div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                        <div class="row ps-2 pb-1 bg-black-color">
+                                            <div class="d-flex justify-content-between" style="font-size:13px;">
+                                                <div class="me-2">Document No:
+                                                    <t t-esc="o.name"/>
+                                                </div>
+                                                <div class="me-2">Issue No: 01</div>
+                                                <div class="me-2">Issue Date:
+                                                    <t t-esc="o.scheduled_date" t-options='{"widget": "date"}'/>
+                                                </div>
+                                                <div class="me-2">Revision No: 00</div>
+                                                <div class="me-2">Revision Date: 00</div>
+                                            </div>
+                                        </div>
+                                        <div class="border border-dark bg-black-orange"
+                                             style="border-top-right-radius: 50px;">
+                                            <div class="row p-2"
+                                                 style="font-size:13px; border-bottom: 1px dashed black;">
+                                                <div class="col-6" style="border-right: 1px dashed black;">
+                                                    <div class="row pt-1">
+                                                        <div class="col-1 ">
+                                                            <div class="vertical-pill">
+                                                                <img src="/ks_aupl_custom/static/src/img/initiatedBy.png"
+                                                                     height="60"
+                                                                     alt="Your Image"
+                                                                     style="margin-left:8px; margin-top:3px;"
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                        <div class="pe-1 col-11 ps-1">
+                                                            <div class="row">
+                                                                <div class="col-4">Name:</div>
+                                                                <div class="round-text-top col-8">
+                                                                    <t t-if="o.user_id" t-esc="o.user_id.name"/>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-4">Department:</div>
+                                                                <div class="round-text-top col-8"></div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-4">Date:</div>
+                                                                <div class="round-text-top col-8"></div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6  ">
+                                                    <div class="row pt-1 ps-1">
+                                                        <div class="col-1 ">
+                                                            <div class="vertical-pill">
+                                                                <img src="/ks_aupl_custom/static/src/img/purpose.png"
+                                                                     height="60"
+                                                                     alt="Your Image"
+                                                                     style="margin-left:5px; margin-top:6px;"
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                        <div class=" ps-1 col-11">
+                                                            <div class="row">
+                                                                <div class="col-6">
+                                                                    <div class="checkbox"></div>
+                                                                    <span>Repair</span>
+                                                                </div>
+                                                                <div class="col-6">
+                                                                    <div class="checkbox"></div>
+                                                                    <span>Sale</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-6">
+                                                                    <div class="checkbox"></div>
+                                                                    <span>Sampling</span>
+                                                                </div>
+                                                                <div class="col-6">
+                                                                    <div class="checkbox"></div>
+                                                                    <span>Job Work</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-3">
+                                                                    <div class="checkbox"></div>
+                                                                    <span>Other</span>
+                                                                </div>
+                                                                <div class="round-text-top col-9"></div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row  p-2" style="font-size:13px;">
+                                                <div class="col-6 " style="border-right: 1px dashed black;">
+                                                    <div class="row pt-1">
+                                                        <div class="col-1">
+                                                            <div class="vertical-pill">
+                                                                <img src="/ks_aupl_custom/static/src/img/ReceiverDetails.png"
+                                                                     height="60"
+                                                                     alt="Your Image"
+                                                                     style="margin-left:3px; margin-top:4px;"
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                        <div class="pe-1 col-11" style="padding-left:2px;">
+                                                            <div class="row">
+                                                                <div class="col-4">Name:</div>
+                                                                <div class="round-text-top col-8">
+                                                                    <t t-if="o.partner_id" t-esc="o.partner_id.name"/>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-4">Mobile:</div>
+                                                                <div class="round-text-top col-8">
+                                                                    <t t-if="o.partner_id and o.partner_id.mobile"
+                                                                       t-esc="o.partner_id.mobile"/>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-4">Address:</div>
+                                                                <div class="round-text-top col-8">
+                                                                    <t t-if="o.partner_id " t-esc="o.partner_id"
+                                                                       t-options='{"widget": "contact", "fields": ["address"], "no_marker": True}'/>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6 ps-1 ">
+                                                    <div class="row pt-1">
+                                                        <div class="col-1">
+                                                            <div class="vertical-pill">
+                                                                <img src="/ks_aupl_custom/static/src/img/DispatchThrough.png"
+                                                                     height="60"
+                                                                     alt="Your Image"
+                                                                     style="margin-left:3px; margin-top:4px;"
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                        <div class="ps-1 col-11 border border-warning">
+                                                            <div class="row">
+                                                                <div class="col-4">
+                                                                    <div class="checkbox"></div>
+                                                                    <span>By Vehicle</span>
+                                                                </div>
+                                                                <div class="round-text-top col-8"></div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-4">
+                                                                    <div class="checkbox"></div>
+                                                                    <span>By Courior</span>
+                                                                </div>
+                                                                <div class="round-text-top col-8"></div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-4">
+                                                                    <div class="checkbox"></div>
+                                                                    <span>By Hand</span>
+                                                                </div>
+                                                                <div class="round-text-top col-8"></div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-3 text-center bg-black-color pt-2">
+                                        <div class="box-text fw-bold w-50 mt-2 mb-1" style="margin: 0 auto;">Account
+                                            Copy
+                                        </div>
+                                        <img src="/ks_aupl_custom/static/src/img/aupl_black.png" width="100"
+                                             height="100"
+                                             alt="Your Image"/>
+                                        <div class="pill fw-bold mt-2 p-2" style="margin: 0 auto;">Return Status</div>
+                                        <div>
+                                            <div style="width:130px;font-size:13px;text-align:left; margin: 0 auto;">
+                                                <div class="mt-2">
+                                                    <div class="checkbox"></div>
+                                                    Returnable (EDR)
+                                                </div>
+                                                <div>
+                                                    <div class="checkbox"></div>
+                                                    Non Returnable
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                                <div class="container">
+                                    <div class="row p-2 pb-0">
+                                        <table class="table table-border border-dark">
+                                            <thead class="bg-black-orange-rev">
+                                                <tr>
+                                                    <th>Item Code</th>
+                                                    <th>Product Description</th>
+                                                    <th>Quantity</th>
+                                                    <th>Amount (Rs.)</th>
+                                                </tr>
+                                            </thead>
+                                            <t t-set="total_qty" t-value="0"/>
+                                            <tbody class="text-center">
+                                                <t t-foreach="doc.move_ids_without_package" t-as="line">
+                                                    <tr>
+                                                        <td>
+                                                            <t t-esc="line_index + 1"/>
+                                                        </td>
+                                                        <td>
+                                                            <t t-esc="line.product_id.display_name"/>
+                                                        </td>
+                                                        <td>
+                                                            <t t-esc="line.quantity"/>
+                                                        </td>
+                                                        <td><t t-esc="line.quantity * line.product_id.lst_price"/></td>
+                                                    </tr>
+                                                    <t t-set="total_qty" t-value="total_qty + line.quantity"/>
+                                                </t>
+                                            </tbody>
+                                            <tfoot class="text-center bg-black-orange">
+                                                <tr>
+                                                    <td/>
+                                                    <td>Total</td>
+                                                    <td>
+                                                        <t t-esc="total_qty"/>
+                                                    </td>
+                                                    <td/>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-4 p-2" style="font-size:13px;">
+                                            <div class="row pt-1">
+                                                <div class="col-2">
+                                                    <div class="vertical-pill-foot">
+                                                        <img src="/ks_aupl_custom/static/src/img/AuthorizedBy.png"
+                                                             height="60"
+                                                             alt="Your Image"
+                                                             style="margin-left:5px; margin-top:6px;"
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div class=" col-10">
+                                                    <div class="row">
+                                                        <div class="col-6">Name:</div>
+                                                        <div class="box-text col-6"><t t-if="o.user_id" t-esc="o.user_id.name"/></div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-6">Signature:</div>
+                                                        <div class="box-text col-6"></div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-6">Date and Time:</div>
+                                                        <div class="box-text col-6" style="font-size:10px;"><t  t-esc="time.strftime('%d/%m/%y %H:%M')"/></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        <div class="col-4 border border-dark p-2" style="border-radius:1em;">
+
+                                        </div>
+                                        <div class="col-4 p-2" style="font-size:13px;">
+                                            <div class="row pt-1">
+                                                <div class="col-2 ">
+                                                    <div class="vertical-pill-foot">
+                                                        <img src="/ks_aupl_custom/static/src/img/SecurityGuard.png"
+                                                             height="60"
+                                                             alt="Your Image"
+                                                             style="margin-left:5px; margin-top:6px;"
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div class=" col-10">
+                                                    <div class="row">
+                                                        <div class="col-6">Gate Entry No:</div>
+                                                        <div class="box-text col-6"></div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-6">Signature:</div>
+                                                        <div class="box-text col-6"></div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-6">Date and Time:</div>
+                                                        <div class="box-text col-6"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

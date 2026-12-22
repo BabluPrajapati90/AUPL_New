@@ -1,0 +1,492 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_quality_grade_tree" model="ir.ui.view">
+        <field name="name">quality.grade.tree</field>
+        <field name="model">quality.grade</field>
+        <field name="arch" type="xml">
+            <tree string="Quality Grade" editable='bottom'>
+                <field name="name" required='1'/>
+                <field name="active" column_invisible='1'/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_quality_grade_search" model="ir.ui.view">
+        <field name="name">quality.grade.search</field>
+        <field name="model">quality.grade</field>
+        <field name="arch" type="xml">
+            <search string="Search Shifts">
+                <field name="name"/>
+                <filter
+                    name="inactive"
+                    string="Archive"
+                    domain="[('active', '=', False)]"
+                />
+            </search>
+        </field>
+    </record>
+
+    <record id="action_quality_grade" model="ir.actions.act_window">
+        <field name="name">Quality Grade</field>
+        <field name="res_model">quality.grade</field>
+        <field name="view_mode">tree</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Quality Grade
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu -->
+    <menuitem
+        id="menu_quality_grade"
+        name="Quality Grade"
+        action="action_quality_grade"
+        parent="mrp.menu_mrp_configuration"
+        sequence="150"
+    />
+
+    <!-- Box Form View -->
+        <record id="view_shortage_product" model="ir.ui.view">
+            <field name="name">mr.req.form</field>
+            <field name="model">mr.req</field>
+            <field name="arch" type="xml">
+                <form string="Shortage Stock">
+                    <sheet>
+                        <div class="oe_title mb24">
+                            <h1>                            
+                                <field id="production_id" class="text-break" name="production_id" readonly="True"/>
+                            </h1>                         
+                        </div>
+                        <group>
+                            <group>
+                                <!-- <field name="fg_qty" readonly="True"/> -->
+                            </group>
+                            <group/>
+                        </group>
+                        <notebook>
+                            <page string='Short Products'>
+                                <field name='line_ids'>
+                                    <tree editable='bottom' create='1' delete='1'>
+                                        <field name='product_id' readonly='1'/>
+                                        <field name='rfq_quantity' sum='total' readonly='1'/>
+                                        <field name='po_quantity' sum='total' readonly='1'/>
+                                        <field name='required_qty' sum='total' readonly='1'/>
+                                        <field name='current_mo_short_qty' sum='total' readonly='1'/>
+                                        <field name='total_mo_short_qty' sum='total'/>
+                                        <field name='uom_id'/>
+                                        <field name='rfq_id' readonly='1'/>
+                                        <button string="Generate RFQ" class="btn-primary" name="create_rfq" type="object" icon="fa-download" invisible="rfq_id"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <footer>
+                        <button string="Close" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    <!-- Box Form View -->
+    <record id="mrp_workorder_view_form_inherit_apg" model="ir.ui.view">
+        <field name="name">mrp.workorder.view.form.inherit.remarks</field>
+        <field name="model">mrp.workorder</field>
+        <field name="inherit_id" ref="mrp.mrp_production_workorder_form_view_inherit"/>
+        <field name="arch" type="xml">
+            <!-- <xpath expr="//field[@name='time_ids']/tree/field[@name='date_start']" position="attributes">
+                <attribute name='readonly'>
+                    1
+                </attribute>
+            </xpath> -->
+            <xpath expr="//field[@name='time_ids']/tree/field[@name='user_id']" position="before">
+                <field name="mrp_id" column_invisible='1'/>
+                <field name="shift_id" required='1' options="{'no_create': '1'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mrp_workcenter_view_inherit" model="ir.ui.view">
+        <field name="name">mrp.workcenter.form.inherit</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_workcenter_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='alternative_workcenter_ids']" position="after">
+                <field name="production_flor"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="view_shift_component_consume_form">
+        <field name="name">Shift Component Consume</field>
+        <field name="model">shift.component.consume</field>
+        <field name="arch" type="xml">
+            <form string="Shift Component Consume" create='0' edit='0' delete='0'>
+                <sheet>
+                    <div class="oe_title mb24">
+                        <h1>                            
+                            <field name="shift_id"/>
+                        </h1>                         
+                    </div>
+                    <group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="cost"/>
+                        </group>
+                        <group>
+                            <field name="bom_consume_qty"/>
+                            <field name="consume_qty"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_dalnex_shift_form_inherit" model="ir.ui.view">
+        <field name="name">delnex.shift.form.inherit</field>
+        <field name="model">delnex.shift</field>
+        <field name="inherit_id" ref="aupl_delnex_int.view_dalnex_shift_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='shift_dt']" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_show_boxes_detail" type="object" class="oe_stat_button" icon="fa-list">
+                        <div class="o_stat_info">
+                            <span class="o_stat_text">Box</span>
+                        </div>
+                    </button>
+                </div>
+                <div class="oe_title">
+                    <!-- <label class="o_form_label" for="name" string="Shift Reference"/> -->
+                    <h1 class="d-flex">
+                        <field name="name" placeholder="Shift Reference" nolabel="1" readonly="state != 'draft'"/>
+                    </h1>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='mrp_order']" position="after">
+                <field name="production_id" domain="[('state', '=', 'done')]" required='1' options="{'no_create': True}" readonly="state != 'draft'"/>
+            </xpath>
+            <xpath expr="//field[@name='shift']" position="replace">
+                <!-- <field name="department_id" required='1' options="{'no_create': True}" readonly="state != 'draft'"/> -->
+                <!-- <field name="shift_id" required='1' options="{'no_create': True}" readonly="state != 'draft'"/> -->
+            </xpath>
+
+            <xpath expr="//group[@name='shift_dt']/group[2]" position="replace">
+                <group>
+                    <!-- MO Fields -->
+                    <!-- <field name='supervisor_id' readonly="state != 'draft'"/> -->
+                    <!-- <field name='supervisor2_id' readonly="state != 'draft'"/> -->
+                    <!-- <field name='department_id' readonly="state != 'draft'"/> -->
+                    <!-- <field name='shift_id' readonly="state != 'draft'"/> -->
+                    <!-- <field name='sale_order_job_type' readonly="state != 'draft'"/> -->
+                    <field name='workcenter_id' readonly="state != 'draft'"/>
+                    <field name='sale_order_id' readonly="state != 'draft'"/>
+                    <field name='customer_id' readonly="state != 'draft'"/>
+                    <field name='efficiency' readonly="state != 'draft'"/>
+                    <field name='quality_rate' readonly="state != 'draft'"/>
+                    <field name='rejected_qty_rate' readonly="state != 'draft'"/>
+                    <field name='utilization_index' readonly="state != 'draft'"/>
+                    <field name='oee_rate' readonly="state != 'draft'"/>
+                    <!-- Lot Fields -->
+                    <!-- <field name='equipment_id' readonly="state != 'draft'"/> -->
+                    <field name='shift_hours' readonly="state != 'draft'"/>
+                    <field name='shift_type' readonly="state != 'draft'"/>
+                    <field name='power_consumption' readonly="state != 'draft'"/>
+                    <field name='diesel_consumption' readonly="state != 'draft'"/>
+                    <field name='produced_per_lot' readonly="state != 'draft'"/>
+                    <field name='casual_labour' readonly="state != 'draft'"/>
+                    <field name='operator_ids' widget='many2many_tags' readonly="state != 'draft'"/>
+                    <field name='quality_checker_ids' widget='many2many_tags' readonly="state != 'draft'"/>
+                    <field name='supervisor_ids' widget='many2many_tags' readonly="state != 'draft'"/>
+                    <field name='company_currency_id' invisible='1' readonly="state != 'draft'"/>
+                </group>
+            </xpath>
+            <xpath expr="//group[@name='shift_dt']" position="after">
+                <notebook>
+                    <page string='By-Products'>
+                        <field name='by_product_ids' readonly="state not in ['draft','confirmed','hold']">
+                            <tree edit='1' create='false' no_open='0' editable='bottom'>
+                                <field name='product_id' readonly='1'/>
+                                <field name='quantity' sum='total'/>
+                                <field name='uom_id'/>
+                            </tree>
+                        </field>
+                    </page>
+                    <page string='Quality Grade'>
+                        <field name='grade_line_ids'>
+                            <tree edit='0' create='false' no_open='1' delete='0'>
+                                <field name='grade_id' readonly='1'/>
+                                <field name='quantity' sum='total'/>
+                            </tree>
+                        </field>
+                    </page>
+                    <page string='Component Consume Detail'>
+                        <field name='component_consume_ids' context="{'form_view_ref': 'aupl_manufacturing_flow.view_shift_component_consume_form'}" readonly="state == 'fully'">
+                            <tree edit='1' create='false' no_open='0' editable='bottom'>
+                                <field name='product_id' readonly='1'/>
+                                <field name='bom_consume_qty' sum='total' readonly='1' optional='hide'/>
+                                <!-- <field name='lot_id' readonly='1'/> -->
+                                <field name='consume_qty' sum='total'/>
+                                <field name='uom_id'/>
+                                <field name='cost' sum='total' readonly='0'/>
+                            </tree>
+                        </field>
+                    </page>
+                    <page string='Workorder Time Consume'>
+                        <field name='workorder_time_ids'>
+                            <tree edit='false' create='false' delete='false' no_open='1'>
+                                <field name='workorder_id'/>
+                                <field name='employee_id'/>
+                                <field name='duration'/>
+                                <field name='date_start'/>
+                                <field name='date_end'/>
+                                <field name='loss_id'/>
+                            </tree>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_dalnex_shift_tree_inherit" model="ir.ui.view">
+        <field name="name">delnex.shift.tree.inherit</field>
+        <field name="model">delnex.shift</field>
+        <field name="inherit_id" ref="aupl_delnex_int.view_dalnex_shift_tree_inherit"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="before">
+                <header>
+                    <button name="action_generate_mtn" string="Create BTMN" type="object" class="oe_highlight"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+<!-- 
+    <record id="view_dalnex_shift_form_inherit" model="ir.ui.view">
+        <field name="name">delnex.shift.form.inherit</field>
+        <field name="model">delnex.shift</field>
+        <field name="inherit_id" ref="aupl_delnex_int.view_dalnex_shift_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='shift_dt']" position="before">
+                <div class="oe_title">
+                    <label class="o_form_label" for="name" string="Shift Reference"/>
+                    <h1 class="d-flex">
+                        <field name="name" placeholder="Shift Reference" nolabel="1"/>
+                    </h1>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='mrp_order']" position="replace">
+                <field name="production_id" required='1' options="{'no_create': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='shift']" position="replace">
+                <field name="department_id" required='1' options="{'no_create': True}"/>
+                <field name="shift_id" required='1' options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record> -->
+
+    <record id="employee_purchase_requisition_view_form_inherit" model="ir.ui.view">
+        <field name="name">employee.purchase.requisition.form.inherit</field>
+        <field name="model">employee.purchase.requisition</field>
+        <field name="inherit_id" ref="employee_purchase_requisition.employee_purchase_requisition_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='mo_state']" position="before">
+                <field name="pr_partner_ids" widget='many2many_tags' invisible="not pr_partner_ids"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="employee_purchase_requisition.custom_mrp_production_form_view_inherited1" model="ir.ui.view">
+        <field name="active">False</field>
+    </record>
+
+    <record id="mo_lot_split.view_mrp_production_form_inherit_split_lot" model="ir.ui.view">
+        <field name="active">False</field>
+    </record>
+
+    <record id="custom_mrp_production_form_view_inherited_ks" model="ir.ui.view">
+        <field name="name">mrp.production.form.inherit</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="ks_aupl_custom.custom_mrp_production_form_view_inherited"/>
+        <field name="arch" type="xml">
+            <!-- Add fields after Quantity To Produce -->
+            <xpath expr="//field[@name='qty_producing']" position="attributes">
+                <attribute name='invisible'>True</attribute>
+            </xpath>
+            <xpath expr="//field[@name='qty_producing']" position="after">
+                <field name="custom_qty_produced" class="text-start text-truncate" readonly="1"/>
+                <!-- <field name='custom_qty_produced' readonly='1'/> -->
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_mrp_production_form_inherit" model="ir.ui.view">
+        <field name="name">mrp.production.form.inherit</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//button[@name='action_cancel']" position="attributes">
+                <attribute name='invisible'>not id or state not in ('draft', 'confirmed')</attribute>
+            </xpath>
+            <xpath expr="//button[@name='button_unbuild']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='button_plan']" position="attributes">
+                <!-- <attribute name='invisible'>1</attribute> -->
+                <attribute name='invisible'>is_planned or state not in ('confirmed')</attribute>
+            </xpath>
+            <xpath expr="//button[@name='button_unplan']" position="attributes">
+                <!-- <attribute name='invisible'>1</attribute> -->
+                <attribute name='invisible'>not is_planned or state not in ('confirmed')</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_assign']" position="attributes">
+                <attribute name='invisible'>not id or state not in ('draft', 'confirmed')</attribute>
+            </xpath>
+            <xpath expr="//button[@name='do_unreserve']" position="attributes">
+                <attribute name='invisible'>not id or state not in ('draft', 'confirmed')</attribute>
+            </xpath>
+            <!-- <xpath expr="//button[@name='button_scrap']" position="attributes">
+                <attribute name='invisible'>1</attribute>
+            </xpath> -->
+            <!-- <xpath expr="//button[@name='button_unbuild']" position="attributes">
+                <attribute name='invisible'>not id or state not in ('draft', 'confirmed')</attribute>
+            </xpath> -->
+            <xpath expr="//button[@name='button_mark_done'][4]" position="attributes">
+                <attribute name='invisible'>1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='button_mark_done'][3]" position="attributes">
+                <attribute name='invisible'>1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='button_mark_done'][2]" position="attributes">
+                <attribute name='invisible'>1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='button_mark_done'][1]" position="attributes">
+                <attribute name='invisible'>1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_assign']" position="attributes">
+                <attribute name='string'>Reserve</attribute>
+            </xpath>
+
+            <!-- Header -->
+                <xpath expr="//header/field[@name='state']" position="replace">
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,waiting,progress,done"/>
+                </xpath>
+                <xpath expr="//field[@name='show_produce_all']" position="before">
+                    <field name="material_requisition" invisible="1"/>
+                    <!-- <field name="material_return_ids" invisible="1"/> -->
+                    <!-- <field name="is_material_receive" invisible="1"/> -->
+
+                    <!-- <button name="action_material_received" string="Material Receive" type="object" class="oe_highlight" invisible="state != 'ready' or is_material_receive == True"/> -->
+                    <!-- <button name="action_request_material" string="Submit Material Requisition" type="object" class="oe_highlight" invisible="state != 'confirmed' or material_requisition != 0"/> -->
+                    <!-- Raise Request -->
+                    <button name="action_request_material" string="Submit Material Requisition" type="object" class="oe_highlight" invisible="state != 'confirmed' or material_requisition != 0"/>
+                    <button name="action_start_process" string="Start Production" type="object" class="oe_highlight" invisible="state != 'ready'"/>
+                    <button name="action_extra_request_material" string="Create Extra MR" type="object" class="oe_highlight" invisible="state not in ['ready','progress']"/>
+
+                    <button name="action_create_return" string="Create Material Return" class="oe_highlight" type="object" invisible="state != 'progress'"/>
+
+                    <button name="action_create_shift_wiz" string="Create Shift" type="object" class="oe_highlight" invisible="state not in ('progress', 'to_close')"/>
+                    <button name="action_create_production_delivery" string="Release Material" type="object" class="oe_highlight" invisible="state not in ('progress', 'to_close')"/>
+
+                    <button name="button_mark_done" string="Complete Partial Order" type="object" class="oe_highlight" invisible="state != 'progress'" confirm="Are you sure you want to close this manufacturing order?"/>
+
+                    <button name="action_set_request_serial_no" type="object" string="Set Serial Num." invisible="state != 'progress'"/>
+                    <!-- <button name="action_material_requisition" type="object" string="Material Request/Transfer"/> -->
+
+                </xpath>
+            
+            
+            <!-- <xpath expr="//button[@name='action_cancel']" position="attributes">
+                <attribute name='invisible'>not id or state not in ('draft', 'confirmed')</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_cancel']" position="attributes">
+                <attribute name='invisible'>not id or state not in ('draft', 'confirmed')</attribute>
+            </xpath> -->
+
+            <xpath expr="//field[@name='move_raw_ids']" position="attributes">
+                <attribute name='readonly'>state not in ['draft','confirmed', 'progress']</attribute>
+            </xpath>
+
+            <!-- Add fields after Quantity To Produce -->
+            <xpath expr="//field[@name='qty_producing']" position="attributes">
+                <attribute name='invisible'>True</attribute>
+            </xpath>
+            <xpath expr="//field[@name='qty_producing']" position="after">
+                <field name='custom_qty_produced' readonly='1'/>
+            </xpath>
+            <xpath expr="//label[@for='bom_id']" position="before">
+                <!-- <field name="custom_qty_produced" readonly='1' invisible="custom_qty_produced == 0"/> -->
+                <field name="custom_qty_released" readonly='1' invisible="custom_qty_released == 0"/>
+            </xpath>
+
+            <xpath expr="//field[@name='move_raw_ids']//field[@name='product_uom_qty']" position="before">
+                <field name="avl_on_pd_flor" readonly='1' optional='show'/>
+            </xpath>
+            <xpath expr="//field[@name='move_raw_ids']//field[@name='picked']" position="before">
+                <field name="bom_consume_qty" readonly='1' optional='hide'/>
+                <field name="issued_qty" readonly='1' optional='hide'/>
+                <field name="return_qty" readonly='1' optional='hide'/>
+                <field name="act_consume_qty" readonly='1' optional='hide'/>
+                <!-- <field name="consume_qty" readonly='1' optional='hide'/> -->
+            </xpath>
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="production_flor" required='1' force_save='1'/>
+                <field name='sale_order_job_type' required='1' readonly='0'/>
+                <!-- <field name="production_flor" required='1' readonly="state not in ['draft','confirmed']" force_save='1'/> -->
+                <!-- <field name="department_id" required="state in ['progress','to_close']" options="{'no_create': True}"/> -->
+                <!-- <field name="shift_id" required="state in ['progress','to_close']" options="{'no_create': True}"/> -->
+                <field name="shift_count" invisible="1"/>
+            </xpath>
+
+            <!-- Add smart buttons -->
+                <xpath expr="//div[@name='button_box']" position="inside">                    
+                    <button class="oe_stat_button" name="action_open_material_requisition" type="object" icon="fa-truck" invisible="material_requisition == 0">
+                        <div class="o_field_widget o_stat_info">
+                            <span class="o_stat_value"><field name="material_requisition"/></span>
+                            <span class="o_stat_text">Material Requisition</span>
+                        </div>
+                    </button>
+
+                    <button class="oe_stat_button" name="action_open_returns" type="object" icon="fa-truck" invisible="material_return ==0">
+                        <div class="o_field_widget o_stat_info">
+                            <span class="o_stat_value"><field name="material_return"/></span>
+                            <span class="o_stat_text">Material Returns</span>
+                        </div>
+                    </button>
+
+                    <button class="oe_stat_button" name="action_open_shifts" type="object" icon="fa-truck" invisible="shift_count== 0">
+                        <!-- <span class="o_stat_text">Production Delivery</span> -->
+                        <field name="shift_count" widget="statinfo"/>
+                        <!-- <field name="production_delivery" invisible="0"/> -->
+                    </button>
+                    <button class="oe_stat_button" name="action_open_pd_transfer" type="object" icon="fa-truck" invisible="count_releas == 0">
+                        <div class="o_field_widget o_stat_info">
+                            <span class="o_stat_value"><field name="count_releas"/></span>
+                            <span class="o_stat_text">Release Material</span>
+                        </div>
+                    </button>
+
+                    <button class="oe_stat_button" type="object" invisible="state in ['draft']"
+                            name="action_view_material_requisitions" icon="fa-list">
+                        <field string="Material Requisitions- OLD" name="material_requisition_count" widget="statinfo"/>
+                    </button>
+
+
+                </xpath>
+
+                <xpath expr="//field[@name='move_byproduct_ids']/tree//field[@name='product_id']" position="before">
+                    <field name="release_id" readonly='1' optional='show'/>
+                </xpath>
+        </field>
+    </record>
+
+</odoo>

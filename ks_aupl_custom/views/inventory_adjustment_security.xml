@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Restrict the Physical Inventory (Inventory Adjustment) menu to users
+         who explicitly belong to the Inventory Adjustment User group. -->
+    <record id="stock.menu_action_inventory_tree" model="ir.ui.menu">
+        <field name="groups_id" eval="[(6, 0, [ref('ks_aupl_custom.group_inventory_adjustment_user')])]"/>
+    </record>
+</odoo>

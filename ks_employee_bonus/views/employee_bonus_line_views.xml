@@ -1,0 +1,49 @@
+<odoo>
+    <record id="action_employee_bonus_line" model="ir.actions.act_window">
+        <field name="name">Bonus Line</field>
+        <field name="res_model">employee.bonus.line</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <record id="view_employee_bonus_line_tree" model="ir.ui.view">
+        <field name="name">employee.bonus.line.tree</field>
+        <field name="model">employee.bonus.line</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="employee_id" readonly="1"/>
+                <field name="salary_type" readonly="1"/>
+                <!--                <field name="attendance" readonly="1"/>-->
+                <field name="bonus_amt" readonly="1"/>
+                <field name="multiplier" readonly="1"/>
+                <field name="gift_amt"/>
+                <field name="final_bonus" readonly="1" sum="Total"/>
+                <field name="roundoff_bonus_amt" readonly="1" sum="Total"/>
+                <field name="bonus_repayment_date" readonly="1"/>
+                <field name="is_paid" readonly="1"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'"
+                       decoration-success="state == 'confirmed' or state == 'paid'"
+                       decoration-danger="state == 'cancel'"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_employee_bonus_sub_line_tree" model="ir.ui.view">
+        <field name="name">employee.bonus.sub.line.tree</field>
+        <field name="model">employee.bonus.sub.line</field>
+        <field name="arch" type="xml">
+            <tree create="0">
+                <field name="employee_id" readonly="1"/>
+                <field name="salary_type" readonly="1"/>
+                <field name="payslip_id" readonly="1"/>
+                <field name="monthly_salary" readonly="1"/>
+                <field name="attendance" readonly="1"/>
+                <!--                <field name="attendance" readonly="1"/>-->
+                <field name="bonus_amt" readonly="1"/>
+                <field name="bonus_repayment_date" readonly="1"/>
+                <field name="is_paid" readonly="1"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'"
+                       decoration-success="state == 'confirmed' or state == 'paid'"
+                       decoration-danger="state == 'cancel'"/>
+            </tree>
+        </field>
+    </record>
+</odoo>

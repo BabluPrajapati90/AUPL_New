@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates>
+    <t t-name="ks_aupl_custom.JobworkReconciliationDashboard">
+        <div class="o_jobwork_reconciliation_dashboard container-fluid py-3 border-bottom bg-view">
+            <div class="row g-2 align-items-end mb-3">
+                <div class="col-6 col-md-4 col-lg-3">
+                    <label class="form-label small text-muted">Customer</label>
+                    <Many2XAutocomplete
+                        value="state.customer_name"
+                        update.bind="onCustomerUpdate"
+                        resModel="'res.partner'"
+                        getDomain.bind="getCustomerDomain"
+                        fieldString="'Customer'"
+                        activeActions="m2oActiveActions"
+                        placeholder="'Select customer...'"/>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <label class="form-label small text-muted">Date From</label>
+                    <DateTimeInput
+                        type="'date'"
+                        value="dateFromValue"
+                        onApply.bind="onDateFromChange"
+                        placeholder="'Start date'"/>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <label class="form-label small text-muted">Date To</label>
+                    <DateTimeInput
+                        type="'date'"
+                        value="dateToValue"
+                        onApply.bind="onDateToChange"
+                        placeholder="'End date'"/>
+                </div>
+                <div class="col-6 col-md-2 col-lg-2">
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" t-model="state.show_linked_sfg" id="chkShowLinkedSfg"/>
+                        <label class="form-check-label small" for="chkShowLinkedSfg">Reconcile FG + SFG</label>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2 col-lg-2">
+                    <button class="btn btn-primary btn-sm w-100" t-on-click="applyFilters" t-att-disabled="state.loading">
+                        <t t-if="state.loading">
+                            <span class="spinner-border spinner-border-sm me-1"/>
+                            Loading...
+                        </t>
+                        <t t-else="">
+                            <i class="fa fa-refresh me-1"/> Apply
+                        </t>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

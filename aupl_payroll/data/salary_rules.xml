@@ -1,0 +1,1299 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data noupdate="1">
+        <!--On Record Salary Rule Category-->
+        <record id="ORBASIC" model="hr.salary.rule.category">
+            <field name="name">On Record Basic</field>
+            <field name="code">ORBASIC</field>
+        </record>
+<!--        Company Contribution-->
+        <record id="COMP" model="hr.salary.rule.category">
+            <field name="name">Company Contribution</field>
+            <field name="code">COMP</field>
+        </record>
+        <record id="TOTAL_CATAG" model="hr.salary.rule.category">
+            <field name="name">Total Category</field>
+            <field name="code">TOTAL_CATAG</field>
+        </record>
+        <!--BASIC SALARY-->
+        <record id="aupl_basic_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="hr_payroll.BASIC"/>
+            <field name="name">Basic Salary</field>
+            <field name="sequence">1</field>
+            <field name="code">BASIC</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = round(contract.wage/payslip.days_in_month *payslip.total_days)
+            </field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+
+        <!--ON RECORD SALARY-->
+        <record id="aupl_on_record_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="aupl_payroll.ORBASIC"/>
+            <field name="name">On Record Salary</field>
+            <field name="sequence">2</field>
+            <field name="code">ORBASIC</field>
+            <field name="condition_select">python</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="condition_python">result = bool(contract.on_record_salary)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = round(contract.on_record_salary/payslip.days_in_month * payslip.adjusted_days)
+            </field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+
+        <!--GROSS SALARY-->
+        <record id="aupl_gross_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="hr_payroll.GROSS"/>
+            <field name="name">Gross</field>
+            <field name="sequence">100</field>
+            <field name="code">GROSS</field>
+            <field name="condition_select">none</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = round(categories['BASIC'] + categories['ALW'])</field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+
+        <!--DEDUCTIONS-->
+        <record id="aupl_deduction_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="name">Deduction</field>
+            <field name="sequence">198</field>
+            <field name="code">DEDUCTION</field>
+            <field name="condition_select">python</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="condition_python">result = 'DEDUCTION' in inputs</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = -round(inputs['DEDUCTION'].amount)
+result_name = inputs['DEDUCTION'].name
+            </field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+
+        <!--REIMBURSEMENT-->
+        <record id="aupl_reimbursement_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="name">Reimbursement</field>
+            <field name="sequence">5</field>
+            <field name="code">REIMBURSEMENT</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = 'REIMBURSEMENT' in inputs</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = round(inputs['REIMBURSEMENT'].amount)
+result_name = inputs['REIMBURSEMENT'].name
+            </field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+
+
+        <!--Employee's ESIC-->
+        <record id="aupl_employee_esic_salary_rule" model="hr.salary.rule">
+            <field name="code">ESICF</field>
+            <field name="name">ESIC</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="110"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.l10n_in_esic_amount)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+if contract.l10n_in_esic_amount:
+    result = -ceil(categories['ORBASIC'] * (contract.l10n_in_esic_amount/100))
+            </field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+        <record id="aupl_employee_employer_lwf_salary_rule" model="hr.salary.rule">
+            <field name="code">LWFE</field>
+            <field name="name">Employer Contribution LWF</field>
+            <field name="category_id" ref="aupl_payroll.COMP"/>
+            <field name="sequence" eval="103"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.is_lwf_applicable</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+val = payslip._rule_parameter('lwf_comp_ded')
+res = round(categories['GROSS'] * val[1])
+if res &gt;= val[0]:
+    result = val[0]
+else:
+    result = -res
+            </field>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+        <record id="aupl_employee_lwf_salary_rule" model="hr.salary.rule">
+            <field name="code">LWF</field>
+            <field name="name">LWF</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="105"/>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.is_lwf_applicable</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+val = payslip._rule_parameter('lwf_ded')
+res = round(categories['GROSS'] * val[1])
+if res &gt;= val[0]:
+    result = val[0]
+else:
+    result = -res
+            </field>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+
+        <!--Professional Tax-->
+        <record id="aupl_professional_tax_salary_rule" model="hr.salary.rule">
+            <field name="code">PT</field>
+            <field name="name">Professional Tax</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="105"/>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.is_prof_tax_applicable</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+amounts = payslip._rule_parameter('l10n_in_professional_tax')
+if categories['GROSS'] &gt;= 12000:
+    result = amounts[0]
+elif categories['GROSS'] &gt;= 9000 and categories['GROSS'] &lt; 12000:
+    result = amounts[1]
+elif categories['GROSS'] &gt;= 6000 and categories['GROSS'] &lt; 9000:
+    result = amounts[2]
+else:
+    result = 0
+            </field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+
+        <!--Employee PF Contribution-->
+        <record id="aupl_employee_pf_salary_rule" model="hr.salary.rule">
+            <field name="code">EPMF</field>
+            <field name="name">PF</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="109"/>
+            <field name="condition_select">python</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="condition_python">result = contract.is_pf_applicable</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+if contract.is_pf_applicable:
+    pf_ctb_percent = payslip._rule_parameter('l10n_in_pf_percent')
+    result = -round(result_rules['ORBASIC']['amount'] * pf_ctb_percent)
+            </field>
+            <field name="note">Employer contribution does not become part of employee’s income and hence income tax is
+                not payable on this part.
+            </field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+
+        <!--TDS-->
+        <record id="aupl_tds_salary_rule" model="hr.salary.rule">
+            <field name="code">TDS</field>
+            <field name="name">Tax Deducted at Source</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.l10n_in_tds)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -(contract.l10n_in_tds)</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="sequence" eval="140"/>
+            <field name="note">As per income tax rules, all payment which are taxable in nature should be done after
+                deduction of taxes at the source itself. Hence employer compute income tax on salary payment and deduct
+                it every month. This TDS is based on employee’s saving/investment declaration at the start of year. If
+                investments for tax saving is not done, large amount may be deducted in last few months.
+            </field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+
+        <!--Net Bank Salary-->
+        <record id="aupl_net_bank_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="hr_payroll.NET"/>
+            <field name="name">Net Bank Salary</field>
+            <field name="sequence">210</field>
+            <field name="code">NET</field>
+            <field name="appears_on_employee_cost_dashboard">True</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = round(categories['ORBASIC'] + result_rules['EPMF']['amount'] + result_rules['ESICF']['amount'] + result_rules['SALARY_ADV_BNK']['amount'] )
+            </field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+
+        <!--Net Cash Salary-->
+        <record id="aupl_net_cash_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="hr_payroll.NET"/>
+            <field name="name">Net Cash Salary</field>
+            <field name="sequence">210</field>
+            <field name="code">NETCASH</field>
+            <field name="appears_on_employee_cost_dashboard">False</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = result_rules['BASIC']['amount'] > 0 or result_rules['ORBASIC']['amount']  >  0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = round(result_rules['BASIC']['amount'] + categories['ALW'] + result_rules['EPMF']['amount'] + result_rules['ESICF']['amount'] + result_rules['SALARY_ADV_BNK']['amount'] + result_rules['SALARY_ADV_CSH']['amount'] + result_rules['OTHR_DED']['amount'] - result_rules['NET']['amount'])
+            </field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+
+
+
+
+        <!--OVERTIME-->
+        <record id="aupl_overtime_salary_rule" model="hr.salary.rule">
+            <field name="code">OVRTM</field>
+            <field name="name">Overtime</field>
+            <field name="amount_select">code</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.is_overtime_applicable</field>
+            <field name="amount_python_compute">
+result = round(((contract.wage/30)/contract.duty_hours)*payslip.overtime_hrs)
+            </field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="sequence" eval="5"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+
+        <!--    Advance CASH    -->
+        <record id="aupl_salary_advance_cash" model="hr.salary.rule">
+            <field name="code">SALARY_ADV_CSH</field>
+            <field name="name">Advance Cash</field>
+            <field name="condition_select">python</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="condition_python">result = 'SALARY_ADV_CSH' in inputs</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = -inputs['SALARY_ADV_CSH'].amount
+result_name = inputs['SALARY_ADV_CSH'].name
+            </field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="111"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+
+        <!--    Advance BANK    -->
+        <record id="aupl_salary_advance_bank" model="hr.salary.rule">
+            <field name="code">SALARY_ADV_BNK</field>
+            <field name="name">Advance Bank</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = 'SALARY_ADV_BNK' in inputs</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = -inputs['SALARY_ADV_BNK'].amount
+result_name = inputs['SALARY_ADV_BNK'].name
+            </field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="sequence" eval="111"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+
+        <!--    OTHER DEDUCTIONS    -->
+        <record id="aupl_salary_other_deductions" model="hr.salary.rule">
+            <field name="code">OTHR_DED</field>
+            <field name="name">Other Deductions</field>
+            <field name="condition_select">python</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="condition_python">result = 'OTHR_DED' in inputs</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = -inputs['OTHR_DED'].amount
+result_name = inputs['OTHR_DED'].name
+            </field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="111"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+        <record id="l10n_in_hr_salary_rule_pfe_ks" model="hr.salary.rule">
+            <field name="code">PFE</field>
+            <field name="name">Employer Contribution PF</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.is_pf_applicable</field>
+            <field name="category_id" ref="aupl_payroll.COMP"/>
+            <field name="sequence" eval="102"/>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+if contract.is_pf_applicable:
+    pf_ctb_percent_company = payslip._rule_parameter('l10n_in_pf_percent_company')
+    result = round(result_rules['ORBASIC']['amount'] * pf_ctb_percent_company)
+
+            </field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+        <record id="ks_hr_payslip_rule_employer_alw_esic" model="hr.salary.rule">
+            <field name="code">ESICFS</field>
+            <field name="name">Employer Contribution ESIC</field>
+            <field name="sequence" eval="101"/>
+            <field name="category_id" ref="aupl_payroll.COMP"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.l10n_in_esic_amount)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+esicf_percent = payslip._rule_parameter('l10n_in_esicf_percent')
+orbasic = categories['ORBASIC']
+result = ceil(orbasic * esicf_percent)
+            </field>
+
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+        <!--    OTHER Income    -->
+        <record id="aupl_salary_other_income" model="hr.salary.rule">
+            <field name="code">OTHR_INC</field>
+            <field name="name">Other Income</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = 'OTHR_INC' in inputs</field>
+            <field name="amount_select">code</field>
+            <field name="sequence" eval="5"/>
+            <field name="amount_python_compute">
+result = inputs['OTHR_INC'].amount
+result_name = inputs['OTHR_INC'].name
+            </field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_employee_salary_structure"/>
+        </record>
+
+
+<!-- AUPL Staff CTC Regular Pay-->
+
+        <!--BASIC SALARY-->
+        <record id="aupl_staff_ctc_basic_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="hr_payroll.BASIC"/>
+            <field name="name">Basic Salary</field>
+            <field name="sequence">1</field>
+            <field name="code">BASIC</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = round(contract.wage/payslip.days_in_month *payslip.total_days)
+            </field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+
+        <!--ON RECORD SALARY-->
+        <record id="aupl_staff_ctc_on_record_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="aupl_payroll.ORBASIC"/>
+            <field name="name">On Record Salary</field>
+            <field name="sequence">2</field>
+            <field name="code">ORBASIC</field>
+            <field name="condition_select">python</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="condition_python">result = bool(contract.on_record_salary)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = round(contract.on_record_salary/payslip.days_in_month * payslip.adjusted_days)
+            </field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+        <record id="aupl_staff_ctc_hr_salary_rule_houserentallowance" model="hr.salary.rule">
+            <field name="code">HRA</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.house_rent_allowance)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = round(contract.house_rent_allowance/payslip.days_in_month * payslip.total_days)</field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="name">House Rent Allowance</field>
+            <field name="sequence" eval="3"/>
+            <field name="note">HRA is an allowance given by the employer to the employee for taking care of his rental or accommodation expenses.</field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+        <record id="aupl_staff_ctc_hr_salary_rule_leave_conveyance_allowance" model="hr.salary.rule">
+            <field name="code">CONALW</field>
+            <field name="name">Conveyance Allowance</field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="sequence" eval="4"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.conveyance_allowance)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = round(contract.conveyance_allowance/payslip.days_in_month * payslip.total_days)</field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+            <field name="appears_on_payslip">True</field>
+        </record>
+        <record id="aupl_new_worker_hr_salary_rule_leave" model="hr.salary.rule">
+            <field name="code">LEAVE</field>
+            <field name="name">Leave Allowance</field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="sequence" eval="9"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.l10n_in_leave_allowance)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = round(contract.l10n_in_leave_allowance/payslip.days_in_month * payslip.total_days)</field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+            <field name="appears_on_payslip">True</field>
+        </record>
+        <record id="aupl_staff_ctc_hr_salary_rule_leave_other_allowance" model="hr.salary.rule">
+            <field name="code">OTHALW</field>
+            <field name="name">Other Allowance</field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="sequence" eval="5"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.other_allowance)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = round(contract.other_allowance/payslip.days_in_month * payslip.total_days)</field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+            <field name="appears_on_payslip">True</field>
+        </record>
+                <!--REIMBURSEMENT-->
+        <record id="aupl_staff_ctc_reimbursement_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="name">Reimbursement</field>
+            <field name="sequence">5</field>
+            <field name="code">REIMBURSEMENT</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = 'REIMBURSEMENT' in inputs</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = round(inputs['REIMBURSEMENT'].amount)
+result_name = inputs['REIMBURSEMENT'].name
+            </field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+                <!--Supplementary Allowance-->
+        <record id="aupl_staff_ctc_supplementary_allowance_rule" model="hr.salary.rule">
+            <field name="code">SPL</field>
+            <field name="name">Supplementary Allowance</field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="sequence" eval="5"/>
+            <field name="condition_select">python</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="condition_python">result = bool(contract.l10n_in_supplementary_allowance)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = round(contract.l10n_in_supplementary_allowance/payslip.days_in_month * payslip.total_days)</field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+        <!--OVERTIME-->
+        <record id="aupl_staff_ctc_overtime_salary_rule" model="hr.salary.rule">
+            <field name="code">OVRTM</field>
+            <field name="name">Overtime</field>
+            <field name="amount_select">code</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.is_overtime_applicable</field>
+            <field name="amount_python_compute">
+result = round(((contract.actual_salary_rate/30)/contract.duty_hours)*payslip.overtime_hrs)
+            </field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="sequence" eval="5"/>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+        <!--    OTHER Income    -->
+        <record id="aupl_staff_ctc_salary_other_income" model="hr.salary.rule">
+            <field name="code">OTHR_INC</field>
+            <field name="name">Other Income</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = 'OTHR_INC' in inputs</field>
+            <field name="amount_select">code</field>
+            <field name="sequence" eval="5"/>
+            <field name="amount_python_compute">
+result = inputs['OTHR_INC'].amount
+result_name = inputs['OTHR_INC'].name
+            </field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+        <record id="aupl_staff_ctc_ks_l10n_in_hr_salary_rule_leave" model="hr.salary.rule">
+            <field name="code">LEAVE</field>
+            <field name="name">Leave Allowance</field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="sequence" eval="5"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.l10n_in_leave_allowance)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = round(contract.l10n_in_leave_allowance/payslip.days_in_month * payslip.total_days)</field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+            <field name="appears_on_payslip">True</field>
+
+        </record>
+        <record id="aupl_new_worker_hr_salary_rule_medical_insurance" model="hr.salary.rule">
+            <field name="code">MED</field>
+            <field name="name">Medical Insurance Allowance</field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="sequence" eval="8"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.l10n_in_medical_insurance)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = round(contract.l10n_in_medical_insurance/payslip.days_in_month * payslip.total_days)</field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+            <field name="appears_on_payslip">True</field>
+        </record>
+
+        <!--GROSS SALARY-->
+        <record id="aupl_staff_ctc_gross_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="hr_payroll.GROSS"/>
+            <field name="name">Gross</field>
+            <field name="sequence">100</field>
+            <field name="code">GROSS</field>
+            <field name="condition_select">none</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = round(categories['BASIC'] + categories['ALW'])</field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+
+         <record id="aupl_staff_ctc_l10n_in_hr_salary_rule_pfe_ks" model="hr.salary.rule">
+            <field name="code">PFE</field>
+            <field name="name">Employer Contribution PF</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.is_pf_applicable</field>
+            <field name="category_id" ref="aupl_payroll.COMP"/>
+            <field name="sequence" eval="102"/>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+if contract.is_pf_applicable:
+    pf_ctb_percent_company = payslip._rule_parameter('l10n_in_pf_percent_company')
+    result = round(result_rules['BASIC']['amount'] * pf_ctb_percent_company)
+            </field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+        <record id="aupl_staff_ctc_ks_hr_payslip_rule_employer_alw_esic" model="hr.salary.rule">
+            <field name="code">ESICFS</field>
+            <field name="name">Employer Contribution ESIC</field>
+            <field name="sequence" eval="101"/>
+            <field name="category_id" ref="aupl_payroll.COMP"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.l10n_in_esic_amount)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+esicf_percent = payslip._rule_parameter('l10n_in_esicf_percent')
+orbasic = categories['ORBASIC']
+result = ceil(orbasic * esicf_percent)
+            </field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+        <record id="aupl_ctc_employer_lwf_salary_rule" model="hr.salary.rule">
+            <field name="code">LWFE</field>
+            <field name="name">Employer Contribution LWF</field>
+            <field name="category_id" ref="aupl_payroll.COMP"/>
+            <field name="sequence" eval="103"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.is_lwf_applicable</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+val = payslip._rule_parameter('lwf_comp_ded')
+res = round(categories['GROSS'] * val[1])
+if res &gt;= val[0]:
+    result = val[0]
+else:
+    result = -res
+            </field>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+        <record id="aupl_ctc_lwf_salary_rule" model="hr.salary.rule">
+            <field name="code">LWF</field>
+            <field name="name">LWF</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="105"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.is_lwf_applicable</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+val = payslip._rule_parameter('lwf_ded')
+res = round(categories['GROSS'] * val[1])
+if res &gt;= val[0]:
+    result = val[0]
+else:
+    result = -res
+            </field>
+            <field name="appears_on_payslip" eval="True"/>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+
+
+        <!--DEDUCTIONS-->
+        <record id="aupl_staff_ctc_deduction_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="name">Deduction</field>
+            <field name="sequence">198</field>
+            <field name="code">DEDUCTION</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = 'DEDUCTION' in inputs</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = -round(inputs['DEDUCTION'].amount)
+result_name = inputs['DEDUCTION'].name
+            </field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+         <!--Employee PF Contribution-->
+        <record id="aupl_staff_ctc_employee_pf_salary_rule" model="hr.salary.rule">
+            <field name="code">EPMF</field>
+            <field name="name">PF</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="109"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.is_pf_applicable</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+if contract.is_pf_applicable:
+    pf_ctb_percent = payslip._rule_parameter('l10n_in_pf_percent')
+    result = -round(result_rules['BASIC']['amount'] * pf_ctb_percent)
+            </field>
+            <field name="note">Employer contribution does not become part of employee’s income and hence income tax is
+                not payable on this part.
+            </field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+
+        <!--Employee's ESIC-->
+        <record id="aupl_staff_ctc_employee_esic_salary_rule" model="hr.salary.rule">
+            <field name="code">ESICF</field>
+            <field name="name">ESIC</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="110"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.l10n_in_esic_amount)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+if contract.l10n_in_esic_amount:
+    result = -ceil(contract.actual_salary_rate * (contract.l10n_in_esic_amount/100))
+            </field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+
+        <!--Professional Tax-->
+        <record id="aupl_staff_ctc_professional_tax_salary_rule" model="hr.salary.rule">
+            <field name="code">PT</field>
+            <field name="name">Professional Tax</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="105"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.is_prof_tax_applicable</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+amounts = payslip._rule_parameter('l10n_in_professional_tax')
+if categories['GROSS'] &gt;= 12000:
+    result = amounts[0]
+elif categories['GROSS'] &gt;= 9000 and categories['GROSS'] &lt; 12000:
+    result = amounts[1]
+elif categories['GROSS'] &gt;= 6000 and categories['GROSS'] &lt; 9000:
+    result = amounts[2]
+else:
+    result = 0
+            </field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+
+
+        <!--TDS-->
+        <record id="aupl_staff_ctc_tds_salary_rule" model="hr.salary.rule">
+            <field name="code">TDS</field>
+            <field name="name">Tax Deducted at Source</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.l10n_in_tds)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -(contract.l10n_in_tds)</field>
+            <field name="sequence" eval="140"/>
+            <field name="note">As per income tax rules, all payment which are taxable in nature should be done after
+                deduction of taxes at the source itself. Hence employer compute income tax on salary payment and deduct
+                it every month. This TDS is based on employee’s saving/investment declaration at the start of year. If
+                investments for tax saving is not done, large amount may be deducted in last few months.
+            </field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+            <field name="appears_on_payslip" eval="True"/>
+        </record>
+        <!--    Advance CASH    -->
+        <record id="aupl_staff_ctc_salary_advance_cash" model="hr.salary.rule">
+            <field name="code">SALARY_ADV_CSH</field>
+            <field name="name">Advance Cash</field>
+            <field name="condition_select">python</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="condition_python">result = 'SALARY_ADV_CSH' in inputs</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = -inputs['SALARY_ADV_CSH'].amount
+result_name = inputs['SALARY_ADV_CSH'].name
+            </field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="111"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+
+        <!--    Advance BANK    -->
+        <record id="aupl_staff_ctc_salary_advance_bank" model="hr.salary.rule">
+            <field name="code">SALARY_ADV_BNK</field>
+            <field name="name">Advance Bank</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = 'SALARY_ADV_BNK' in inputs</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = -inputs['SALARY_ADV_BNK'].amount
+result_name = inputs['SALARY_ADV_BNK'].name
+            </field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="111"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+            <field name="appears_on_payslip" eval="True"/>
+        </record>
+        <!--Gratuity-->
+        <record id="aupl_staff_ctc_gratuity_salary_rule" model="hr.salary.rule">
+            <field name="code">GRATUITY</field>
+            <field name="name">Gratuity</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="169"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.l10n_in_gratuity)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+if contract.l10n_in_gratuity:
+    result = -round(contract.l10n_in_gratuity/payslip.days_in_month * payslip.total_days)
+            </field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+            <field name="appears_on_payslip" eval="True"/>
+        </record>
+
+
+        <!--    OTHER DEDUCTIONS    -->
+        <record id="aupl_staff_ctc_salary_other_deductions" model="hr.salary.rule">
+            <field name="code">OTHR_DED</field>
+            <field name="name">Other Deductions</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = 'OTHR_DED' in inputs</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = -inputs['OTHR_DED'].amount
+result_name = inputs['OTHR_DED'].name
+            </field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="111"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+            <field name="appears_on_payslip" eval="True"/>
+        </record>
+
+
+
+        <record id="aupl_staff_ctc_bonus_ded" model="hr.salary.rule">
+            <field name="code">BONUS</field>
+            <field name="name">Bonus Deduction</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="105"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.bonus_deduction</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = -round(contract.bonus_deduction/payslip.days_in_month * payslip.total_days)
+            </field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+        <record id="aupl_staff_ctc_hr_salary_rule_medical_insurance" model="hr.salary.rule">
+            <field name="code">INS</field>
+            <field name="name">Insurance Deduction</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="105"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.insurance_deduction)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -round(contract.actual_salary_rate * (contract.insurance_deduction/100)/payslip.days_in_month * payslip.total_days)</field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+            <field name="appears_on_payslip">True</field>
+        </record>
+        <record id="aupl_staff_ctc_contract_security" model="hr.salary.rule">
+            <field name="code">SECURITY</field>
+            <field name="name">Security</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="105"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.security)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = -(contract.security)
+            </field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+
+        <!--Net Bank Salary-->
+        <record id="aupl_staff_ctc_net_bank_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="hr_payroll.NET"/>
+            <field name="name">Net Bank Salary</field>
+            <field name="sequence">210</field>
+            <field name="code">NET</field>
+            <field name="appears_on_employee_cost_dashboard">True</field>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = round(result_rules['GROSS']['amount'] + categories['DED'] )
+            </field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+            <field name="appears_on_payslip" eval="True"/>
+        </record>
+
+        <!--Net Cash Salary-->
+        <record id="aupl_staff_ctc_net_cash_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="hr_payroll.NET"/>
+            <field name="name">Net Cash Salary</field>
+            <field name="sequence">210</field>
+            <field name="code">NETCASH</field>
+            <field name="appears_on_employee_cost_dashboard">False</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.on_record_salary)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = result_rules['ORBASIC']['amount']
+            </field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure"/>
+        </record>
+
+
+<!--        New Worker Salary Rule-->
+
+        <!--BASIC SALARY-->
+        <record id="aupl_new_worker_basic_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="hr_payroll.BASIC"/>
+            <field name="name">Basic Salary</field>
+            <field name="sequence">1</field>
+            <field name="code">BASIC</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = round(contract.wage/payslip.days_in_month * payslip.total_days)
+            </field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+        </record>
+        <record id="aupl_new_worker_hr_salary_rule_house_rent_allowance" model="hr.salary.rule">
+            <field name="code">HRA</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.house_rent_allowance)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = round(contract.house_rent_allowance/payslip.days_in_month * payslip.total_days)
+            </field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="name">House Rent Allowance</field>
+            <field name="sequence" eval="5"/>
+            <field name="note">HRA is an allowance given by the employer to the employee for taking care of his rental or accommodation expenses.</field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+            <field name="appears_on_payslip" eval="True"/>
+        </record>
+         <record id="aupl_new_worker_hr_salary_rule_leave_conveyance_allowance" model="hr.salary.rule">
+            <field name="code">CONALW</field>
+            <field name="name">Conveyance Allowance</field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="sequence" eval="6"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.conveyance_allowance)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = round(contract.conveyance_allowance/payslip.days_in_month *payslip.total_days)</field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+            <field name="appears_on_payslip">True</field>
+        </record>
+        <record id="aupl_new_worker_hr_salary_rule_leave_other_allowance" model="hr.salary.rule">
+            <field name="code">OTHALW</field>
+            <field name="name">Other Allowance</field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="sequence" eval="7"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.other_allowance)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = round(contract.other_allowance/payslip.days_in_month * payslip.total_days)</field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+            <field name="appears_on_payslip">True</field>
+        </record>
+        <record id="aupl_new_worker_hr_salary_rule_medical_insurance" model="hr.salary.rule">
+            <field name="code">MED</field>
+            <field name="name">Medical Insurance Allowance</field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="sequence" eval="8"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.l10n_in_medical_insurance)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = round(contract.l10n_in_medical_insurance/payslip.days_in_month * payslip.total_days)</field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+            <field name="appears_on_payslip">True</field>
+        </record>
+        <record id="aupl_new_worker_hr_salary_rule_leave" model="hr.salary.rule">
+            <field name="code">LEAVE</field>
+            <field name="name">Leave Allowance</field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="sequence" eval="9"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.l10n_in_leave_allowance)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = round(contract.l10n_in_leave_allowance/payslip.days_in_month * payslip.total_days)</field>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+            <field name="appears_on_payslip">True</field>
+        </record>
+
+           <!--OVERTIME-->
+        <record id="aupl_new_worker_overtime_salary_rule" model="hr.salary.rule">
+            <field name="code">OVRTM</field>
+            <field name="name">Incentive</field>
+            <field name="amount_select">code</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = payslip.overtime_hrs > 0.0</field>
+            <field name="amount_python_compute">
+result = round(contract.actual_salary_rate / 30 / contract.duty_hours * round(payslip.overtime_hrs,2))
+result += round(contract.difference_in_salary / payslip.days_in_month * payslip.total_days,0)
+            </field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="sequence" eval="9"/>
+            <field name="appears_on_payslip" eval="True"/>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+        </record>
+
+        <!--GROSS SALARY-->
+        <record id="aupl_new_worker_gross_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="hr_payroll.GROSS"/>
+            <field name="name">Gross</field>
+            <field name="sequence">100</field>
+            <field name="code">GROSS</field>
+            <field name="condition_select">none</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = round(categories['BASIC'] + categories['ALW'])</field>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+           <field name="appears_on_payslip" eval="True"/>
+        </record>
+
+        <!--DEDUCTIONS-->
+        <record id="aupl_new_worker_deduction_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="name">Deduction</field>
+            <field name="sequence">198</field>
+            <field name="code">DEDUCTION</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = 'DEDUCTION' in inputs</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = -round(inputs['DEDUCTION'].amount)
+result_name = inputs['DEDUCTION'].name
+            </field>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+           <field name="appears_on_payslip" eval="True"/>
+        </record>
+
+        <!--REIMBURSEMENT-->
+        <record id="aupl_new_worker_reimbursement_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="name">Reimbursement</field>
+            <field name="sequence">5</field>
+            <field name="code">REIMBURSEMENT</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = 'REIMBURSEMENT' in inputs</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = round(inputs['REIMBURSEMENT'].amount)
+result_name = inputs['REIMBURSEMENT'].name
+            </field>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+           <field name="appears_on_payslip" eval="True"/>
+        </record>
+
+        <!--Professional Tax-->
+        <record id="aupl_new_worker_professional_tax_salary_rule" model="hr.salary.rule">
+            <field name="code">PT</field>
+            <field name="name">Professional Tax</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="105"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.is_prof_tax_applicable</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+amounts = payslip._rule_parameter('l10n_in_professional_tax')
+if categories['GROSS'] &gt;= 12000:
+    result = amounts[0]
+elif categories['GROSS'] &gt;= 9000 and categories['GROSS'] &lt; 12000:
+    result = amounts[1]
+elif categories['GROSS'] &gt;= 6000 and categories['GROSS'] &lt; 9000:
+    result = amounts[2]
+else:
+    result = 0
+            </field>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+           <field name="appears_on_payslip" eval="True"/>
+        </record>
+
+        <record id="aupl_new_worker_lwf_salary_rule" model="hr.salary.rule">
+            <field name="code">LWF</field>
+            <field name="name">LWF</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="105"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.is_lwf_applicable</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+val = payslip._rule_parameter('lwf_ded')
+res = round(categories['GROSS'] * val[1])
+if res &gt;= val[0]:
+    result = val[0]
+else:
+    result = -res
+            </field>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+           <field name="appears_on_payslip" eval="True"/>
+        </record>
+        <record id="aupl_new_worker_employer_lwf_salary_rule" model="hr.salary.rule">
+            <field name="code">LWFE</field>
+            <field name="name">Employer Contribution LWF</field>
+            <field name="category_id" ref="aupl_payroll.COMP"/>
+            <field name="sequence" eval="103"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.is_lwf_applicable</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+val = payslip._rule_parameter('lwf_comp_ded')
+res = round(categories['GROSS'] * val[1])
+if res &gt;= val[0]:
+    result = val[0]
+else:
+    result = -res
+            </field>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+        </record>
+
+        <!--Employee PF Contribution-->
+        <record id="aupl_new_worker_employee_pf_salary_rule" model="hr.salary.rule">
+            <field name="code">EPMF</field>
+            <field name="name">PF</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="103"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.is_pf_applicable</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+if contract.is_pf_applicable:
+    pf_ctb_percent = payslip._rule_parameter('l10n_in_pf_percent')
+    basic = round(contract.wage/payslip.days_in_month * payslip.adjusted_days)
+    result = -round(basic * pf_ctb_percent)
+            </field>
+            <field name="note">Employer contribution does not become part of employee’s income and hence income tax is
+                not payable on this part.
+            </field>
+            <field name="appears_on_payslip" eval="True"/>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+        </record>
+         <record id="aupl_new_worker_l10n_in_hr_salary_rule_pfe_ks" model="hr.salary.rule">
+            <field name="code">PFE</field>
+            <field name="name">Employer Contribution PF</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.is_pf_applicable</field>
+            <field name="category_id" ref="aupl_payroll.COMP"/>
+            <field name="sequence" eval="102"/>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+if contract.is_pf_applicable:
+    pf_ctb_percent_company = payslip._rule_parameter('l10n_in_pf_percent_company')
+    basic = round(contract.wage/payslip.days_in_month * payslip.adjusted_days)
+    result = round(basic * pf_ctb_percent_company)
+
+            </field>
+            <field name="appears_on_payslip" eval="True"/>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+        </record>
+          <!--Employee's ESIC-->
+        <record id="aupl_new_worker_employee_esic_salary_rule" model="hr.salary.rule">
+            <field name="code">ESICF</field>
+            <field name="name">ESIC</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="105"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.l10n_in_esic_amount)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+if contract.l10n_in_esic_amount and payslip.total_days:
+    result = -ceil(round((categories['GROSS'] - result_rules['OVRTM']['amount'])/payslip.total_days,2) * payslip.adjusted_days * (contract.l10n_in_esic_amount/100))
+else:
+    result = 0
+            </field>
+            <field name="appears_on_payslip" eval="True"/>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+        </record>
+
+
+        <record id="aupl_new_worker_ks_hr_payslip_rule_employer_alw_esic" model="hr.salary.rule">
+            <field name="code">ESICFS</field>
+            <field name="name">Employer Contribution ESIC</field>
+            <field name="sequence" eval="101"/>
+            <field name="category_id" ref="aupl_payroll.COMP"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.l10n_in_esic_amount)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+esicf_percent = payslip._rule_parameter('l10n_in_esicf_percent')
+if contract.l10n_in_esic_amount and payslip.total_days:
+    result = ceil(round((categories['GROSS'] - result_rules['OVRTM']['amount'])/payslip.total_days,2) * payslip.adjusted_days * esicf_percent)
+else:
+    result = 0
+            </field>
+
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+        </record>
+
+
+        <!--TDS-->
+        <record id="aupl_new_worker_tds_salary_rule" model="hr.salary.rule">
+            <field name="code">TDS</field>
+            <field name="name">Tax Deducted at Source</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.l10n_in_tds)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -(contract.l10n_in_tds)</field>
+            <field name="sequence" eval="140"/>
+            <field name="note">As per income tax rules, all payment which are taxable in nature should be done after
+                deduction of taxes at the source itself. Hence employer compute income tax on salary payment and deduct
+                it every month. This TDS is based on employee’s saving/investment declaration at the start of year. If
+                investments for tax saving is not done, large amount may be deducted in last few months.
+            </field>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+           <field name="appears_on_payslip" eval="True"/>
+        </record>
+
+        <record id="aupl_new_worker_contract_security" model="hr.salary.rule">
+            <field name="code">SECURITY</field>
+            <field name="name">Security</field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="105"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.security)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = -(contract.security)
+            </field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+        </record>
+
+
+        <!--    Advance CASH    -->
+        <record id="aupl_new_worker_salary_advance_cash" model="hr.salary.rule">
+            <field name="code">SALARY_ADV_CSH</field>
+            <field name="name">Advance Cash</field>
+            <field name="condition_select">python</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="condition_python">result = 'SALARY_ADV_CSH' in inputs</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = -inputs['SALARY_ADV_CSH'].amount
+result_name = inputs['SALARY_ADV_CSH'].name
+            </field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="111"/>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+        </record>
+
+        <!--    Advance BANK    -->
+        <record id="aupl_new_worker_salary_advance_bank" model="hr.salary.rule">
+            <field name="code">SALARY_ADV_BNK</field>
+            <field name="name">Advance Bank</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = 'SALARY_ADV_BNK' in inputs</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = -inputs['SALARY_ADV_BNK'].amount
+result_name = inputs['SALARY_ADV_BNK'].name
+            </field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="111"/>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+           <field name="appears_on_payslip" eval="True"/>
+        </record>
+
+        <!--    OTHER DEDUCTIONS    -->
+        <record id="aupl_new_worker_salary_other_deductions" model="hr.salary.rule">
+            <field name="code">OTHR_DED</field>
+            <field name="name">Other Deductions</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = 'OTHR_DED' in inputs</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = -inputs['OTHR_DED'].amount
+result_name = inputs['OTHR_DED'].name
+            </field>
+            <field name="category_id" ref="hr_payroll.DED"/>
+            <field name="sequence" eval="111"/>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+           <field name="appears_on_payslip" eval="True"/>
+        </record>
+
+        <!--    OTHER Income    -->
+        <record id="aupl_new_worker_salary_other_income" model="hr.salary.rule">
+            <field name="code">OTHR_INC</field>
+            <field name="name">Other Income</field>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = 'OTHR_INC' in inputs</field>
+            <field name="amount_select">code</field>
+            <field name="sequence" eval="5"/>
+            <field name="amount_python_compute">
+result = inputs['OTHR_INC'].amount
+result_name = inputs['OTHR_INC'].name
+            </field>
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="appears_on_payslip" eval="True"/>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+        </record><!--Net Bank Salary-->
+        <record id="aupl_new_worker_net_bank_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="hr_payroll.NET"/>
+            <field name="name">Net Salary</field>
+            <field name="sequence">210</field>
+            <field name="code">NET</field>
+            <field name="appears_on_employee_cost_dashboard">True</field>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+if payslip.salary_mode == 'bank':
+    result = round(categories['BASIC'] + categories['ALW'] + categories['DED'] )
+else:
+    result = 0
+            </field>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+           <field name="appears_on_payslip" eval="True"/>
+        </record>
+         <record id="aupl_new_worker_net_cashh_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="hr_payroll.NET"/>
+            <field name="name">Net Cash</field>
+            <field name="sequence">211</field>
+            <field name="code">NETCASH</field>
+            <field name="appears_on_employee_cost_dashboard">True</field>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+if payslip.salary_mode == 'cash':
+    result = round(categories['BASIC'] + categories['ALW'] + categories['DED'] )
+else:
+    result = 0
+            </field>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+           <field name="appears_on_payslip" eval="True"/>
+        </record>
+        <record id="aupl_new_worker_total_salary_rule" model="hr.salary.rule">
+            <field name="category_id" ref="aupl_payroll.TOTAL_CATAG"/>
+            <field name="name">Total</field>
+            <field name="sequence">901</field>
+            <field name="code">TOTAL_NET</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+result = result_rules['GROSS']['amount'] +  result_rules['NETCASH']['amount']
+            </field>
+           <field name="struct_id" ref="aupl_payroll.aupl_payroll_new_worker_salary_structure"/>
+           <field name="appears_on_payslip" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="resource_public_time_off_2" model="resource.calendar.leaves">
+            <field name="name">Independence Day</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="calendar_id" ref="aupl_payroll.resource_calendar_custom_aupl"/>
+            <field name="date_from" eval="time.strftime('2024-08-14 18:30:00')"/>  <!-- Subtracted 5:30 -->
+            <field name="date_to" eval="time.strftime('2024-08-15 18:29:59')"/>    <!-- Subtracted 5:30 -->
+            <field name="work_entry_type_id" ref="hr_work_entry_contract.work_entry_type_leave"/>
+        </record>
+
+        <record id="resource_public_time_off_3" model="resource.calendar.leaves">
+            <field name="name">REPUBLIC DAY</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="calendar_id" ref="aupl_payroll.resource_calendar_custom_aupl"/>
+            <field name="date_from" eval="time.strftime('2024-01-25 18:30:00')"/>  <!-- Subtracted 5:30 -->
+            <field name="date_to" eval="time.strftime('2024-01-26 18:29:59')"/>    <!-- Subtracted 5:30 -->
+            <field name="work_entry_type_id" ref="hr_work_entry_contract.work_entry_type_leave"/>
+        </record>
+
+        <record id="resource_public_time_off_4" model="resource.calendar.leaves">
+            <field name="name">HOLI</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="calendar_id" ref="aupl_payroll.resource_calendar_custom_aupl"/>
+            <field name="date_from" eval="time.strftime('2024-03-24 18:30:00')"/>  <!-- Subtracted 5:30 -->
+            <field name="date_to" eval="time.strftime('2024-03-25 18:29:59')"/>    <!-- Subtracted 5:30 -->
+            <field name="work_entry_type_id" ref="hr_work_entry_contract.work_entry_type_leave"/>
+        </record>
+
+        <record id="resource_public_time_off_5" model="resource.calendar.leaves">
+            <field name="name">RAKSHA BANDHAN</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="calendar_id" ref="aupl_payroll.resource_calendar_custom_aupl"/>
+            <field name="date_from" eval="time.strftime('2024-08-18 18:30:00')"/>  <!-- Subtracted 5:30 -->
+            <field name="date_to" eval="time.strftime('2024-08-19 18:29:59')"/>    <!-- Subtracted 5:30 -->
+            <field name="work_entry_type_id" ref="hr_work_entry_contract.work_entry_type_leave"/>
+        </record>
+
+        <record id="resource_public_time_off_6" model="resource.calendar.leaves">
+            <field name="name">GANDHI JAYANTI</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="calendar_id" ref="aupl_payroll.resource_calendar_custom_aupl"/>
+            <field name="date_from" eval="time.strftime('2024-10-01 18:30:00')"/>  <!-- Subtracted 5:30 -->
+            <field name="date_to" eval="time.strftime('2024-10-02 18:29:59')"/>    <!-- Subtracted 5:30 -->
+            <field name="work_entry_type_id" ref="hr_work_entry_contract.work_entry_type_leave"/>
+        </record>
+
+        <record id="resource_public_time_off_7" model="resource.calendar.leaves">
+            <field name="name">DUSSEHRA</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="calendar_id" ref="aupl_payroll.resource_calendar_custom_aupl"/>
+            <field name="date_from" eval="time.strftime('2024-10-11 18:30:00')"/>  <!-- Subtracted 5:30 -->
+            <field name="date_to" eval="time.strftime('2024-10-12 18:29:59')"/>    <!-- Subtracted 5:30 -->
+            <field name="work_entry_type_id" ref="hr_work_entry_contract.work_entry_type_leave"/>
+        </record>
+
+        <record id="resource_public_time_off_8" model="resource.calendar.leaves">
+            <field name="name">DIWALI</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="calendar_id" ref="aupl_payroll.resource_calendar_custom_aupl"/>
+            <field name="date_from" eval="time.strftime('2024-10-31 18:30:00')"/>  <!-- Subtracted 5:30 -->
+            <field name="date_to" eval="time.strftime('2024-11-01 18:29:59')"/>    <!-- Subtracted 5:30 -->
+            <field name="work_entry_type_id" ref="hr_work_entry_contract.work_entry_type_leave"/>
+        </record>
+
+        <record id="resource_public_time_off_9" model="resource.calendar.leaves">
+            <field name="name">VISHWAKARMA PUJA</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="calendar_id" ref="aupl_payroll.resource_calendar_custom_aupl"/>
+            <field name="date_from" eval="time.strftime('2024-11-01 18:30:00')"/>  <!-- Subtracted 5:30 -->
+            <field name="date_to" eval="time.strftime('2024-11-02 18:29:59')"/>    <!-- Subtracted 5:30 -->
+            <field name="work_entry_type_id" ref="hr_work_entry_contract.work_entry_type_leave"/>
+        </record>
+    </data>
+</odoo>

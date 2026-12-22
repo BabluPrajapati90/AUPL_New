@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!--Form view for Employee Training Schedule Wizard -->
+    <record id="view_employee_training_schedule_form" model="ir.ui.view">
+        <field name="name">employee.training.schedule.form</field>
+        <field name="model">employee.training.schedule</field>
+        <field name="arch" type="xml">
+            <form string="Employee Training Schedule">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="course_id" options="{'no_open': True, 'no_create': True}" readonly="1"/>
+                            <field name="department_id" options="{'no_open': True, 'no_create': True}"/>
+                            <field name="date_from" string="Training Period" widget="daterange"
+                                   options="{'end_date_field': 'date_to'}" required="1"/>
+                            <field name="date_to" invisible="1" required="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Employees">
+                            <field name="department_domain" invisible="1"/>
+                            <field name="employee_ids" domain="department_domain"
+                                   options="{'no_open': True, 'no_create': True}">
+                                <tree create="0" delete="0">
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="name"/>
+                                    <field name="job_id"/>
+                                    <field name="parent_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Notes">
+                            <field name="internal_notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <footer>
+                    <button string="Confirm" class="btn-primary" type="object" name="action_channel_enroll"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

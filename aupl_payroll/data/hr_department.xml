@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data noupdate="1">
+        <record id="aupl_hr_and_administration" model="hr.department">
+            <field name="name">HR and ADMINISTRATION</field>
+        </record>
+        <record id="aupl_security" model="hr.department">
+            <field name="name">SECURITY</field>
+            <field name="parent_id" ref="aupl_hr_and_administration"/>
+        </record>
+        <record id="aupl_house_keeping" model="hr.department">
+            <field name="name">HOUSE KEEPING</field>
+            <field name="parent_id" ref="aupl_hr_and_administration"/>
+        </record>
+        <record id="aupl_marketing" model="hr.department">
+            <field name="name">MARKETING</field>
+        </record>
+        <record id="aupl_tool_room" model="hr.department">
+            <field name="name">TOOL ROOM</field>
+        </record>
+        <record id="aupl_store" model="hr.department">
+            <field name="name">STORE</field>
+        </record>
+        <record id="aupl_injection_moulding" model="hr.department">
+            <field name="name">INJECTION MOULDING</field>
+        </record>
+        <record id="aupl_ultrasonic_welding" model="hr.department">
+            <field name="name">ULTRASONIC WELDING</field>
+            <field name="parent_id" ref="aupl_injection_moulding"/>
+
+        </record>
+        <record id="aupl_pad_printing" model="hr.department">
+            <field name="name">PAD PRINTING</field>
+            <field name="parent_id" ref="aupl_injection_moulding"/>
+        </record>
+        <record id="aupl_maintenance" model="hr.department">
+            <field name="name">MAINTENANCE</field>
+        </record>
+        <record id="aupl_quality" model="hr.department">
+            <field name="name">QUALITY</field>
+        </record>
+        <record id="aupl_iso_and_systems" model="hr.department">
+            <field name="name">ISO and SYSTEMS</field>
+        </record>
+        <record id="aupl_uv_metalizing" model="hr.department">
+            <field name="name">UV METALIZING</field>
+        </record>
+        <record id="aupl_apoorv_service" model="hr.department">
+            <field name="name">APOORV SERVICE</field>
+            <field name="parent_id" ref="aupl_uv_metalizing"/>
+        </record>
+        <record id="aupl_loading_and_unloading" model="hr.department">
+            <field name="name">LOADING and UNLOADING</field>
+            <field name="parent_id" ref="aupl_uv_metalizing"/>
+        </record>
+        <record id="aupl_packing" model="hr.department">
+            <field name="name">PACKING</field>
+            <field name="parent_id" ref="aupl_uv_metalizing"/>
+        </record>
+        <record id="aupl_jig_and_fixture" model="hr.department">
+            <field name="name">JIG and FIXTURE</field>
+            <field name="parent_id" ref="aupl_uv_metalizing"/>
+        </record>
+        <record id="aupl_caustic" model="hr.department">
+            <field name="name">CAUSTIC</field>
+            <field name="parent_id" ref="aupl_jig_and_fixture"/>
+        </record>
+        <record id="aupl_accounts" model="hr.department">
+            <field name="name">ACCOUNTS</field>
+        </record>
+        <record id="aupl_purchase" model="hr.department">
+            <field name="name">PURCHASE</field>
+        </record>
+        <record id="aupl_mgmt" model="hr.department">
+            <field name="name">MANAGEMENT</field>
+        </record>
+        <record id="aupl_old_metalizing" model="hr.department">
+            <field name="name">OLD METALIZING</field>
+        </record>
+
+
+    </data>
+</odoo>

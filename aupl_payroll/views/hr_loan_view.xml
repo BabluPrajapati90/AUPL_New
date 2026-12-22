@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="hr_loan_view_tree_inherit" model="ir.ui.view">
+        <field name="name">hr.loan.view.tree.inherit</field>
+        <field name="model">hr.loan</field>
+        <field name="inherit_id" ref="ohrms_loan.hr_loan_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='balance_amount']" position="after">
+                <field name="disbursal_type"
+                       widget="badge"
+                       decoration-success="disbursal_type == 'sal_adv_cash'"
+                       decoration-info="disbursal_type == 'sal_adv_bank'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_loan_view_form_inherit" model="ir.ui.view">
+        <field name="name">hr.loan.view.form.inherit</field>
+        <field name="model">hr.loan</field>
+        <field name="inherit_id" ref="ohrms_loan.hr_loan_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group" position="replace">
+                <group>
+                    <group>
+                        <field name="employee_id" readonly="state == 'approve'"/>
+                        <field name="date"/>
+                        <field name="department_id"/>
+                        <field name="job_position"/>
+                        <field name="loan_amount" readonly="state == 'approve'"/>
+                    </group>
+                    <group>
+                        <field name="installment" readonly="state == 'approve'"/>
+                        <field name="disbursal_type"/>
+                        <field name="payment_date" readonly="state == 'approve'"/>
+                        <field name="company_id" options="{'no_create': True}"
+                               readonly="state != 'draft'"
+                               groups="base.group_multi_company"/>
+                        <field name="currency_id"
+                               options="{'no_create': True}"/>
+                        <field name="generate_advance_id"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

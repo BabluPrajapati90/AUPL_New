@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="ks_account_asset_form_view_inherit" model="ir.ui.view">
+        <field name="name">ks.account.asset.form.view.inherit</field>
+        <field name="model">account.asset</field>
+        <field name="inherit_id" ref="account_asset.view_account_asset_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page['main_page']/group" position="before">
+                <group>
+                    <group>
+                        <field name="assigned_to" readonly="1"/>
+                    </group>
+                </group>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Allocation History">
+                    <field name="asset_allocation_line">
+                        <tree editable="bottom">
+                            <field name="employee_id" readonly="returned_date"/>
+                            <field name="allocation_date" readonly="returned_date"/>
+                            <field name="allocated_by" readonly="returned_date"/>
+                            <field name="returned_date" readonly="1"/>
+                            <field name="returned_by" readonly="1"/>
+                            <button string="Return" class="btn-primary" type="object" name="open_wizard"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

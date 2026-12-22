@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="mrp_workcenter_mould" model="mrp.workcenter">
+            <field name="name">Tool room</field>
+            <field name="code">TR</field>
+        </record>
+
+        <record id="mrp_workcenter_im1" model="mrp.workcenter">
+            <field name="name">INJ MOL 1</field>
+            <field name="code">IM 01</field>
+        </record>
+
+        <record id="mrp_workcenter_uv1" model="mrp.workcenter">
+            <field name="name">UV Line 1</field>
+            <field name="code">UV2</field>
+        </record>
+
+        <record id="mrp_workcenter_uv2" model="mrp.workcenter">
+            <field name="name">UV Line 2</field>
+            <field name="code">UV2</field>
+        </record>
+
+        <record id="mrp_workcenter_im2" model="mrp.workcenter">
+            <field name="name">INJ MOL 2</field>
+            <field name="code">IM 02</field>
+        </record>
+        <record id="mrp_workcenter_im3" model="mrp.workcenter">
+            <field name="name">INJ MOL 3</field>
+            <field name="code">IM 03</field>
+        </record>
+        <record id="mrp_workcenter_im4" model="mrp.workcenter">
+            <field name="name">INJ MOL 4</field>
+            <field name="code">IM 04</field>
+        </record>
+        <record id="mrp_workcenter_im5" model="mrp.workcenter">
+            <field name="name">INJ MOL 5</field>
+            <field name="code">IM 05</field>
+        </record>
+        <record id="mrp_workcenter_im6" model="mrp.workcenter">
+            <field name="name">INJ MOL 6</field>
+            <field name="code">IM 06</field>
+        </record>
+        <record id="mrp_workcenter_im7" model="mrp.workcenter">
+            <field name="name">INJ MOL 7</field>
+            <field name="code">IM 07</field>
+        </record>
+        <record id="mrp_workcenter_im8" model="mrp.workcenter">
+            <field name="name">INJ MOL 8</field>
+            <field name="code">IM 08</field>
+        </record>
+    </data>
+</odoo>

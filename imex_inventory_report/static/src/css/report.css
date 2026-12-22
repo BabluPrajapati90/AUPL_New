@@ -1,0 +1,120 @@
+.act_as_table {
+    display: table;
+    background-color: white;
+}
+.act_as_row {
+    display: table-row;
+    page-break-inside: avoid;
+}
+.act_as_cell {
+    display: table-cell;
+    page-break-inside: avoid;
+}
+.act_as_thead {
+    display: table-header-group;
+}
+.act_as_row.labels {
+    background-color: #f0f0f0;
+}
+.data_table {
+    width: 100%;
+    border-left: 0px;
+    border-right: 0px;
+    text-align: center;
+    font-size: 11px;
+    padding-right: 2px;
+    padding-left: 2px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    border-collapse: collapse;
+}
+.data_table .act_as_cell {
+    border: 1px solid lightGrey;
+    text-align: center;
+    vertical-align: middle;
+    padding: 3px 4px;
+}
+.data_table .act_as_cell {
+    word-wrap: break-word;
+}
+.data_table .act_as_row.labels {
+    font-weight: bold;
+    background-color: #714b67;
+    color: white;
+}
+.data_table .act_as_row.labels .act_as_cell {
+    border-color: #5a3a52;
+}
+.act_as_cell.left {
+    text-align: left;
+}
+.act_as_cell.right {
+    text-align: right;
+}
+.custom_footer {
+    font-size: 8px;
+}
+.button_row {
+    padding-bottom: 10px;
+}
+.o_inventory_reports_page {
+    padding-top: 5px;
+    width: 100%;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+/* Alternating row colors */
+.act_as_row.lines.row-0 {
+    background-color: #ffffff;
+}
+.act_as_row.lines.row-1 {
+    background-color: #f5f5f5;
+}
+
+/* Movement column styling */
+.loc-source {
+    color: #c9302c;
+    font-weight: 600;
+}
+.loc-arrow {
+    color: #666;
+    padding: 0 3px;
+    font-weight: bold;
+}
+.loc-dest {
+    color: #449d44;
+    font-weight: 600;
+}
+
+/* Type badges */
+.inv-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+.type-receipt {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+.type-delivery {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+.type-transfer {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+}
+.type-adjustment {
+    background-color: #d1ecf1;
+    color: #0c5460;
+    border: 1px solid #bee5eb;
+}

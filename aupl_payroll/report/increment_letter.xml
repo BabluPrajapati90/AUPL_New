@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <template id="increment_letter_document">
+            <t t-set="header_name" t-value="'Increment Letter'"/>
+            <t t-call="aupl_payroll.aupl_payroll_external_layout">
+                <div>
+
+                    <p style="text-align: right;">Date:
+                        <t t-esc="datetime.datetime.now().strftime('%d/%m/%Y')"/>
+                    </p>
+                    <p class="mt-5">Dear,
+                        <t t-esc="doc.employee_id.name"/>
+                    </p>
+                    <p>I would like to inform you that your Salary has been increased by
+                        <t t-esc="doc.new_month_salary - doc.old_month_salary"
+                           t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>/-
+                        effective from
+                        <t t-esc="doc.date_start.strftime('%d/%m/%Y')"/>.
+                        Your new monthly salary will be
+                        <t t-esc="doc.new_month_salary"
+                           t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>/-
+                        This increase resembles recognition for
+                        your outstanding efforts. The company values your contribution and continuously looks forward to
+                        rewarding loyal and hardworking employees like yourself.
+                    </p>
+
+                    <p>We are fortunate to have someone like you on our team. Congratulations and best of luck in the
+                        future.
+                    </p>
+                    <p>For
+                        <t t-esc="doc.company_id.name"/>
+                    </p>
+                </div>
+            </t>
+        </template>
+        <template id="report_increment_letter">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-call="aupl_payroll.increment_letter_document"/>
+                </t>
+            </t>
+        </template>
+
+        <template id="report_increment_template">
+            <t t-set="header_name" t-value="'Increment Letter'"/>
+            <t t-call="aupl_payroll.aupl_payroll_external_layout">
+                <div class="page">
+                    <t t-raw="doc.increment_letter"/>
+                </div>
+            </t>
+        </template>
+          <template id="report_increment_template_print">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-call="aupl_payroll.report_increment_template"/>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

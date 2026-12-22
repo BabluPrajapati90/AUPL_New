@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+
+        <record id="group_grn_receiving_delay_notification" model="res.groups">
+            <field name="name">GRN Receiving Delay Notification</field>
+        </record>
+        
+        <record id="show_delivery_and_mrp_to_salesperson" model="res.groups">
+            <field name="name">Show DO and MO to salesperson</field>
+        </record>
+         <record id="quality_users_group" model="res.groups">
+            <field name="name">Quality Users</field>
+        </record>
+        <record id="delivery_approved_team" model="res.groups">
+            <field name="name">Delivery Approved Team</field>
+        </record>
+
+        <record model="ir.module.category" id="mis_user_group">
+            <field name="name">MIS User</field>
+            <field name="description">User access level</field>
+            <field name="sequence">23</field>
+        </record>
+
+        <record id="group_costing" model="res.groups">
+            <field name="name">Costing Group</field>
+            <field name="category_id" ref="mis_user_group"/>
+        </record>
+
+        <record id="group_mis" model="res.groups">
+            <field name="name">MIS Group</field>
+            <field name="category_id" ref="mis_user_group"/>
+             <field name="implied_ids" eval="[(4, ref('ks_aupl_custom.group_costing'))]"/>
+        </record>
+        <record id="group_tool_room" model="res.groups">
+            <field name="name">Tool Room User</field>
+        </record>
+
+        <record id="po_rule_tool_room" model="ir.rule">
+            <field name="name">purchase.order.tool.room</field>
+            <field name="model_id" ref="model_purchase_order"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[Command.link(ref('group_tool_room'))]"/>
+        </record>
+
+        <record id="group_data_entry" model="res.groups">
+            <field name="name">Data Entry User</field>
+        </record>
+
+        <record id="group_inventory_adjustment_user" model="res.groups">
+            <field name="name">Inventory Adjustment User</field>
+            <field name="comment">Users with this group are the only ones allowed to create or confirm inventory adjustments.</field>
+        </record>
+        <record id="sale_order_line_see_all_manufacturing" model="ir.rule">
+            <field name="name">All Orders Lines Manufacturing</field>
+            <field ref="model_sale_order_line" name="model_id"/>
+            <field name="domain_force">[(1,'=',1)]</field>
+            <field name="groups" eval="[(4, ref('mrp.group_mrp_manager'))]"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+        </record>
+
+        <!-- <record id="model_mrp_machine_access" model="ir.model.access">
+            <field name="name">mrp.machine access</field>
+            <field name="model_id" ref="model_mrp_machine"/>
+            <field name="group_id" ref="mrp.group_mrp_manager"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
+        </record> -->
+        <record id="product_pricelist_salesman_rule" model="ir.rule">
+            <field name="name">Salesperson: Own Pricelists Only</field>
+            <field name="model_id" ref="product.model_product_pricelist"/>
+            <field name="domain_force">[('create_uid', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+        </record>
+        <record id="product_pricelist_all_documents_rule" model="ir.rule">
+            <field name="name">Salesperson: All Pricelists</field>
+            <field name="model_id" ref="product.model_product_pricelist"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman_all_leads'))]"/>
+        </record>
+    </data>
+</odoo>

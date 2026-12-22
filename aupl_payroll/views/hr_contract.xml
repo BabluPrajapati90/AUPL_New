@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+     <record id="hr_contract_search_view_inherit" model="ir.ui.view">
+        <field name="name">hr.contract.search.view.inherit</field>
+        <field name="model">hr.contract</field>
+        <field name="inherit_id" ref="hr_contract.hr_contract_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='employee_id']" position="after">
+                <field name="category_ids"/>
+                <filter string="Staff" domain="[('employee_id.aupl_employee_type', '=', 'staff')]" name="aupl_staff"/>
+                <filter string="Labour" domain="[('employee_id.aupl_employee_type', '=', 'labour')]" name="aupl_labour"/>
+            </xpath>
+            <filter name="group_by_structure_type_id" position="after">
+                <filter name="group_by_salary_mode" string="Salary Mode" domain="[]" context="{'group_by': 'salary_mode'}"/>
+            </filter>
+        </field>
+    </record>
+    <record id="hr_contract_form_view_inherit" model="ir.ui.view">
+        <field name="name">hr.contract.form.view.inherit</field>
+        <field name="model">hr.contract</field>
+        <field name="inherit_id" ref="hr_contract.hr_contract_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='salary']/label[@for='wage']" position="attributes">
+                <attribute name="string">Basic</attribute>
+            </xpath>
+            <group name="yearly_benefits" position="inside">
+<!--                <group name="aupl_salary">-->
+                    <field name="actual_salary_rate"/>
+                    <field name="total_rate"/>
+                    <field name="difference_in_salary"/>
+
+<!--                </group>-->
+            </group>
+            <field name="employee_id" position="after">
+                <field name="category_ids" widget="many2many_tags"/>
+            </field>
+            <field name="work_entry_source" position="after">
+                <field name="old_month_salary" readonly="state != 'draft'"/>
+                <field name="new_month_salary" readonly="state != 'draft'"/>
+                <field name="annual_compensation"/>
+                <field name="hourly_rate"/>
+            </field>
+            <xpath expr="//group[@name='top_info_right']" position="inside">
+                <field name="salary_type"/>
+                <field name="duty_hours"/>
+                <field name="ot_after_hours"/>
+                <field name="weekly_off" string="Default Week off"/>
+                <field name="sec_weekly_off" string="Default Sec Week off"/>
+<!--                <field name="old_weekly_off" help="This field data is used to generate payslip and salary sheet"/>-->
+                <field name="bonus_repayment_type"/>
+                <field name="salary_mode" required="1"/>
+                <field name="week_off_ids">
+                    <tree editable="top" >
+                        <field name="date_from"/>
+                        <field name="weekly_off"/>
+                        <field name="sec_weekly_off"/>
+                    </tree>
+                </field>
+            </xpath>
+            <xpath expr="//field[@name='l10n_in_driver_salay']" position="before">
+                <field name="is_overtime_applicable"/>
+            </xpath>
+            <xpath expr="//field[@name='l10n_in_tds']" position="before">
+                <field name="is_pf_applicable"/>
+                <field name="is_prof_tax_applicable"/>
+                <field name="is_lwf_applicable"/>
+            </xpath>
+            <xpath expr="//field[@name='l10n_in_gratuity']" position="attributes">
+                <attribute name="string">Gratuity</attribute>
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='l10n_in_esic_amount']" position="attributes">
+                <attribute name="string">ESIC Amount (%)</attribute>
+            </xpath>
+            <xpath expr="//group[@name='salary']" position="inside">
+                <field name="on_record_salary" invisible="salary_type"/>
+            </xpath>
+            <xpath expr="//field[@name='l10n_in_house_rent_allowance_metro_nonmetro']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='l10n_in_esic_amount']" position="after">
+                <field name="esic_reg_date" invisible="not l10n_in_esic_amount"/>
+                <field name="security" />
+            </xpath>
+            <field name="l10n_in_supplementary_allowance" position="replace"/>
+            <field name="l10n_in_voluntary_provident_fund" position="replace"/>
+            <field name="l10n_in_leave_allowance" position="replace"/>
+            <field name="l10n_in_medical_insurance" position="replace">
+                <field name="bonus_deduction" invisible="salary_type != 'ctc'"/>
+                <field name="l10n_in_gratuity" string="Gratuity" invisible="salary_type != 'ctc'"/>
+                <field name="insurance_deduction" invisible="salary_type != 'ctc'"/>
+            </field>
+            <xpath expr="//field[@name='l10n_in_gratuity']" position="after">
+                <field name="house_rent_allowance"/>
+                <field name="l10n_in_medical_insurance"  invisible="salary_type == 'ctc'"/>
+                <field name="conveyance_allowance"/>
+                <field name="other_allowance"/>
+                <field name="l10n_in_leave_allowance"/>
+                <field name="l10n_in_supplementary_allowance" invisible="1"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Shifts" name="shift">
+                    <group>
+                        <group>
+                            <field name="shift_one" required="1"/>
+                            <field name="shift_two" required="1"/>
+                        </group>
+                        <group>
+                            <field name="last_assigned_shift" readonly="1"/>
+                            <field name="last_week_count" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+            <xpath expr="//page[@ name='shift']" position="after">
+                    <page name="hr_documents" string="HR Documents" groups="aupl_payroll.show_employee_document">
+                        <h5>Increment Letter</h5>
+                        <button name="refresh_compute"
+                                    type="object"
+                                    string="Refresh"
+                                    confirm="This will reset all your changes, Are you sure you want to process?"
+                                    class="btn-primary me-2"/>
+                        <button name="print_letter"
+                                    type="object"
+                                    string="Print"
+                                    class="btn-primary"/>
+                        <field name="increment_letter" readonly="0"/>
+                    </page>
+                </xpath>
+        </field>
+    </record>
+    <record id="action_generate_employee_shift_wizard" model="ir.actions.act_window">
+        <field name="name">Generate shift for employees</field>
+        <field name="res_model">generate.employee.shift</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <record id="hr_contract_tree_view_inherit" model="ir.ui.view">
+        <field name="name">hr.contract.tree.view.inherit</field>
+        <field name="model">hr.contract</field>
+        <field name="inherit_id" ref="hr_contract.hr_contract_view_tree"/>
+
+        <field name="arch" type="xml">
+            <xpath expr="//tree" position="inside">
+                <header>
+
+                    <button name="%(action_weekly_off_wizard)d" type="action" string="Set Weekly Off"
+                            class="btn-primary"/>
+                    <button name="%(hr_payroll.action_hr_payroll_index)d" type="action" string="Index Contracts"
+                            groups="hr_contract.group_hr_contract_manager" display="always"/>
+                    <button name="%(action_reset_week_off_wizard)d" type="action" string="Reset Weekly Off"
+                            class="btn-secondary"/>
+
+                </header>
+
+            </xpath>
+
+        </field>
+    </record>
+    <record id="hr_contract.action_hr_contract" model="ir.actions.act_window">
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'sequence': 2, 'view_id': ref('aupl_payroll.hr_contract_tree_view_inherit')})]"/>
+    </record>
+</odoo>

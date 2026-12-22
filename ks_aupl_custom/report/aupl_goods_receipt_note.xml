@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <template id="report_goods_receipt_note">
+            <t t-call="web.html_container">
+                <t t-call="web.internal_layout">
+                    <t t-foreach="docs" t-as="doc">
+                        <t t-set="o" t-value="doc"/>
+                        <div class="page" style="background-color: black;">
+                            <style>
+                                * {
+                                margin: 0;
+                                padding: 0;
+                                box-sizing: border-box;
+                                font-family: Arial, Helvetica, sans-serif;
+                                }
+                                .main-div {
+                                background-color:white;
+                                }
+                                .main-div .header-div {
+                                padding: 1rem 0.8rem 2rem;
+                                background-color: #293231;
+                                color: #fff;
+                                flex-direction: column;
+                                margin:0 0 1rem;
+                                }
+
+                                .main-div .header-div .top .logo-bar {
+                                }
+                                .top .logo-bar img {
+                                width: 115px;
+                                height: 115px;
+                                margin-top:1rem;
+                                }
+                                .title {
+                                text-align: center;
+                                height: 100px;
+                                line-height: 100px;
+                                margin: 1rem 2px 0 0;
+
+                                box-sizing: border-box;
+                                }
+                                .title h2 {
+                                display: inline-block;
+                                vertical-align: middle;
+                                background-color: #2a7d47;
+                                padding: 1.6rem 2rem;
+                                text-transform: uppercase;
+                                font-size: 14px;
+                                border-radius: 3rem;
+                                font-weight: 900;
+                                color: #fff;
+                                line-height: normal;
+                                }
+                                .bottom {
+                                gap: 10px;
+                                flex-wrap: wrap;
+                                margin-top: 1rem;
+                                }
+                                .header-div table,
+                                .bottom table {
+                                width: 45%;
+                                border-collapse: collapse;
+                                border:1px solid #293231;
+                                }
+                                td {
+                                border: 1px #000 solid;
+                                }
+
+                                .header-div table thead th{
+                                border:1px solid #293231;
+                                }
+                                .header-div table thead th:nth-child(2) {
+                                text-align: left;
+                                color: #000;
+                                }
+                                .header-div table thead th:nth-child(2) span {
+                                display: inline-block;
+                                padding: 0.3rem 0.8rem;
+                                background-color: #fff;
+                                border: 1px solid #000;
+                                border-bottom: none;
+                                border-radius: 0.3rem 0.3rem 0 0;
+                                }
+                                .header-div table tbody tr td:nth-child(1) {
+                                background-color: #2a7d47;
+                                }
+                                .header-div table tbody tr td:nth-child(2) {
+                                background-color: #fff;
+                                color: #000;
+                                }
+                                .header-div table tbody tr td {
+                                padding: 0.3rem 0.8em;
+                                }
+                                .header-div table:nth-child(1) {
+                                margin-bottom: 0.75rem;
+                                }
+                                .supplier-box {
+                                width: 52%;
+                                margin-right:0.85rem;
+                                background-color: #fff;
+                                color: #000;
+                                padding: 2rem 2rem;
+                                border-radius: 2rem;
+                                border: 1.5px solid #000;
+                                }
+                                .supplier_box2 {
+                                width: 53.5%;
+                                }
+
+                                .body-div{
+                                margin-top: 2rem;
+                                }
+
+                                .body-div .table-items thead tr{
+                                background-color: #2a7d47;
+                                border: 1px black solid;
+                                }
+
+                                .body-div .table-items tbody tr td{
+                                vertical-align: middle;
+                                }
+
+                                .body-div .table-items thead th{
+                                color: #fff;
+                                padding: 0.5rem 0.8rem;
+                                text-align: center;
+                                border: 1px black solid;
+                                }
+
+                                .body-div .table-items tfoot th{
+                                text-align:right;
+                                padding:2px 5px;
+                                border:1px solid #000;
+                                }
+
+                                .body-div .table-items tfoot th.total{
+                                background-color: #2a7d47;
+                                color:#fff;
+                                padding-right: 0.5rem;
+                                }
+                                .footer-div{
+                                margin-top: 2rem;
+                                }
+
+                                .footer-div .foot-top{
+                                }
+                                .footer-div .foot-top .content-box{
+                                width: 25%;
+                                height: 110px;
+                                background-color: #fff;
+                                color: #000;
+                                padding: 0.7rem 2rem;
+                                border-radius: 1.5rem;
+                                border: 1.5px solid #000;
+                                font-size: 14px;
+                                }
+
+                                .footer-div .foot-bottom{
+                                width: 100%;
+                                }
+                                .footer-div .foot-bottom .content-box{
+                                width: 100%;
+                                height: 110px;
+                                background-color: #fff;
+                                color: #000;
+                                padding: 0.7rem 2rem;
+                                border-radius: 1.5rem;
+                                border: 1.5px solid #000;
+                                font-size: 14px;
+                                }
+
+                                .second-table tbody tr:nth-child(1){
+                                width:50%;
+                                }
+
+                            </style>
+                            <div class="main-div">
+                                <div class="header-div">
+                                    <div class="top">
+                                        <div class="d-flex  logo-bar">
+                                            <div class="d-flex supplier_box2">
+                                                <img
+                                                        src="ks_aupl_custom/static/src/img/aupl_black.png"
+                                                        alt="img-not-found"
+                                                />
+                                                <span class="title px-3">
+                                                    <h2>Goods Receipts Notes (GRN)</h2>
+                                                </span>
+                                            </div>
+
+                                            <table class="second-table">
+                                                <thead>
+                                                    <tr class="">
+                                                        <th class=""></th>
+                                                        <th class="">
+                                                            <span>Store Copy</span>
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td style="width:52.5%">DOC NO</td>
+                                                        <td>
+                                                            <t t-esc="o.name"/>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>ISSUE NO</td>
+                                                        <td></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>ISSUE DATE</td>
+                                                        <td>
+                                                            <t t-esc="o.scheduled_date" t-options='{"widget": "date"}'/>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>REVISION NO</td>
+                                                        <td></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>REVISION DATE</td>
+                                                        <td></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div class="bottom d-flex">
+                                        <div class="supplier-box">
+                                            <p>Supplier :
+                                                <t t-if="o.partner_id" t-esc="o.partner_id.name"/>
+                                            </p>
+                                        </div>
+                                        <table class="second-table">
+                                            <tbody>
+                                                <tr>
+                                                    <td style="width:52%">GRN No.</td>
+                                                    <td></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>GRN Date</td>
+                                                    <td>
+                                                        <t t-if="o.date_done">
+                                                            <t t-esc="o.date_done" t-options='{"widget": "date"}'/>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <t t-esc="'-'"/>
+                                                        </t>
+                                                    </td>
+                                                    <!--                                                    <td><t t-esc="o.date_done" t-options='{"widget": "date"}'/></td>-->
+                                                </tr>
+                                                <tr>
+                                                    <td>PO No</td>
+                                                    <td></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Invoice No</td>
+                                                    <td></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Delivery Note/Challan No</td>
+                                                    <td></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Requisition/Indent No</td>
+                                                    <td></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Purpose of Buying the Material</td>
+                                                    <td></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>COA Received(Yes/No)</td>
+                                                    <td></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Vehicle Number(LR/GR Number)</td>
+                                                    <td></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Driver Name</td>
+                                                    <td></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Driver Mobile Number</td>
+                                                    <td></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="body-div">
+                                    <table class="table-items">
+                                        <thead>
+                                            <tr>
+                                                <th>Item No</th>
+                                                <th>Item Code</th>
+                                                <th>Item Specification</th>
+                                                <th>Unit</th>
+                                                <th>PO Qty</th>
+                                                <th>Balance to Received</th>
+                                                <th>Received Qty</th>
+                                                <th>Unit Cost</th>
+                                                <th>Total Value</th>
+                                                <th>Balance Qty</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="docs.move_ids" t-as="line">
+                                                <tr style="text-align: center;">
+                                                    <td style="padding: 15px;">
+                                                        <t t-esc="line_index + 1"/>
+                                                    </td>
+                                                    <td>
+                                                        <t t-esc="line.product_id.name"/>
+                                                    </td>
+                                                    <td>
+                                                        <t t-esc="line.description_picking"/>
+                                                    </td>
+                                                    <td>
+                                                        <t t-esc="line.product_uom.name"/>
+                                                    </td>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td>
+                                                        <t t-esc="line.quantity"/>
+                                                    </td>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td></td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th colspan="7" class="total" style="padding: 12px 15px;">Total</th>
+                                                <th></th>
+                                                <th colspan="2"></th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                                <div class="footer-div">
+                                    <div class=" d-flex foot-top">
+                                        <div class="content-box">
+                                            <p>Received by Store:</p>
+                                        </div>
+                                        <div class="content-box">
+                                            <p>Checked by QC/End User:</p>
+                                        </div>
+                                        <div class="content-box">
+                                            <p>Noted by:</p>
+                                        </div>
+                                        <div class="content-box">
+                                            <p>Department Head:</p>
+                                        </div>
+                                    </div>
+                                    <div class="foot-bottom">
+                                        <div class="content-box">
+                                            <p>Remarks:</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

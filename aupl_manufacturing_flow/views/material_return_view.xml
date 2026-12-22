@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!--Form View Start-->
+
+            <!-- Material Return Form -->
+                <record model="ir.ui.view" id="view_material_return_form">
+                    <field name="name">Material Return</field>
+                    <field name="model">mrp.material.return</field>
+                    <field name="arch" type="xml">
+                        <form string="Material Return" duplicate="False" create="False">
+                            <header>
+                                <button name="create_submt_to_store" string="Submit to Store" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                                <button name="action_validate" string="Receive" type="object" class="oe_highlight" invisible="state != 'awaiting_store_receipts'"/>
+                                <button name="action_cancelled"  invisible="state != 'awaiting_store_receipts'" string="Cancel" type="object"/>
+                                <field name="state" widget="statusbar" statusbar_visible="draft,awaiting_store_receipts,done"/>
+                            </header>
+                            <sheet>
+                                <!-- Transfer Button -->
+                                <div class="oe_button_box" name="button_box">
+                                    <button type="object" name="action_open_transfers" class="oe_stat_button" icon="fa-truck" invisible="picking_count == 0" groups="stock.group_stock_user">
+                                        <field name="picking_count" widget="statinfo" string="Transfers" invisible="picking_count == 1"/>
+                                        <field name="picking_count" widget="statinfo" string="Transfer" invisible="picking_count != 1"/>
+                                    </button>
+                                    <button name="action_open_mo" type="object"
+                                        class="oe_stat_button" icon="fa-wrench">
+                                        <div class="o_stat_info">
+                                            <span class="o_stat_text">Manufacturing</span>
+                                        </div>
+                                    </button>
+                                </div>
+                                <widget name="web_ribbon" bg_color="bg-success" text="Quantity Changed" invisible="direct_change == False"/>
+                                <div class="oe_title mb24">
+                                    <h1>                            
+                                        <field id="name" class="text-break" name="name" readonly='1' />
+                                    </h1>                         
+                                </div>
+                                <group>
+                                    <group>
+                                        <field name="direct_change" invisible="1"/>
+                                        <field name="mo_id" readonly="1"/>
+                                    </group>
+                                </group>
+                                <group>
+                                    <group>
+                                        <field name="requested_by" readonly="True" widget="many2one_avatar_user"/>
+                                        <field name="requested_on" readonly="True"/>
+                                    </group>
+                                    <group>
+                                        <field name="received_by" readonly="True" widget="many2one_avatar_user"/>
+                                        <field name="received_on" readonly="True"/>
+                                    </group>
+                                </group>
+                                <notebook>
+                                    <page string="Material Return Lines">
+                                        <field name="material_return_line_ids" readonly="state in ['awaiting_store_receipts', 'done','cancelled']">
+                                            <tree editable="bottom" create="false">
+                                                <field name="state" column_invisible="True"/>
+                                                <field name="company_id" column_invisible="True"/>
+                                                <field name="product_id" readonly="True"/>
+                                                <field name="lot_id" readonly="True"/>
+                                                <field name="received_qty" readonly="True"/>
+                                                <field name="avl_return" readonly="True"/>
+                                                <field name="to_stock_qty"/>
+                                                <field name="to_prodution_qty"/>
+                                                <field name="to_reject_qty"/>
+                                                <field name="to_vendor_ret_qty"/>
+                                                <field name="to_scrap_qty"/>
+                                                <field name="total_return_qty"/>
+                                                <field name="uom_id" readonly="True"/>
+                                                <field name="remarks"/>
+                                                <button name="action_show_boxes_detail" string='Box' type="object" icon="fa-list" role="img" title="Assign Boxes" invisible="parent.state in ['draft', 'cancel']"/>
+                                                <!-- <button name="action_open_details" title="Lots/Serial" class="o_icon_button fa fa-list" type="object"/> -->
+                                            </tree>
+                                        </field>
+                                    </page>
+                                </notebook>
+                            </sheet>
+                            <div class="oe_chatter">
+                                <field name="message_follower_ids"/>
+                                <field name="activity_ids"/>
+                                <field name="message_ids"/>
+                            </div>
+                        </form>
+                    </field>
+                </record>
+
+            <!-- Line Form -->
+                <record model="ir.ui.view" id="view_material_return_lines_form">
+                    <field name="name">Material Return Line</field>
+                    <field name="model">material.return.lines</field>
+                    <field name="arch" type="xml">
+                        <form string="Material Return Line">
+                            <sheet>
+                                <div class="oe_title mb24">
+                                    <h1>                            
+                                        <field name="state" invisible="True"/>
+                                        <field name="company_id" invisible="True"/>
+                                        <field name="product_id" readonly='1' />
+                                    </h1>                         
+                                </div>
+                                <group>
+                                    <group>
+                                        <field name="received_qty" readonly="True"/>
+                                        <field name="total_return_qty" readonly="True"/>
+                                    </group>
+                                </group>
+                                <notebook>
+                                    <page string="Material Return Details">
+                                        <field name="detailed_lines" readonly="state in ['done','cancelled']">
+                                            <tree editable="bottom" create="False">
+                                                <field name="state" invisible="True"/>
+                                                <field name="company_id" invisible="True"/>
+                                                <field name="product_id" readonly="True"/>
+                                                <field name="lot_id" required="True" readonly="True"/>
+                                                <!-- <field name="received_qty" readonly="True"/> -->
+                                                <!-- <field name="total_return_qty" readonly="state != 'draft'"/> -->
+                                                <field name="uom_id" readonly="True"/>
+                                            </tree>
+                                        </field>
+                                    </page>
+                                </notebook>
+                            </sheet>
+                            <div class="oe_chatter">
+                                <field name="message_follower_ids"/>
+                                <field name="activity_ids"/>
+                                <field name="message_ids"/>
+                            </div>
+                        </form>
+                    </field>
+                </record>
+            
+        <!--Form View End-->
+
+        <!--Material Return Tree View Start-->
+            <record id="view_hitech_material_return_list" model="ir.ui.view">
+                <field name="name">mrp.material.return.list</field>
+                <field name="model">mrp.material.return</field>
+                <field name="arch" type="xml">
+                    <tree create="False">
+                        <field name="name"/>
+                        <field name="requested_by" widget="many2one_avatar_user"/>
+                        <field name="received_by" widget="many2one_avatar_user" optional="hide"/>
+                        <field name="state" widget="badge" decoration-success="state == 'done'" decoration-warning="state == 'awaiting_material_issue'" decoration-info="state == 'draft'" decoration-danger="state == 'cancelled'"/>
+                    </tree>
+                </field>
+            </record>
+        <!--Material Return Tree View End-->
+            
+        <!--Material Return Action Start-->
+            <record model="ir.actions.act_window" id="action_material_return">
+                <field name="name">Material Return</field>
+                <field name="res_model">mrp.material.return</field>
+                <field name="view_mode">tree,form</field>
+                 <field name="help" type="html">
+                    <p class="o_view_nocontent_smiling_face">
+                      </p><p>
+                        Click on Create to add a new Material Return.
+                    </p>
+                </field>
+            </record>
+        <!--Material Return Action End-->
+
+        <!--Material Return Search View Start-->
+            <record model="ir.ui.view" id="hitech_material_return_search_view">
+                <field name="name">mrp.material.return.search</field>
+                <field name="model">mrp.material.return</field>
+                <field name="arch" type="xml">
+                    <search>
+                        <field name="state" />
+                        <field name="requested_by" />
+                        <field name="requisition_date" />
+                        <newline />
+                        <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                        <filter string="Awaiting Material Issue" name="awaiting_material_issue" domain="[('state', '=', 'awaiting_material_issue')]"/>
+                        <filter string="Done" name="done" domain="[('state', '=', 'done')]"/>
+                        <filter string="Cancelled" name="cancelled" domain="[('state', '=', 'cancelled')]"/>
+                        <separator/>
+                        <filter string="requisition Date" name="requisition_date" date='requisition_date'/>
+                        <group expand="0" string="Group by...">
+                            <filter string="Requested By" name="requested_by" domain='[]' context="{'group_by': 'requested_by'}"/>
+                            <filter string="Status" name="state" domain='[]' context="{'group_by': 'state'}"/>
+                            <filter string="requisition Date" name="requisition_date" domain='[]' context="{'group_by': 'requisition_date'}"/>
+                        </group>
+                    </search>
+                </field>
+            </record>
+        <!--Material Return Search View End-->
+
+        <!--Menu Start-->
+            <menuitem
+                id="menu_material_return"
+                action="action_material_return"
+                name="Material Return" parent="inventory_menu_material_requistion" sequence="4"
+                groups="stock.group_stock_user"/>
+
+            <menuitem
+                id="mrp_menu_material_return"
+                action="action_material_return"
+                name="Material Return" parent="manufactring_menu_material_requistion" sequence="3"/>
+        <!--Menu End-->
+
+    </data>
+</odoo>

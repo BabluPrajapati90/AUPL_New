@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_indiamart_tree" model="ir.ui.view">
+        <field name="name">view.indiamart.tree</field>
+        <field name="model">indiamart.indiamart</field>
+        <field name="arch" type="xml">
+            <tree string="Indiamart Configuration">
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_indiamart_form" model="ir.ui.view">
+        <field name="name">view.indiamart.form</field>
+        <field name="model">indiamart.indiamart</field>
+        <field name="arch" type="xml">
+            <form string="Indiamart Configuration">
+                <header>
+                    <button type='object' string='Import Lead' name='indiamart_get_lead' class='oe_highlight'
+                            context="{'manual_fetch': True}"></button>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" default_focus="1" placeholder="Shop Name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="is_date_interval"/>
+                            <field name="start_date" invisible="is_date_interval == False"
+                                   required="is_date_interval == True"/>
+                            <field name="end_date" invisible="is_date_interval == False"
+                                   required="is_date_interval == True"/>
+                            <field name="last_call" readonly="True" force_save="True"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="company_id" widget="selection" required="1"/>
+                            <field name="source_id" required="1"/>
+                        </group>
+                    </group>
+                    <separator string="Authentication Information"/>
+                    <group>
+                        <group>
+                            <field name="client_key" password="True"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_indiamart_odoo_connector" model="ir.actions.act_window">
+        <field name="name">indiamart Instances</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">indiamart.indiamart</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new indiamart instance
+            </p>
+            <p>
+                Sync customers, products, orders, locations from indiamart
+            </p>
+        </field>
+    </record>
+
+    <menuitem name="Indiamart" id="menu_indiamart_odoo_connector_root"
+              web_icon="ks_indiamart_connector,static/description/indiamart350.png"
+              groups="crm.group_use_lead,sales_team.group_sale_salesman"
+              sequence="25"
+    />
+
+    <record model="ir.actions.act_window" id="crm_lead_action_pipeline_india_mart_lead">
+        <field name="name">India Mart Pipeline</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">kanban,tree,graph,pivot,form,calendar,activity</field>
+        <field name="domain">[('type','=','lead'),('source_id.name', '=', 'IndiaMart')]</field>
+        <field name="context">{
+            'default_type': 'lead',
+
+            }
+        </field>
+        <field name="search_view_id" ref="crm.view_crm_case_leads_filter"/>
+    </record>
+    <menuitem
+            id="ks_india_mart_crm_menu_op_sub_lead"
+            name="India Mart Lead"
+            action="ks_indiamart_connector.crm_lead_action_pipeline_india_mart_lead"
+            parent="ks_indiamart_connector.menu_indiamart_odoo_connector_root"
+            sequence="1"/>
+
+    <record model="ir.actions.act_window" id="crm_lead_action_pipeline_india_mart_opp">
+        <field name="name">India Mart Pipeline</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">kanban,tree,graph,pivot,form,calendar,activity</field>
+        <field name="domain">[('type','=','opportunity'),('source_id.name', '=', 'IndiaMart')]</field>
+        <field name="context">{
+            'default_type': 'opportunity',
+            'search_default_assigned_to_me': 1
+            }
+        </field>
+        <field name="search_view_id" ref="crm.view_crm_case_opportunities_filter"/>
+    </record>
+    <menuitem
+            id="ks_india_mart_crm_menu_op_sub_opp"
+            name="India Mart Opportunity"
+            action="ks_indiamart_connector.crm_lead_action_pipeline_india_mart_opp"
+            parent="ks_indiamart_connector.menu_indiamart_odoo_connector_root"
+            sequence="1"/>
+
+    <menuitem name="Operation" id="menu_indiamart_odoo_connector_sub"
+              action="action_indiamart_odoo_connector"
+              parent="menu_indiamart_odoo_connector_root"
+              sequence="3"
+    />
+
+</odoo>

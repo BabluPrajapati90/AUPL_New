@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <template id="relieving_letter_document">
+            <t t-set="header_name" t-value="'Experience Letter'"/>
+            <t t-call="aupl_payroll.aupl_payroll_external_layout">
+                <div class="page">
+                    <p style="text-align: right;">Date:
+                        <t t-esc="datetime.datetime.now().strftime('%d/%m/%Y')"/>
+                    </p>
+                    <p>To,
+                        <br/>
+                        <t t-esc="doc.name"/>
+                    </p>
+
+                    <p>Sub: Relieving &amp; Experience Certificate</p>
+
+                    <p>With reference to your letter of resignation, we hereby accept your resignation from the services
+                        of the Organization and you are relieved of your duties and responsibilities from the closing
+                        hours of <t t-esc="doc.relieving_date.strftime('%d/%m/%Y')"/>.
+                    </p>
+
+                    <h4>Your employment details are as follows:</h4>
+                    <p>
+                        Employee Name:
+                        <t t-esc="doc.name"/>
+                        <br/>
+                        Designation:
+                        <t t-esc="doc.job_id.name"/>
+                        <br/>
+                        Date of Joining:
+                        <t t-esc="doc.doj.strftime('%d/%m/%Y')"/>
+                        <br/>
+                        Date of Relieving:
+                        <t t-esc="doc.relieving_date.strftime('%d/%m/%Y')"/>
+                    </p>
+
+                    <p>We would like to reiterate your continued obligation of maintaining confidentiality towards any
+                        proprietary and confidential information of the Firm that you may have had access to during the
+                        course of your employment.
+                    </p>
+
+                    <p>We wish you all the very best in your future endeavors.</p>
+
+                    <p>For <t t-esc="doc.company_id.name"/>
+                        <br/>
+                        <br/>
+                        <br/>
+                        Signed By: _______________________________
+                    </p>
+                </div>
+            </t>
+        </template>
+        <template id="report_relieving_template">
+            <t t-set="header_name" t-value="'Relieving Letter'"/>
+            <t t-call="aupl_payroll.aupl_payroll_external_layout">
+                <div class="page">
+                    <t t-raw="doc.relieving_letter"/>
+                </div>
+            </t>
+        </template>
+        <template id="report_relieving_letter">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-call="aupl_payroll.relieving_letter_document"/>
+                </t>
+            </t>
+        </template>
+        <template id="report_relieving_template_print">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-call="aupl_payroll.report_relieving_template"/>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

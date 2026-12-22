@@ -1,0 +1,121 @@
+<odoo>
+    <record id="view_security_repayment_form" model="ir.ui.view">
+        <field name="name">security.repayment.form</field>
+        <field name="model">security.repayment</field>
+        <field name="arch" type="xml">
+            <form string="Security Refund">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                    <button name="action_confirm" string="Confirm" type="object"  invisible="state != 'draft'"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state in ['draft','cancel']"/>
+                    <button name="load_employees" string="Load Employees" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                           <button name="action_mark_as_paid" string="Mark Paid" type="object"
+                            invisible="state != 'confirmed'" class="btn-primary"
+                            confirm="Are you sure, This record will be marked as paid. action can not be reversed."
+                    />
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <label for="date_from" string="Period"/>
+                            <div>
+                                <field name="date_from" class="oe_inline" placeholder="From Date"
+                                       readonly="state in ['cancel', 'confirmed']"/>
+                                -
+                                <field name="date_to" class="oe_inline" placeholder="To Date"
+                                       readonly="state in ['cancel', 'confirmed']"/>
+                            </div>
+
+                        </group>
+                        <group>
+
+                            <field name="repayment_date" readonly="state not in ['draft']"/>
+                            <field name="structure_id" required="1" readonly="state not in ['draft']"/>
+                            <field name="bank_id" required="state in ['confirmed']" readonly="state not in ['draft','confirmed']"/>
+                        </group>
+
+
+                    </group>
+                    <notebook>
+                        <page string="Cumulative Security Amount">
+                            <field name="cumulative_line_ids" options="{'no_open': True}">
+                                <tree create="0" delete="0" edit="0">
+                                    <field name="employee_id"/>
+                                    <field name="repayment_date"/>
+                                    <field name="is_paid" widget="boolean_toggle"/>
+                                    <field name="security_amt" />
+                                </tree>
+                                <form></form>
+                            </field>
+                            <group col="6" class="mt-2 mt-md-0">
+                                <group class="oe_subtotal_footer">
+<!--                                    <field class="oe_subtotal_footer_separator" name="total_cumulative_amount"/>-->
+                                    <field name="total_cumulative_amount" widget="monetary"
+                                       options="{'currency_field': 'currency_id'}"/>
+                                    <field name="total_paid_amount"
+                                           widget="monetary"
+                                           options="{'currency_field': 'currency_id'}"/>
+                                    <field name="balance_amount"
+                                           class="oe_subtotal_footer_separator"
+                                           widget="monetary"
+                                           options="{'currency_field': 'currency_id'}"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Security Details">
+                            <field name="security_line_ids">
+                                <tree create="0"  edit="0">
+                                    <field name="employee_id"/>
+                                    <field name="payslip_id"/>
+                                    <field name="payslip_state" widget="badge"/>
+                                    <field name="security_amt" />
+                                    <field name="repayment_date"/>
+                                </tree>
+                                <form></form>
+                            </field>
+                            <group col="6" class="mt-2 mt-md-0">
+                                <group class="oe_subtotal_footer">
+                                    <field class="oe_subtotal_footer_separator" name="total_security_amount"/>
+                                </group>
+                            </group>
+                        </page>
+
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_security_repayment_tree" model="ir.ui.view">
+        <field name="name">security.repayment.tree</field>
+        <field name="model">security.repayment</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="repayment_date"/>
+                <field name="balance_amount"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'"
+                       decoration-success="state == 'confirmed'" decoration-danger="state == 'cancel'"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_security_repayment" model="ir.actions.act_window">
+        <field name="name">Security Refund</field>
+        <field name="res_model">security.repayment</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <menuitem id="menu_security_repayment" name="Security Refund"
+              parent="hr_work_entry_contract_enterprise.menu_hr_payroll_root"
+              groups="aupl_payroll.group_security_refund_manager" sequence="61" action="action_security_repayment"/>
+
+</odoo>

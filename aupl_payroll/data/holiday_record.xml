@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_holidays.holiday_status_unpaid" model="hr.leave.type">
+        <field name="auto_entry" eval="True"/>
+    </record>
+</odoo>

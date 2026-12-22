@@ -1,0 +1,8 @@
+<odoo>
+    <record id="ir_sequence_employee_bonus" model="ir.sequence">
+        <field name="name">Employee Bonus Sequence</field>
+        <field name="code">employee.bonus.seq</field>
+        <field name="prefix">BN/%(year)s/</field>
+        <field name="padding">2</field>
+    </record>
+</odoo>

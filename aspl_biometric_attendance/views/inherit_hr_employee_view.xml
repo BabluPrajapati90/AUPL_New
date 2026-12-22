@@ -1,0 +1,24 @@
+<?xml version="1.0" ?>
+<odoo>
+    <data>
+        <record id="inherit_hr_employee_view_form" model="ir.ui.view">
+            <field name="name">Hr Employee Form View</field>
+            <field name="model">hr.employee</field>
+            <field name="inherit_id" ref="hr.view_employee_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='mobile_phone']" position="before">
+                    <field name="attendance_ids" invisible="1"/>
+                    <field string="Biometric Code" name="biometric_no" readonly="attendance_ids"/>
+                </xpath>
+            </field>
+        </record>
+        <record id="hr_attendance.hr_attendance_action" model="ir.actions.act_window">
+            <field name="context">
+                {
+                "search_default_employee": 1,
+                "is_form_view": 1,
+                }
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="l10n_in_ewaybill_form_view_inherit" model="ir.ui.view">
+        <field name="name">l10n.in.ewaybill.form.view.inherit</field>
+        <field name="model">l10n.in.ewaybill</field>
+        <field name="inherit_id" ref="l10n_in_ewaybill_stock.l10n_in_ewaybill_form_view"/>
+        <field name="arch" type="xml">
+            <header position="inside">
+                <button string="Out DC" icon="fa-download" type="action"
+                        name="%(ks_aupl_custom.action_report_aupl_out_delivery_report)d"/>
+            </header>
+            <xpath expr="//notebook//field[@name='product_id']" position="after">
+                <field name="description" />
+                <field name="ewaybill_hsn_code" string="HSN"/>
+            </xpath>
+            <xpath expr="//field[@name='ewaybill_price_unit']" position="after">
+                <field name="sale_line_id" column_invisible="1"/>
+                <button name="action_refresh_ewaybill_price_unit" type="object" icon="fa-refresh" title="Refresh Price from Sale Order" invisible="parent.state != 'pending' or not sale_line_id"/>
+            </xpath>
+            <xpath expr="//field[@name='transporter_id']" position="after">
+                <field name="challan_type"/>
+            </xpath>
+            <xpath expr="//field[@name='transporter_id']" position="attributes">
+                     <attribute name="domain">[('is_transporter','=',True)]</attribute>
+                </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,2 @@
+id,name,model_id/id,group_id/id,perm_read,perm_write,perm_create,perm_unlink
+hitech_inventory_adjustments_update.access_inventory_adjustments_update_wizard,access_inventory_adjustments_update_wizard,hitech_inventory_adjustments_update.model_inventory_adjustments_update_wizard,base.group_user,1,1,1,1

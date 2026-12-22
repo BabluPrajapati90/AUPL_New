@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="mrp_workorder_view_form_inherit_remarks" model="ir.ui.view">
+            <field name="name">mrp.workorder.view.form.inherit.remarks</field>
+            <field name="model">mrp.workorder</field>
+            <field name="inherit_id" ref="mrp.mrp_production_workorder_form_view_inherit"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='time_ids']/tree/field[@name='employee_id']" position="attributes">
+                    <attribute name="options">{'no_create':True,'no_edit':True}</attribute>
+                </xpath>
+                <page name="time_tracking" position="inside">
+                    <button type="object" class="btn-primary" name="load_employees" string="Load Employee" invisible="state not in ['progress','ready']"/>
+                </page>
+                <field name="qty_production" position="after">
+                    <field name="mo_target_qty"/>
+                </field>
+                <xpath expr="//notebook" position="inside">
+                    <page string="Remarks &amp; Check Sheet" name="remarks">
+                        <group>
+                            <group>
+                                <field name="remarks" placeholder="Remarks will be displayed here"/>
+                            </group>
+                            <group>
+                                <field name="check_sheet" placeholder="Check Sheet ref will be displayed here"/>
+                            </group>
+                        </group>
+                    </page>
+                </xpath>
+                <xpath expr="//notebook" position="inside">
+                    <page string="Scrap" name="scrap">
+                        <group>
+                            <field name="scrap_product_id"/>
+                            <field name="scrap_quantity"/>
+                        </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+        <record id="mrp_production_form_view_inherit_o2m" model="ir.ui.view">
+            <field name="name">mrp.production.form.view.inherit.o2m</field>
+            <field name="model">mrp.workorder</field>
+            <field name="inherit_id" ref="mrp.mrp_production_workorder_tree_editable_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//button[@name='%(mrp.act_mrp_block_workcenter_wo)d']" position="attributes">
+                    <attribute name="invisible">(state == 'done')</attribute>
+                </xpath>
+                <xpath expr="//field[@name='product_id']" position="attributes">
+                    <attribute name="options">{'no_open': True,'no_create':True,'no_edit':True}</attribute>
+                </xpath>
+                <xpath expr="//field[@name='workcenter_id']" position="attributes">
+                    <attribute name="options">{'no_create':True,'no_edit':True}</attribute>
+                </xpath>
+            </field>
+        </record>
+        <record id="oee_loss_form_view" model="ir.ui.view">
+            <field name="name">mrp.workcenter.productivity.loss.form</field>
+            <field name="model">mrp.workcenter.productivity.loss</field>
+            <field name="inherit_id" ref="mrp.oee_loss_form_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='loss_id']" position="attributes">
+                    <attribute name="domain">[('loss_type', 'in', ['quality', 'availability','productive', 'performance'])]</attribute>
+                </xpath>
+            </field>
+        </record>
+        <record id="oee_tree_view" model="ir.ui.view">
+            <field name="name">mrp.workcenter.productivity.tree</field>
+            <field name="model">mrp.workcenter.productivity</field>
+            <field name="inherit_id" ref="mrp.oee_tree_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//tree" position="inside">
+                    <field name="duration_hour" widget="float_time" />
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

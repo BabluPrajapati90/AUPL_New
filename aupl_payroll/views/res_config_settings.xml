@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_config_settings_form_view_inherit_employee" model="ir.ui.view">
+        <field name="name">res.config.settings.form.view.inherit.employee</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr_payroll.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='hr_payroll_accountant']" position="after">
+                <h2>Default Email for Payroll Advice</h2>
+                <block string="Employee Email Settings" name="employee_email_settings">
+                    <setting help="This Email will be used in payment advice excel report if employee's email id is not defined" title="Default Email for Payroll Advice">
+                        <field name="employee_payroll_advice_email"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+    <record id="res_config_settings_form_view_inherit_employee2" model="ir.ui.view">
+        <field name="name">res.config.settings.form.view.inherit.employee2</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='employees_setting_container']" position="after">
+                 <block string="HR User" name="aupl_hr_users">
+                        <setting  help="Select HR user to send mails" title="aupl_hr_user">
+                            <field name="aupl_hr_user_id"/>
+                        </setting>
+                    </block>
+            </xpath>
+        </field>
+    </record>
+    <record id="res_config_settings_form_view_inherit_attendance" model="ir.ui.view">
+        <field name="name">res.config.settings.form.view.inherit.attendance</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr_attendance.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='hr_attendance']" position="replace">
+                <app data-string="Attendances" string="Attendances" name="hr_attendance" groups="hr_attendance.group_hr_attendance_manager">
+                    <block title="Modes" name="kiosk_mode_setting_container">
+                        <setting string="Kiosk Mode" company_dependent="1" help="Define the way the user will be identified by the application.">
+                            <field name="attendance_kiosk_mode" required="1" class="w-75"/>
+                        </setting>
+                        <setting string="Attendances from Backend" company_dependent="1" help="Allow Users to Check in/out from Odoo.">
+                            <field name="attendance_from_systray" required="1"/>
+                        </setting>
+                    </block>
+                    <block title="Kiosk Settings">
+                        <setting invisible="attendance_kiosk_mode == 'manual'" company_dependent="1" help="Define the camera used for the barcode scan.">
+                            <field name="attendance_barcode_source" required="1"/>
+                        </setting>
+                        <setting string="Display Time" company_dependent="1" help="Choose how long the greeting message will be displayed.">
+                            <field name="attendance_kiosk_delay" required="1" class="text-center" style="width: 10%; min-width: 4rem;"/><span> seconds</span>
+                        </setting>
+                        <setting title="Set PIN codes in the employee detail form (in HR Settings tab)." invisible="attendance_kiosk_mode == 'barcode'" help="Use PIN codes (defined on the Employee's profile) to check-in.">
+                            <field name="attendance_kiosk_use_pin"/>
+                        </setting>
+                        <setting title="Kiosk Mode Adress" help="Use this url to access your kiosk mode from any device. Warning, anybody with the link can access your kiosk.">
+                            <field name="attendance_kiosk_url" class="o_hr_kiosk_url_media w-100" style="width:100% !important;" widget="CopyClipboardURL"/>
+                            <br/>
+                            <span>
+                                If your address is compromised, you can refresh it to generate a new one.
+                            </span>
+                            <br/>
+                            <button name="regenerate_kiosk_key" type="object" string="Generate a new Kiosk Mode URL" class="btn-link" icon="fa-refresh"/>
+                        </setting>
+                    </block>
+                    <block title="Extra Hours" name="overtime_settings">
+                        <setting title="Activate the count of employees' extra hours." string="Count of Extra Hours" company_dependent="1" help="Compare attendance with working hours set on employee.">
+                            <field name="hr_attendance_overtime"/>
+                        </setting>
+                        <setting  string="AUPL lunch time" help="This lunch time will be considered while creating OT lines" >
+                            <field name="lunch_time" widget="float_time" style="width: 10%; min-width: 4rem;"/> <span>Hours</span>
+                        </setting>
+
+
+                        <setting title="Tolerance" string="Tolerance" >
+                            <label for="overtime_company_threshold" class="o_form_label">
+                                    Tolerance Time In Favor Of Company
+                                </label>
+                                <div class="text-muted">
+                                    Allow a period of time (around working hours) where extra time will not be counted, in benefit of the company
+                                </div>
+                                <span>Time Period </span><field name="overtime_company_threshold" class="text-center" required="hr_attendance_overtime" style="width: 10%; min-width: 4rem;"/><span> Minutes</span>
+                                <br/>
+                                <br/>
+                                <label for="overtime_employee_threshold" class="o_form_label">
+                                    Tolerance Time In Favor Of Employee
+                                </label>
+                                <div class="text-muted">
+                                    Allow a period of time (around working hours) where extra time will not be deducted, in benefit of the employee
+                                </div>
+                                <span>Time Period </span><field name="overtime_employee_threshold" class="text-center" required="hr_attendance_overtime" style="width: 10%; min-width: 4rem;"/><span> Minutes</span>
+
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+
+
+</odoo>

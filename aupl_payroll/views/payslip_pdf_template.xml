@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="hr_payroll.report_payslip">
+
+        <t t-set="doc" t-value="o"/>
+        <t t-set="header_name" t-value="o.name"/>
+        <t t-set="title_font" t-value="35"/>
+        <t t-call="aupl_payroll.aupl_payroll_external_layout">
+            <div class="page">
+
+                <t t-set="is_invalid" t-value="o._is_invalid()"/>
+                <div t-if="is_invalid">
+                    <strong id="invalid_warning">
+                        <span t-out="is_invalid">This payslip is not validated. This is not a legal document.</span>
+                    </strong>
+                </div>
+                <div t-else="">
+                    <div class="oe_structure"/>
+                </div>
+                <table name="employee-infos" id="employee_info_table_1"
+                       class="table table-sm table-bordered ">
+                    <tr id="employee_info_line_1">
+                        <td class="w-15">
+                            <strong>Name</strong>
+                        </td>
+                        <td class="w-35">
+                            <span t-esc="o.employee_id.name"/>
+                        </td>
+                        <td class="w-15">
+                            <strong>Pay Mode</strong>
+                        </td>
+                        <td class="w-35">
+                            <t t-if="o.salary_mode == 'bank'">
+                                <strong>Bank</strong>
+                            </t>
+                            <t t-else="">
+                                <strong>Cash</strong>
+                            </t>
+                        </td>
+                    </tr>
+                    <tr id="employee_info_line_2">
+                        <td>
+                            <strong>Employee Code</strong>
+                        </td>
+                        <td>
+                            <span t-field="o.employee_id.biometric_no"/>
+                        </td>
+                        <td>
+                            <strong>Bank Name</strong>
+                        </td>
+                        <td>
+                            <span t-field="o.employee_id.bank_account_id.bank_id.name"/>
+                        </td>
+                    </tr>
+                    <tr id="employee_info_line_3">
+                        <td>
+                            <strong>Designation</strong>
+                        </td>
+                        <td>
+                            <span class="text-capitalize" t-field="o.employee_id.job_title"/>
+                        </td>
+                        <td>
+                            <strong>Bank A/C No</strong>
+                        </td>
+                        <td>
+                            <span t-field="o.employee_id.bank_account_id.acc_number"/>
+                        </td>
+                    </tr>
+                    <tr id="employee_info_line_4">
+                        <td>
+                            <strong>Department</strong>
+                        </td>
+                        <td>
+                            <span class="text-capitalize" t-field="o.employee_id.department_id.name"/>
+                        </td>
+                        <td>
+                            <strong>UAN</strong>
+                        </td>
+                        <td>
+                            <span t-field="o.employee_id.l10n_in_uan"/>
+                        </td>
+                    </tr>
+                    <tr id="employee_info_line_5">
+                        <td>
+                            <strong>Location</strong>
+                        </td>
+                        <td>
+                            <span t-field="o.employee_id.work_location_id.name"/>
+                        </td>
+                        <td>
+                            <strong>ESI No</strong>
+                        </td>
+                        <td>
+                            <span t-field="o.employee_id.l10n_in_esic_number"/>
+                        </td>
+                    </tr>
+                    <tr id="employee_info_line_6">
+                        <td>
+                            <strong>Date of Joining</strong>
+                        </td>
+                        <td>
+                            <span t-field="o.employee_id.doj"/>
+                        </td>
+                        <td>
+                            <strong>PAN No</strong>
+                        </td>
+                        <td>
+                            <span t-field="o.employee_id.l10n_in_pan"/>
+                        </td>
+                    </tr>
+                    <tr id="employee_info_line_7">
+                        <td>
+                            <strong>Worked Days</strong>
+                        </td>
+                        <td>
+                            <span t-esc="'{:,.0f}'.format(o.total_days)"/>
+                        </td>
+                        <td>
+                            <strong t-if="o.contract_id.salary_type == 'ctc'">Current CTC</strong>
+                            <strong t-else="">Current Salary</strong>
+                        </td>
+                        <td>
+                            <span t-esc="'{:,.0f}'.format(o.contract_id.actual_salary_rate)"/>
+                        </td>
+                    </tr>
+                </table>
+
+                <div id="total">
+                    <table class="table table-sm">
+                        <thead class="o_black_border">
+                            <tr>
+                                <th id="line_header_name">Name</th>
+                                <th id="line_header_amount" class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t id="payslip_lines">
+                                <span t-foreach="o.line_ids.filtered(lambda line: line.appears_on_payslip)" t-as="line">
+                                    <t t-set="line_styling" t-value="line.get_payslip_styling_dict()"/>
+                                    <t t-set="line_style"/>
+                                    <t t-set="line_class"/>
+                                    <t t-if="line.code in line_styling">
+                                        <t t-set="line_style" t-value="line_styling[line.code]['line_style']"/>
+                                        <t t-set="line_class" t-value="line_styling[line.code]['line_class']"/>
+                                    </t>
+                                    <tr t-att-class="line_class" t-att-style="line_style" id="line_display">
+                                        <td id="payslip_line_name">
+                                            <span t-field="line.name"/>
+                                        </td>
+                                        <td id="payslip_line_total" class="text-end">
+                                            <span t-esc="line.total"
+                                                  t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;: o.company_id.currency_id}"
+                                                  t-att-style="'color:#875A7B;' if line.total &lt; 0 else ''"/>
+                                        </td>
+                                    </tr>
+                                </span>
+                            </t>
+                        </tbody>
+                    </table>
+                    <div class="oe_structure"/>
+                </div>
+                <div id="to_pay">
+                    <p t-if="o.net_wage &gt;= 0">
+
+                        <strong>Net pay :-
+                            <i  t-esc="o.number_to_words(line.total)"/>
+                        </strong>
+                    </p>
+                </div>
+                <p class="text-start">For AADINATH UVPACK PVT. LTD. </p>
+            </div>
+        </t>
+
+    </template>
+</odoo>

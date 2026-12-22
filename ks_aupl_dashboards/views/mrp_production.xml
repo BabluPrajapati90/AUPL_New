@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <menuitem id="menu_mrp_production_dashboard_aupl"
+              name="AUPL Dashboards"
+              parent="ks_dashboard_ninja.board_menu_root"
+    />
+
+    <record id="view_mrp_production_tree" model="ir.ui.view">
+        <field name="name">mrp.production.tree</field>
+        <field name="model">mrp.production</field>
+        <field name="arch" type="xml">
+            <tree create="0" delete="0">
+                <field name="name"/>
+                <field name="sale_order_id"/>
+                <field name="active_operation" widget="many2many_tags"/>
+                <field name="target_qty"/>
+                <field name="product_qty"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_mrp_production_filter_inherit" model="ir.ui.view">
+        <field name="name">mrp.production.filter.inherit</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.view_mrp_production_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                
+                <field name="customer_id" string="Customer"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_sale_order" string="Sale Order" context="{'group_by': 'sale_order_id'}"/>
+                    <filter name="group_by_customer" string="Customer" context="{'group_by': 'customer_id'}"/>
+                    <filter name="group_type" string="Shit Type" context="{'group_by': 'shift_type'}"/>
+                    
+                </group>
+            </xpath>
+            <xpath expr="//filter[@name='todo']" position="before">
+                <filter name="sale_order_job_type_work" string="Job work" domain="[('sale_order_job_type', '=', 'job_work')]"/>
+                    <filter name="sale_order_job_type_self_prod" string="Self Production" domain="[('sale_order_job_type', '=', 'self_prod')]"/>
+                    <filter name="sale_order_job_type_mould_mf" string="Mould Manufacturing" domain="[('sale_order_job_type', '=', 'mould_mf')]"/>
+                    <separator/>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="action_active_operations_view" model="ir.actions.act_window">
+        <field name="name">Operation Tracker</field>
+        <field name="res_model">mrp.production</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('active_operation', '!=', False), ('state', 'in', ('progress', 'confirm', 'to_close'))]
+        </field>
+        <field name="view_id" ref="view_mrp_production_tree"/>
+    </record>
+
+    <menuitem id="menu_mrp_production_dashboard"
+              name="Operation Tracker"
+              parent="menu_mrp_production_dashboard_aupl"
+              action="action_active_operations_view"/>
+
+    <record id="view_mrp_production_tree_2" model="ir.ui.view">
+        <field name="name">mrp.production.tree2</field>
+        <field name="model">mrp.production</field>
+        <field name="arch" type="xml">
+            <tree  create="0" delete="0">
+
+                <field name="currency_id" column_invisible="True"/>
+                <field name="customer_id" optional="show"/>
+                <field name="name" optional="show"/>
+                <field name="date_start" optional="hide"/>
+                <field name="date_finished" optional="hide"/>
+                <field name="duration_expected" optional="hide"/>
+                <field name="duration" optional="hide"/>
+                <field name="name" optional="show"/>
+                <field name="product_id" optional="show"/>
+                <field name="lot_producing_id" string="Shift" optional="show"/>
+                <field name="shift_type" string="Shift Type" optional="show"/>
+                <field name="product_qty" string="Target Qty" sum="Total" optional="hide"/>
+                <field name="ok_produced_fg" string="OK Qty" sum="Total" optional="show"/>
+                <field name="total_fg_scrap" string="Rej Qty" sum="Total" optional="hide"/>
+                <field name="rejected_qty_rate" string="Rej Rate %" sum="Total" optional="hide"/>
+                <field name="total_produced_lots" sum="Total" optional="hide"/>
+                <field name="produced_per_lot" sum="Total" optional="hide"/>
+                <field name="lots_on_hold" sum="Total" optional="hide"/>
+                <field name="sale_order_id" optional="hide"/>
+                <field name="raw_material_cost" widget="monetary" sum="Total" optional="show"/>
+
+                <field name="direct_emp_count" optional="hide"/>
+                <field name="direct_dept_cost" optional="hide"/>
+                <field name="indirect_emp_count" optional="hide"/>
+                <field name="indirect_dept_cost" optional="hide"/>
+                <field name="casual_labour" optional="hide"/>
+                <field name="casual_labour_cost" optional="hide"/>
+
+                <field name="labor_cost" widget="monetary" sum="Total" optional="show"/>
+                <field name="power_consumption" widget="monetary" sum="Total" optional="show"/>
+                <field name="diesel_consumption" widget="monetary" sum="Total" optional="show"/>
+                <field name="scrapped_product_cost" widget="monetary" sum="Total" optional="show"/>
+                <field name="misc_expense_amount" widget="monetary" sum="Total" optional="hide"/>
+                <field name="diwali_bonus_amount" widget="monetary" sum="Total" optional="hide"/>
+                <field name="interest_amount" widget="monetary" sum="Total" optional="hide"/>
+                <field name="overhead_cost" widget="monetary" sum="Total" optional="hide"/>
+                <field name="total_cost" widget="monetary" sum="Total" optional="show" decoration-bf="1" class="fw-bold"/>
+                <field name="sale_line_unit_price"  sum="Total" optional="show"/>
+                <field name="sale_line_packing_unit_price"  sum="Total" optional="show"/>
+                <field name="sale_line_price_total" widget="monetary" sum="Total" optional="show" decoration-bf="1"  class="fw-bold"/>
+                <field name="profit_loss" widget="monetary" sum="Total" optional="show" decoration-bf="1" class="fw-bold"
+                     decoration-danger="profit_loss &lt; 0" decoration-success="profit_loss &gt; 0"
+                />
+
+                <field name="cost_per_unit" widget="monetary" sum="Total" optional="hide"/>
+                <field name="manpower_per_unit" widget="monetary" sum="Total" optional="hide"/>
+
+            </tree>
+        </field>
+    </record>
+
+
+    <record id="action_mo_cost_view" model="ir.actions.act_window">
+        <field name="name">MIS Dashboard</field>
+        <field name="res_model">mrp.production</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', '=', 'done')]
+        </field>
+        <field name="context">{'search_default_group_by_sale_order': 1}</field>
+        <field name="view_id" ref="view_mrp_production_tree_2"/>
+    </record>
+
+    <menuitem id="menu_mrp_production_dashboard_cost"
+              name="MIS Dashboard"
+              parent="menu_mrp_production_dashboard_aupl"
+              action="action_mo_cost_view"
+              groups="ks_aupl_custom.group_mis"
+    />
+</odoo>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Tree View -->
+    <record id="view_requisition_reason_tree" model="ir.ui.view">
+        <field name="name">requisition.reason.view.tree</field>
+        <field name="model">requisition.reason</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_requisition_reason_form" model="ir.ui.view">
+        <field name="name">requisition.reason.view.form</field>
+        <field name="model">requisition.reason</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_requisition_reason" model="ir.actions.act_window">
+        <field name="name">Requisition Reason</field>
+        <field name="res_model">requisition.reason</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new requisition Reason
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Item -->
+    <menuitem id="menu_requisition_reason"
+              name="Requisition Reason"
+              action="action_requisition_reason"
+              parent="employee_purchase_requisition.employee_purchase_requisition_configuration_menu"
+              groups="base.group_system"
+              sequence="20"/>
+</odoo>

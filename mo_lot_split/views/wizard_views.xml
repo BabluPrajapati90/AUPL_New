@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Wizard Form View -->
+    <record id="view_split_production_lot_wizard_form" model="ir.ui.view">
+        <field name="name">split.production.lot.wizard.form</field>
+        <field name="model">split.production.lot.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Split Production Lot">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="mo_id" options="{'no_create': True, 'no_edit': True}"/>
+                            <field name="product_id"/>
+                            <field name="parent_lot_id"/>
+                        </group>
+                        <group>
+                            <field name="location_id"/>
+                            <field name="available_qty" readonly="1"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="alert" colspan="2">
+                        <strong>How it works:</strong> The <em>Parent Lot</em> will keep the remaining quantity
+                        after you define the quantities to be moved into new child lots below.
+                        Enter only the grades that should be separated from the parent.
+                    </div>
+                    <group string="Split Configuration">
+                        <field name="split_line_ids" nolabel="1" colspan="2">
+                            <tree editable="bottom">
+                                <field name="grade"/>
+                                <field name="quantity"/>
+                            </tree>
+                        </field>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="parent_remaining_qty" readonly="1" style="font-weight: bold;"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_split" string="Split Lot" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Wizard Action -->
+    <record id="action_split_production_lot_wizard" model="ir.actions.act_window">
+        <field name="name">Split Production Lot</field>
+        <field name="res_model">split.production.lot.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

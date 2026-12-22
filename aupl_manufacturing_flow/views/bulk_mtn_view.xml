@@ -1,0 +1,110 @@
+<odoo>
+    <!-- Form View -->
+    <record id="view_bmt_note_form" model="ir.ui.view">
+        <field name="name">bulk.material.transfer.note.form</field>
+        <field name="model">bulk.material.transfer.note</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_intransit" invisible="state != 'draft'" string="Send" type="object" class="oe_highlight"/>
+                    <button name="action_received" invisible="state != 'intransit'" string="Received" type="object" class="oe_highlight"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,intransit,received" readonly="1"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <field name="picking_id" invisible='1'/>
+                        <button name="open_transfer" type="object" class="oe_stat_button" icon="fa-truck" invisible="picking_id == False">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Transfer</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1 class="d-flex">
+                            <field name="name" readonly='1'/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Transfer Details">
+                            <field name="transfer_date" readonly='1'/>
+                            <field name="transfer_by" readonly='1'/>
+                            <!-- <field name="source"/>
+                            <field name="destination"/> -->
+                        </group>
+                        <group string="Receiving Details">
+                            <field name="received_date" readonly='1'/>
+                            <field name="received_by" readonly='1'/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Production Info"> 
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <tree editable="bottom">
+                                    <field name="shift_id" domain="[('state', '!=', 'draft')]" force_save='1'/>
+                                    <field name="production_id" readonly='1' force_save='1'/>
+                                    <field name="product_id" readonly='1' force_save='1'/>
+                                    <field name="lot_id" readonly='1' force_save='1'/>
+                                    <field name="source_location_id" readonly='1' force_save='1'/>
+                                    <field name="dest_location_id" force_save='1' required='1'/>
+                                    <field name="produced_qty" readonly='1' force_save='1'/>
+                                    <field name="already_transferred" readonly='1' force_save='1'/>
+                                    <field name="available_for_transfer" force_save='1'/>
+                                    <field name="to_be_transferred"/>
+                                    <field name="to_be_scraped"/>
+                                    <!-- <field name="finished_good"/> -->
+                                    <field name="total_transfer"/>
+                                    <field name="label"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="bulk_mtn_search_search" model="ir.ui.view">
+        <field name="name">bulk.material.transfer.note.search</field>
+        <field name="model">bulk.material.transfer.note</field>
+        <field name="arch" type="xml">
+            <search string="Search Shifts">
+                <field name="name"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="view_bmt_note_tree" model="ir.ui.view">
+        <field name="name">bulk.material.transfer.note.tree</field>
+        <field name="model">bulk.material.transfer.note</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="transfer_by"/>
+                <field name="transfer_date"/>
+                <field name="received_by"/>
+                <field name="received_date"/>
+                <field name="state" optional="show" widget="badge" decoration-danger="state=='cancel'" decoration-info="state== 'draft'" decoration-success="state == 'received'" decoration-warning="state == 'intransit'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_bmt_note" model="ir.actions.act_window">
+        <field name="name">Bulk Material Transfer Notes</field>
+        <field name="res_model">bulk.material.transfer.note</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+        
+    <!-- Menu -->
+    <!-- <menuitem id="menu_bmt_root" name="Bulk Material Transfer" sequence="10"/> -->
+    <menuitem 
+        id="menu_bmt_note" 
+        sequence="151"
+        name="Bulk Material Transfer" 
+        parent="mrp.menu_mrp_configuration" 
+        action="action_bmt_note"/>
+
+</odoo>

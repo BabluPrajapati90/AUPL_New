@@ -1,0 +1,55 @@
+<odoo>
+    <data>
+        <!-- Form Start -->
+            <record id="view_release_stock" model="ir.ui.view">
+                <field name="name">mrp.release.production.wizard.form</field>
+                <field name="model">mrp.release.production</field>
+                <field name="arch" type="xml">
+                    <form string="Release Stock">
+                        <sheet>
+                            <div class="oe_title mb24">
+                                <h1>                            
+                                    <field id="mo_id" class="text-break" name="mo_id" readonly="True"/>
+                                </h1>                         
+                            </div>
+                            <group>
+                                <group>
+                                    <field name="pending_release_qty" readonly="True"/>
+                                    <field name="release_qty"/>
+                                </group>
+                                <group>
+                                    <field name="total_fg"/>
+                                    <field name="total_scrap"/>
+                                </group>
+                            </group>
+                            <notebook>
+                                <page string='Shift'>
+                                    <field name='line_ids'>
+                                        <tree editable='bottom' create='false' delete='false'>
+                                            <field name='shift_id' readonly='1'/>
+                                            <field name='mrp_id' readonly='1'/>
+                                            <field name='product_id' readonly='1'/>
+                                            <field name='total_shift_qty' readonly='1'/>
+                                            <field name='already_released_qty' readonly='1'/>
+                                            <field name='pending_released_qty' readonly='1'/>
+                                            <field name='fg_dest_location_id' required='1'/>
+                                            <field name='fg_qty'/>
+                                            <field name='scrap_qty'/>
+                                            <field name='total_release'/>
+                                        </tree>
+                                    </field>
+                                </page>
+                            </notebook>
+                        </sheet>
+                        <footer>
+                            <!-- <button name="action_release" string="Create Production Delivery" type="object" class="btn-primary"/> -->
+                            <button name="action_release" string="Release" type="object" class="btn-primary"/>
+                            <button string="Cancel" class="btn-secondary" special="cancel"/>
+                        </footer>
+                    </form>
+                </field>
+            </record>
+        <!-- Form End -->
+    </data>
+
+</odoo>

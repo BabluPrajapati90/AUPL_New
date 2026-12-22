@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <data noupdate='1'>
+            <record id="seq_bmtn" model="ir.sequence">
+                <field name="name">BMTN Transfer Sequence</field>
+                <field name="code">bulk.mtn.seq</field>
+                <field name="prefix">BMTN/%(year)s/</field>
+                <field name="implementation">no_gap</field>
+                <field name="padding">4</field>
+                <field name="number_next">1</field>
+                <field name="company_id" eval="False"/>
+            </record>
+
+            <record id="seq_material_requisition" model="ir.sequence">
+                <field name="name">mrp Material Requisition Sequence</field>
+                <field name="code">mrp.material.requisition</field>
+                <field name="prefix">MREQ/%(year)s/</field>
+                <field name="implementation">no_gap</field>
+                <field name="padding">4</field>
+                <field name="number_next">1</field>
+                <field name="company_id" eval="False"/>
+            </record>
+
+            <record id="seq_material_return" model="ir.sequence">
+                <field name="name">MRP Return Sequence</field>
+                <field name="code">mrp.material.return</field>
+                <field name="prefix">MRETURN/%(year)s/</field>
+                <field name="implementation">no_gap</field>
+                <field name="padding">4</field>
+                <field name="number_next">1</field>
+                <field name="company_id" eval="False"/>
+            </record>
+
+            <record id="seq_material_release" model="ir.sequence">
+                <field name="name">Material Release Sequence</field>
+                <field name="code">material.release</field>
+                <field name="prefix">RELEASE/%(year)s/</field>
+                <field name="implementation">no_gap</field>
+                <field name="padding">4</field>
+                <field name="number_next">1</field>
+                <field name="company_id" eval="False"/>
+            </record>
+    </data>
+</odoo>

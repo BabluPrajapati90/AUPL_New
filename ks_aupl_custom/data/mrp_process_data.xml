@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mrp_process_mould" model="mrp.process">
+        <field name="name">Mould</field>
+    </record>
+
+    <record id="mrp_process_im" model="mrp.process">
+        <field name="name">IM</field>
+    </record>
+
+    <record id="mrp_process_uv" model="mrp.process">
+        <field name="name">UV</field>
+    </record>
+
+    <record id="mrp_process_umtrasonic_welding" model="mrp.process">
+        <field name="name">Ultrasonic Welding</field>
+    </record>
+
+    <record id="mrp_process_jig_manufacturing" model="mrp.process">
+        <field name="name">Jig Manufacturing</field>
+    </record>
+</odoo>

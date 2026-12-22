@@ -1,0 +1,131 @@
+<odoo>
+    <data>
+        <record id="ks_account_move_form_inherit" model="ir.ui.view">
+            <field name="name">view.account.move.form.inherit</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_move_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//header" position="inside">
+                    <button name="action_print_aupl_e_invoice" type="object" icon="fa-download"
+                            invisible="move_type not in ['out_invoice','out_refund']" string="E Invoice"/>
+                </xpath>
+                <xpath expr="//button[@name='action_post'][2]" position="attributes">
+                    <attribute name="confirm">Are you sure you have added Rejected Quantity and Package count?
+                    </attribute>
+                </xpath>
+                <xpath expr="//button[@name='action_view_source_sale_orders']" position="after">
+                    <button class="oe_stat_button" type="object" groups="stock.group_stock_user"
+                            name="action_view_scraps" icon="fa-recycle"
+                            invisible="scrap_count &lt;= 0">
+                        <field name="scrap_count" widget="statinfo" string="Scraps"/>
+                    </button>
+                    <button class="oe_stat_button" type="object" groups="stock.group_stock_user"
+                            name="action_view_delivered_move_lines" icon="fa-truck"
+                            invisible="delivered_move_line_count &lt;= 0">
+                        <field name="delivered_move_line_count" widget="statinfo" string="Delivered"/>
+                    </button>
+                </xpath>
+                <xpath expr="//group[@id='header_right_group']" position="inside">
+                    <field name="sale_order_id" invisible="1"/>
+                    <field name="sale_order_id" force_save="1" readonly="1" invisible="not sale_order_id or move_type not in ['out_invoice','out_refund']"/>
+                    <field name="journal_id_extra" invisible="1"/>
+                    <field name="job_type" readonly="sale_order_id or state == 'posted'" invisible="move_type not in ['out_invoice','out_refund']"/>
+                    <field name="ref" readonly="sale_order_id or state == 'posted'" string="Job order/PO Number" invisible="move_type not in ['out_invoice','out_refund']"/>
+                    <field name="job_order_pdf" filename="pdf_name" readonly="sale_order_id or state == 'posted'" invisible="move_type not in ['out_invoice','out_refund']"/>
+                    <field name="pdf_name" invisible="1" readonly="1"/>
+                    <field name="in_challan_number" readonly="sale_order_id or state == 'posted'" invisible="job_type != 'job_work'"/>
+                    <field name="in_challan_pdf" readonly="sale_order_id or state == 'posted'"  filename="in_challan_pdf_name" invisible="job_type != 'job_work'"/>
+                    <field name="in_challan_pdf_name" invisible="1"/>
+                    <field name="carrier_id" readonly="state == 'posted'" invisible="move_type not in ['out_invoice','out_refund']" options="{'no_open': True, 'no_create': True}"/>
+                </xpath>
+                <xpath expr="//tree/field[@name='name']" position="after">
+                    <field name="sale_line_id" string="Sale Order Line" optional="show" readonly="1"
+                           column_invisible="parent.move_type not in ['out_invoice','out_refund']"/>
+                    <field name="service_color" column_invisible="parent.job_type not in ['job_work','self_prod']"
+                           readonly="detailed_type == 'service'"/>
+                    <field name="detailed_type" column_invisible="1" invisible="1"/>
+                    <field name="service_product_id" domain="[('sale_ok', '=', True),('detailed_type','=','service')]"
+                           readonly="detailed_type == 'service'" optional="show"  options="{'no_open': True, 'no_create': True}"
+                           column_invisible="parent.move_type not in ['out_invoice','out_refund'] or parent.job_type != 'job_work'"
+                           required="parent.job_type == 'job_work' and detailed_type == 'product' "/>
+
+                    <field name="customer_product_name" column_invisible="parent.job_type not in ['job_work','self_prod'] or parent.move_type not in ['out_invoice','out_refund']"
+                           readonly="detailed_type == 'service'" optional="show"/>
+
+
+                    <field name="customer_price_unit" column_invisible="parent.job_type != 'job_work' or parent.move_type not in ['out_invoice','out_refund']"
+                           readonly="detailed_type == 'service'" optional="hide"
+                           required="parent.job_type == 'job_work' and detailed_type == 'product' "/>
+
+                    <field name="customer_item_code" column_invisible="parent.job_type != 'job_work' or parent.move_type not in ['out_invoice','out_refund']"
+                           readonly="detailed_type == 'service'" optional="hide"/>
+
+                    <field name="hsn_code" widget="l10n_in_hsn_autocomplete" optional="hide"
+                           required="parent.job_type == 'job_work' and detailed_type == 'product' "
+                           column_invisible="parent.job_type != 'job_work' or parent.move_type not in ['out_invoice','out_refund']"
+                           readonly="detailed_type == 'service'"/>
+<!--                    <field name="product_packaging_id" readonly="detailed_type == 'service'" column_invisible="parent.sale_order_id == False"/>-->
+<!--                    <field name="product_packaging_qty" readonly="detailed_type == 'service'" column_invisible="parent.sale_order_id == False"/>-->
+                    <field name="ok_box" invisible="detailed_type == 'service'" column_invisible="parent.move_type not in ['out_invoice','out_refund'] or parent.job_type not in ['job_work','self_prod']"/>
+                    <field name="ok_qty" invisible="detailed_type == 'service'" column_invisible="parent.move_type not in ['out_invoice','out_refund'] or parent.job_type not in ['job_work','self_prod']"/>
+                    <field name="remarks" column_invisible="parent.sale_order_id == False"/>
+                    <field name="delivered_move_line_ids_domain" column_invisible="1"/>
+                    <field name="delivered_move_line_ids" widget="many2many_tags"
+                           column_invisible="parent.job_type not in ['job_work','self_prod']"
+                           domain="delivered_move_line_ids_domain"
+                           options="{'no_open': True, 'no_create': True}"
+                           context="{'custom_move_line_display': True}"
+                           optional="show"/>
+
+                </xpath>
+                <xpath expr="//field[@name='invoice_line_ids']//field[@name='quantity']" position="after">
+                    <button name="action_report_coa_form" type="object" class="oe_stat_button" icon="fa-download"
+                        title="Download COA Report"/>
+                    <field name='rejected_box_qty'
+                           required="parent.job_type == 'job_work' and detailed_type == 'product' "
+                           column_invisible="parent.move_type not in ['out_invoice','out_refund'] or parent.job_type != 'job_work'"
+                           readonly="detailed_type == 'service'" optional="hide"/>
+                    <field name='rejected_qty' required="parent.job_type == 'job_work' and detailed_type == 'product' "
+                           column_invisible="parent.move_type not in ['out_invoice','out_refund'] or parent.job_type != 'job_work'"
+                           readonly="detailed_type == 'service'" optional="hide"/>
+
+<!--                    <field name='return_qty' required="parent.job_type == 'job_work' and detailed_type == 'product' "-->
+<!--                           column_invisible="parent.job_type != 'job_work'"-->
+<!--                           readonly="detailed_type == 'service'" optional="hide"/>-->
+                </xpath>
+                <xpath expr="//field[@name='invoice_line_ids']//tree//field[@name='product_id']" position="attributes">
+                    <attribute name="options">{'no_create':True,'no_edit':True}</attribute>
+                </xpath>
+            </field>
+        </record>
+        <record id="ks_invoice_form_inherit_l10n_in_edi_ewaybill_inherit" model="ir.ui.view">
+            <field name="name">account.move.form.inherit.l10n.in.ewaybill.inherit</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="l10n_in_edi_ewaybill.invoice_form_inherit_l10n_in_edi_ewaybill"/>
+            <field name="arch" type="xml">
+                <button name="l10n_in_edi_ewaybill_send" position="attributes">
+                    <attribute name="invisible">job_type == 'job_work'</attribute>
+                </button>
+
+            </field>
+        </record>
+
+        <record id="view_aupl_move_form_inherited" model="ir.ui.view">
+            <field name="name">account.move.form.inherited</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_move_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='l10n_in_gst_treatment']" position="after">
+                    <field name="delivery_order_id" domain="[('picking_type_code', '=', 'outgoing')]"
+                           invisible="move_type not in ['out_invoice','out_refund']"
+                           readonly="0"
+                    />
+                    <field name="delivery_challan" invisible="move_type not in ['out_invoice','out_refund']"
+                           readonly="0"/>
+                    <field name="l10n_in_vehicle_no" readonly="state == 'posted'" invisible="move_type not in ['out_invoice','out_refund']"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
+

@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+ks_crm_integration.access_wb_generic_msg_wizard,access_wb_generic_msg_wizard,ks_crm_integration.model_wb_generic_msg_wizard,base.group_user,1,1,1,1

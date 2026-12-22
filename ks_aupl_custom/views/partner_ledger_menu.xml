@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Copy of the Accounting > Partner Ledger report inside the Sales app.
+         Report content is restricted to the salesperson's own customers via
+         the forced domain injected in account.partner.ledger.report.handler
+         and the record rules in security/partner_ledger_security.xml. -->
+    <menuitem id="menu_sale_partner_ledger"
+              name="Partner Ledger"
+              parent="sale.menu_sale_report"
+              action="account_reports.action_account_report_partner_ledger"
+              groups="sales_team.group_sale_salesman"
+              sequence="25"/>
+    <menuitem id="menu_sale_aged_receivable"
+              name="Aged Receivable"
+              parent="sale.menu_sale_report"
+              action="account_reports.action_account_report_ar"
+              groups="sales_team.group_sale_salesman"
+              sequence="26"/>
+</odoo>

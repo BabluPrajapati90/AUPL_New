@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="man_hour_high_cost_threshold" model="ir.config_parameter">
+        <field name="key">man_hour_report.high_cost_threshold</field>
+        <field name="value">0.10</field>
+    </record>
+</odoo>

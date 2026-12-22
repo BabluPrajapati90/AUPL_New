@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!--Tree view for requisition order-->
+    <record id="requisition_order_view_tree" model="ir.ui.view">
+        <field name="name">requisition.order.view.tree</field>
+        <field name="model">requisition.order</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom" delete="0 if state not in ['new','waiting_store_approval','waiting_po_approval'] else 1">
+                <field name="state" column_invisible="True"/>
+                <field name="requisition_type"
+                       invisible="state=='new'"
+                       groups="employee_purchase_requisition.employee_requisition_head,employee_purchase_requisition.employee_requisition_manager"/>
+                <field name="product_id"/>
+                <field name="description"/>
+                <field name="quantity"/>
+                <field name="uom"/>
+                <field name="partner_id"
+                       invisible="requisition_type == 'internal_transfer'"
+                       groups="employee_purchase_requisition.employee_requisition_head,employee_purchase_requisition.employee_requisition_manager"/>
+            </tree>
+        </field>
+    </record>
+
+      <record model="ir.actions.act_window" id="action_material_requisition_order_tree_view_sale">
+            <field name="name">Requisition Order</field>
+            <field name="res_model">requisition.order</field>
+            <field name="view_mode">tree</field>
+            <field name="context">{'create': 0,'edit':0}</field>
+            <field name="help" type="html">
+                <p class="oe_view_nocontent_create">Requisition Order
+                </p>
+            </field>
+    </record>
+
+<!--    <menuitem id="requisition_order_main_menu" parent="sale.sale_menu_root"-->
+<!--        name="Requisition Order"-->
+<!--        sequence="11"/>-->
+
+<!--    <menuitem id="requisition_order_sub_menu" parent="requisition_order_main_menu" action="action_material_requisition_order_tree_view_sale"-->
+<!--            name= "Requisition Order"-->
+<!--            sequence="1"/>-->
+</odoo>

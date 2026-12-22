@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Adding field in the stock picking form view -->
+    <record id="view_picking_form" model="ir.ui.view">
+        <field name="name">stock.picking.view.form.inherit.employee.purchase.requisition</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='origin']"
+                   position="after">
+                <field name="requisition_order_id" invisible="1"/>
+                <field name="requisition_order_id" readonly="1"
+                       invisible="picking_type_code != 'internal' or not requisition_order_id"
+                />
+                <field name="requisition_type_id" readonly="1"
+                       invisible="picking_type_code != 'internal' or not requisition_order_id"
+                       options='{"no_open": True}'/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <field name="is_hold_location" invisible="1"/>
+                <field name="is_rejection_location" invisible="1"/>
+
+                <button name="action_view_requisitions" icon="fa-truck" class="oe_stat_button" type="object"
+                      invisible="requisition_order_count == 0 or picking_type_code not in ['internal','incoming'] or is_hold_location or is_rejection_location"  >
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value"><field name="requisition_order_count"/></span>
+                        <span class="o_stat_text">Requisition</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//form/field[1]" position="before">
+                <div class="alert alert-info oe_edit_only" role="alert" name="info_for_store_to_process_requisition"
+                     invisible="requisition_order_count == 0">
+                    Please process linked Requisition orders
+                </div>
+            </xpath>
+<!--            <xpath expr="//field[@name='origin']"-->
+<!--                   position="attributes">-->
+<!--                   <attribute name='readonly'>1</attribute>-->
+<!--            </xpath>-->
+        </field>
+    </record>
+
+    <record id="view_picking_form_inherit_aupl_custom" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.aupl.custom</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <field name="picking_type_id" position="after">
+                <field name="fg_transfer" invisible="True"/>
+            </field>
+            <field name="no_of_box" position="attributes">
+<!--                making it visible only for MTN transfer-->
+                <attribute name="column_invisible">(parent.picking_type_code == 'internal' and not parent.fg_transfer) or parent.picking_type_code in ['outgoing','incoming']</attribute>
+            </field>
+<!--            <field name="box_count" position="attributes">-->
+<!--                <attribute name="column_invisible">(parent.picking_type_code == 'internal' and not parent.fg_transfer) or (parent.state == 'draft' and parent.picking_type_code != 'incoming') or parent.picking_type_code == 'outgoing'</attribute>-->
+<!--            </field>-->
+<!--            <field name="store_to_id" position="attributes">-->
+<!--                <attribute name="column_invisible">not parent.fg_transfer and not parent.is_quality_location</attribute>-->
+<!--            </field>-->
+
+<!--            <xpath expr="//page[@name='operations']" position="inside">-->
+<!--                <field name="hide_create_pkg_btn" invisible="1"/>-->
+<!--                <button class="btn-primary float-end" name="action_create_package"-->
+<!--                        type="object" string="Create Package"-->
+<!--                        invisible="state in ('draft', 'done', 'cancel') or hide_create_pkg_btn "-->
+<!--                        groups="stock.group_tracking_lot" data-hotkey="shift+h"/>-->
+<!--            </xpath>-->
+
+
+        </field>
+    </record>
+     <record id="action_picking_tree_internal_coa" model="ir.actions.act_window">
+        <field name="name">COA Transfers</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">tree,kanban,form,calendar</field>
+        <field name="domain">[('fg_transfer','=',True),('picking_type_code','=','internal')]</field>
+        <field name="context">{'search_default_available': 1}</field>
+    </record>
+
+    <menuitem id="int_picking_coa" name='COA Transfer' parent="ks_aupl_custom.menu_quality_inventory"
+              action="action_picking_tree_internal_coa" sequence="16"
+              groups="ks_aupl_custom.quality_users_group"/>
+    
+    <record id="view_move_inherit_aupl_custom" model="ir.ui.view">
+        <field name="name">stock.move.form.inherit.aupl.custom</field>
+        <field name="model">stock.move</field>
+        <field name="inherit_id" ref="stock.view_move_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='reference']" position="after">   
+                <field name="requisition_order_id"/>
+            </xpath>
+        </field>
+    </record>
+    
+</odoo>

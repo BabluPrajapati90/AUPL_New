@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Employee Purchase Requisition menu -->
+    <menuitem id="employee_purchase_requisition_menu_root" groups="employee_purchase_requisition.employee_requisition_user"
+              name="Material Requisition" web_icon="employee_purchase_requisition,static/description/icon.png"
+              action="employee_purchase_requisition_action"
+              />
+
+    <menuitem id="employee_purchase_requisition_menu_create_purchase_requisition"
+              name="All Requisition"
+              parent="employee_purchase_requisition_menu_root"
+              action="employee_purchase_requisition_action"/>
+
+    <menuitem id="employee_purchase_requisition_menu_im_requisition"
+              name="IM"
+              parent="employee_purchase_requisition_menu_root"
+              action="requisition_action_im_requisition"/>
+
+    <menuitem id="employee_purchase_requisition_menu_uv_requisition"
+              name="UV"
+              parent="employee_purchase_requisition_menu_root"
+              action="requisition_action_uv_requisition"/>
+
+    <menuitem id="employee_purchase_requisition_menu_tr_requisition"
+              name="TR"
+              parent="employee_purchase_requisition_menu_root"
+              action="requisition_action_tr_requisition"/>
+    <menuitem id="employee_purchase_requisition_menu_mt_requisition"
+              name="MT"
+              parent="employee_purchase_requisition_menu_root"
+              action="requisition_action_mt_requisition"/>
+    <menuitem id="employee_purchase_requisition_menu_fixtures_requisition"
+              name="Fixtures"
+              sequence = "109"
+              parent="employee_purchase_requisition_menu_root"
+              action="requisition_action_fixture_requisition"/>
+
+    <menuitem id="employee_purchase_requisition_menu_om_requisition"
+              name="OM"
+              parent="employee_purchase_requisition_menu_root"
+              sequence = "110"
+              action="requisition_action_om_requisition"/>
+
+    <menuitem id="employee_purchase_requisition_configuration_menu"
+              name="Configuration"
+              sequence = "115"
+              parent="employee_purchase_requisition_menu_root"/>
+
+    
+</odoo>

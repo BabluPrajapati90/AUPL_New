@@ -1,0 +1,1 @@
+from . import wb_generic_msg_wizard

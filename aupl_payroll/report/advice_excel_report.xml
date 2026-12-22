@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="action_generate_advice_excel_report" model="ir.actions.server">
+        <field name="name">Generate Advice Excel</field>
+        <field name="model_id" ref="l10n_in_hr_payroll.model_hr_payroll_advice"/>
+        <field name="state">code</field>
+        <field name="code">
+            action = records.generate_advice_excel()
+        </field>
+        <field name="binding_model_id" ref="l10n_in_hr_payroll.model_hr_payroll_advice"/>
+    </record>
+
+    <record id="action_generate_yes_bank_excel_report" model="ir.actions.server">
+        <field name="name">Generate Yes Bank Excel</field>
+        <field name="model_id" ref="l10n_in_hr_payroll.model_hr_payroll_advice"/>
+        <field name="state">code</field>
+        <field name="code">
+            action = records.generate_yes_bank_excel()
+        </field>
+        <field name="binding_model_id" ref="l10n_in_hr_payroll.model_hr_payroll_advice"/>
+    </record>
+</odoo>

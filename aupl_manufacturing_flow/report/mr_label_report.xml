@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="report_print_mr_packaging_labels">
+        <t t-foreach="docs" t-as="doc">
+            <t t-set="requisition_order_id" t-value="doc.move_id.material_requisition_id.name"/>
+            <t t-set="product_name" t-value="doc.product_id.display_name"/>
+            <t t-set="qty" t-value="doc.qty_per_box"/>
+            <t t-set="mo_number" t-value="doc.move_id.material_requisition_id.manufacturing_order"/>
+            <t t-set="fg_product" t-value="doc.move_id.material_requisition_id.product_id.display_name"/>
+            <t t-set="pick_from" t-value="doc.move_id.material_requisition_id.pick_from"/>
+            <t t-set="issued_by" t-value="doc.move_id.material_requisition_id.processed_by.name"/>
+            <t t-set="issued_dt" t-value="doc.move_id.material_requisition_id.issue_date"/>
+            <t t-set="company_logo" t-value="image_data_uri(doc.move_id.material_requisition_id.company_id.logo)"/>
+            <style>
+                strong{
+                    font-size:12px;
+                }
+            </style>
+            <t t-if="requisition_order_id">
+                    <t t-set="number_of_boxes" t-value="doc.number_of_boxes"/>
+                    <!-- <t t-set="number_of_boxes" t-value="1"/> -->
+                    <t t-set="product_name" t-value="doc.product_id.name"/>
+                    <t t-foreach="range(number_of_boxes)" t-as="counter">
+                        <t t-set="counter" t-value="counter + 1"/>
+                        <t t-call="web.basic_layout">
+                            <div style="font-size:15px;">
+                                <div class="row border border-dark mt-1 mb-2">
+                                    <div class="col-3 p-2">
+                                        <img t-att-src="company_logo"
+                                             style="max-height:40px;"
+                                             alt="Company Logo"/>
+                                    </div>
+                                    <div>
+                                        <div class="col-9 text-center" style="padding-top: 7px;">
+                                            <div style="font-size:13px;" class=" p-1">
+                                                <t t-esc="requisition_order_id"/>
+                                            </div>
+                                            <p style="text-align: center;font-weight:bold;">Product Identification
+                                                Tag
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="clearfix"/>
+                                <div>
+                                    <ul style="list-style-type: none; padding: 0; margin: 0;">
+                                        <!-- <li>
+                                            <strong>Type:</strong>
+                                            <span>Material Issue Slip</span>
+                                        </li>
+                                        <li>
+                                            <strong>Name of Material:</strong>
+                                            <t t-esc="product_name"/>
+                                        </li>
+                                        <li>
+                                            <strong>Quantity:</strong>
+                                            <t t-esc="qty"/>
+                                            <span t-field="doc.move_id.product_uom"/>
+                                        </li>
+                                        <li>
+                                            <strong>FG Product:</strong>
+                                            <t t-esc="fg_product"/>
+                                        </li>
+                                        <li>
+                                            <strong>MO Number:</strong>
+                                            <t t-esc="mo_number"/>
+                                        </li>
+                                        <li>
+                                            <strong>Pick From:</strong>
+                                            <t t-esc="pick_from"/>
+                                        </li>
+                                        <li>
+                                            <strong>Box No:</strong>
+                                            <t t-esc="counter"/>/
+                                            <t t-esc="number_of_boxes"/>
+                                        </li>
+                                        <li>
+                                            <strong>Issued By:</strong>
+                                            <t t-esc="issued_by"/>
+                                        </li>
+                                        <li>
+                                            <strong>Issued Date:</strong>
+                                            <span t-field="doc.move_id.material_requisition_id.issue_date"/>
+                                        </li> -->
+
+                                        <li>
+                                            <strong>Name of Cust.:</strong>
+                                            <span t-field="mo_number.customer_id"/>
+                                        </li>
+                                        <li>
+                                            <strong>Name of Item:</strong>
+                                            <t t-esc="fg_product"/>
+                                        </li>
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <strong>MFG Date:</strong>
+                                            </div>
+
+                                            <div class="col-6 text-start">
+                                                <span>Day / Night</span>
+                                            </div>
+                                        </div>
+                                        <li>
+                                            <strong>Batch No.:</strong>
+                                            <span t-field="mo_number.lot_producing_id"/>
+                                        </li>
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <strong>M/C No.:</strong>
+                                            </div>
+
+                                            <div class="col-6 text-start">
+                                                <strong>Box No:</strong>
+                                                <t t-esc="counter"/>/
+                                                <t t-esc="number_of_boxes"/>
+                                            </div>
+                                        </div>
+                                        <!-- <li>
+                                            <strong>Qty.:</strong>
+                                            <span t-field="mo_number.product_qty"/>
+                                            <span t-field="mo_number.product_uom_id"/>
+                                        </li> -->
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <strong>Qty.:</strong>
+                                                <span t-field="mo_number.product_qty"/>
+                                                <span t-field="mo_number.product_uom_id"/>
+                                            </div>
+
+                                            <div class="col-6 text-start">
+                                                <strong>Colour:</strong>
+                                                <span t-field="mo_number.service_color"/>
+                                            </div>
+                                        </div>
+                                        <li>
+                                            <strong>QC Status:</strong>
+                                            <span>Accepted / Rejected</span>
+                                        </li>
+                                        <li>
+                                            <strong>Issue Item:</strong>
+                                            <t t-esc="doc.product_id.name"/>
+                                        </li>
+                                        <li>
+                                            <strong>Issue Qty.:</strong>
+                                            <t t-esc="qty"/>
+                                            <span t-field="doc.ml_move_id.product_uom"/>
+                                        </li>
+                                       <!--  <li>
+                                            <strong>Issued By:</strong>
+                                            <t t-esc="issued_by"/>
+                                        </li>
+                                        <li>
+                                            <strong>Date:</strong>
+                                            <span t-field="doc.ml_move_id.material_requisition_id.issue_date"/>
+                                        </li> -->
+
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <strong>Issued By:</strong>
+                                                <t t-esc="issued_by"/>
+                                            </div>
+                                            <div class="col-6 text-start">
+                                                <strong>Date:</strong>
+                                                <span t-field="doc.ml_move_id.material_requisition_id.issue_date"/>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <strong>Checked By:</strong>
+                                                <!-- <t t-esc="checked_by"/> -->
+                                            </div>
+                                            <div class="col-6 text-start">
+                                                <strong>Approved By:</strong>
+                                                <!-- <t t-esc="approved_by"/> -->
+                                            </div>
+                                        </div>
+
+                                        <!-- <li>
+                                            <strong>Checked By:</strong>
+                                        </li>
+                                        <li>
+                                            <strong>Approved By:</strong>
+                                        </li> -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </t>
+                    </t>
+                </t>
+            <!--            <t t-else="" t-out="No data found in requisition lines"/>-->
+        </t>
+    </template>
+
+    <record id="aupl_apg_mr_label_paperformat_product_box" model="report.paperformat">
+        <field name="name">AUPL Product MR BOX label paper</field>
+        <field name="format">custom</field>
+        <field name="orientation">Portrait</field>
+        <field name="page_height">62</field>
+        <field name="page_width">62</field>
+        <field name="margin_top">1</field>
+        <field name="margin_bottom">1</field>
+        <field name="margin_left">1</field>
+        <field name="margin_right">1</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_print_mr_packaging_labels" model="ir.actions.report">
+        <field name="name">AUPL Print MR Packaging Labels</field>
+        <field name="model">no.boxes.line</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">aupl_manufacturing_flow.report_print_mr_packaging_labels</field>
+        <field name="report_file">aupl_manufacturing_flow.report_print_mr_packaging_labels</field>
+        <field name="print_report_name">'AUPL MR Label - %s' % (object.product_id.display_name)</field>
+        <field name="paperformat_id" ref="aupl_manufacturing_flow.aupl_apg_mr_label_paperformat_product_box"/>
+
+    </record>
+</odoo>

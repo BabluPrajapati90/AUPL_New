@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="planning_slot_template_view_form_inherit" model="ir.ui.view">
+            <field name="name">planning.slot.template.form.inherit</field>
+            <field name="model">planning.slot.template</field>
+            <field name="inherit_id" ref="planning.planning_slot_template_view_form"/>
+            <field name="arch" type="xml">
+                <field name="role_id" position="after">
+                    <field name="short_code"/>
+                    <field name="is_night_slot" widget="boolean_toggle"/>
+                </field>
+            </field>
+        </record>
+
+        <record id="view_planning_gantt_inherit" model="ir.ui.view">
+            <field name="name">planning.slot.gantt.inherit</field>
+            <field name="model">planning.slot</field>
+            <field name="inherit_id" ref="planning.planning_view_gantt"/>
+            <field name="arch" type="xml">
+                <xpath expr="//gantt" position="inside">
+                    <field name="short_code"/>
+                </xpath>
+            </field>
+        </record>
+        <record id="view_planning_list_inherit" model="ir.ui.view">
+            <field name="name">planning.slot.list.inherit</field>
+            <field name="model">planning.slot.template</field>
+            <field name="inherit_id" ref="planning.planning_slot_template_view_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//tree" position="inside">
+                    <field name="short_code"/>
+                    <field name="is_night_slot" widget="boolean_toggle"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="ks_view_planning_slot_inherit" model="ir.ui.view">
+            <field name="name">planning.slot.form.inherit</field>
+            <field name="model">planning.slot</field>
+            <field name="inherit_id" ref="planning.planning_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//group[@name='slot_info_right']" position="inside">
+                    <field name="update_shit_till"/>
+                </xpath>
+            </field>
+        </record>
+        <record id="planning_slot_view_search_inherit" model="ir.ui.view">
+        <field name="name">planning.slot.search.inherit</field>
+        <field name="model">planning.slot</field>
+        <field name="inherit_id" ref="planning.planning_view_search_base"/>
+        <field name="arch" type="xml">
+            <field name='resource_id' position="after">
+                <field name="biometric_no" groups="planning.group_planning_user"/>
+            </field>
+            <xpath expr="//group" position="inside">
+                 <filter name="group_by_weekly_off" string="Weekly Off" context="{'group_by': 'weekly_off'}" groups="planning.group_planning_user"/>
+            </xpath>
+        </field>
+        </record>
+    </data>
+</odoo>

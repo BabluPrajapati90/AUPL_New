@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Inherit MO Form to add Split Lot button -->
+    <record id="view_mrp_production_form_inherit_split_lot" model="ir.ui.view">
+        <field name="name">mrp.production.form.inherit.split.lot</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <header position="inside">
+                <button name="%(mo_lot_split.action_split_production_lot_wizard)d"
+                        string="Split Production Lot"
+                        type="action"
+                        class="btn-secondary"
+                        invisible="state != 'done' or product_tracking == 'none'"
+                        groups="stock.group_stock_user"
+                        context="{'default_mo_id': active_id}"/>
+            </header>
+        </field>
+    </record>
+
+    <!-- Inherit Stock Lot Form to show Grade and Child Lots -->
+    <record id="view_stock_lot_form_inherit_grade" model="ir.ui.view">
+        <field name="name">stock.lot.form.inherit.grade</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <field name="product_id" position="after">
+                <field name="grade"/>
+                <field name="parent_lot_id" options="{'no_create': True}"/>
+                <field name="child_lot_count" invisible="1"/>
+            </field>
+            <notebook position="inside">
+                <page string="Child Lots" invisible="child_lot_count == 0">
+                    <field name="child_lot_ids" readonly="1">
+                        <tree>
+                            <field name="name"/>
+                            <field name="grade"/>
+                            <field name="product_qty"/>
+                            <field name="location_id"/>
+                        </tree>
+                    </field>
+                </page>
+            </notebook>
+        </field>
+    </record>
+
+    <!-- Inherit Stock Lot Tree to show Grade -->
+    <record id="view_stock_lot_tree_inherit_grade" model="ir.ui.view">
+        <field name="name">stock.lot.tree.inherit.grade</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_tree"/>
+        <field name="arch" type="xml">
+            <field name="product_id" position="after">
+                <field name="grade" optional="show"/>
+                <field name="parent_lot_id" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+
+    <record id="birthday_cron" model="ir.cron">
+            <field name="name">AUPL: Birthday Wishes</field>
+            <field name="model_id" ref="model_hr_employee"/>
+            <field name="state">code</field>
+            <field name="code">model.send_birthday_wishes_mail()</field>
+            <field name='interval_number'>1</field>
+            <field name='interval_type'>days</field>
+            <field name="numbercall">-1</field>
+            <field name="doall" eval="False"/>
+         <field name="active" eval="True"/>
+     </record>
+
+    <record id="employee_report_summary_cron" model="ir.cron">
+        <field name="name">AUPL: Employee Summary Report</field>
+        <field name="model_id" ref="model_hr_attendance"/>
+        <field name="state">code</field>
+        <field name="code">model.send_employee_summary_mail()</field>
+        <field name='interval_number'>1</field>
+        <field name='interval_type'>days</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=0)).strftime('%Y-%m-%d 16:29:59')" />
+        <field name="numbercall">-1</field>
+        <field name="doall" eval="False"/>
+         <field name="active" eval="True"/>
+    </record>
+
+<!--     <record id="employee_absentees_cron" model="ir.cron">-->
+<!--        <field name="name">AUPL: Employee Absentees</field>-->
+<!--        <field name="model_id" ref="model_hr_attendance"/>-->
+<!--        <field name="state">code</field>-->
+<!--        <field name="code">model.employee_absentees_cron()</field>-->
+<!--        <field name='interval_number'>1</field>-->
+<!--        <field name='interval_type'>months</field>-->
+<!--        <field name="numbercall">-1</field>-->
+<!--        <field name="doall" eval="False"/>-->
+<!--         <field name="active" eval="True"/>-->
+<!--     </record>-->
+        <record id="ir_cron_close_long_open_attendances" model="ir.cron">
+            <field name="name">AUPL: Close Long Open Attendances</field>
+            <field name="model_id" ref="model_hr_attendance"/>
+            <field name="state">code</field>
+            <field name="code">model.close_long_open_attendances()</field>
+            <field name="interval_number">3</field>
+            <field name="numbercall">-1</field>
+            <field name="interval_type">hours</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

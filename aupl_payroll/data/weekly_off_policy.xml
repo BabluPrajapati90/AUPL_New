@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data noupdate="1">
+        <record id="weekly_off_policy1" model="weekly.off.policy">
+                <field name="leave_count_from">1</field>
+                <field name="leave_count_to">3</field>
+                <field name="weekly_off_deducted">0</field>
+        </record>
+
+         <record id="weekly_off_policy2" model="weekly.off.policy">
+                <field name="leave_count_from">4</field>
+                <field name="leave_count_to">9</field>
+                <field name="weekly_off_deducted">1</field>
+        </record>
+
+         <record id="weekly_off_policy3" model="weekly.off.policy">
+                <field name="leave_count_from">10</field>
+                <field name="leave_count_to">16</field>
+                <field name="weekly_off_deducted">2</field>
+        </record>
+
+         <record id="weekly_off_policy4" model="weekly.off.policy">
+                <field name="leave_count_from">17</field>
+                <field name="leave_count_to">23</field>
+                <field name="weekly_off_deducted">3</field>
+        </record>
+
+         <record id="weekly_off_policy5" model="weekly.off.policy">
+                <field name="leave_count_from">24</field>
+                <field name="leave_count_to">30</field>
+                <field name="weekly_off_deducted">4</field>
+        </record>
+
+    </data>
+</odoo>

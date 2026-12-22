@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hr_payslip_form_tracking_inherit" model="ir.ui.view">
+        <field name="name">hr.payslip.form.tracking.inherit</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="hr_payroll.view_hr_payslip_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Download Logs" name="download_logs">
+                    <field name="download_log_ids" readonly="1">
+                        <tree>
+                            <field name="download_date"/>
+                            <field name="user_id"/>
+                            <field name="unique_number"/>
+                        </tree>
+                        <form>
+                            <group>
+                                <field name="download_date"/>
+                                <field name="user_id"/>
+                                <field name="unique_number"/>
+                            </group>
+                        </form>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_sample_scheme_tree" model="ir.ui.view">
+        <field name="name">sample.scheme.view.tree</field>
+        <field name="model">sample.scheme</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="sample_from"/>
+                <field name="sample_to"/>
+                <field name="sample_size"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_view_sample_scheme" model="ir.actions.act_window">
+        <field name="name">Sample Scheme</field>
+        <field name="res_model">sample.scheme</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+
+    <menuitem
+                id="menu_config_sample_scheme"
+                name="COA Sample Scheme"
+                parent="account.menu_finance_configuration"
+                sequence="10"/>
+
+    <menuitem id="sample_scheme_menu"
+              name="Sample Scheme"
+              parent="menu_config_sample_scheme"
+              action="action_view_sample_scheme"
+              sequence="1"/>
+</odoo>

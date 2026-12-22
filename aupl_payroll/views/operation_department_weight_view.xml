@@ -1,0 +1,45 @@
+<odoo>
+    <record id="view_operation_department_weight_form" model="ir.ui.view">
+        <field name="name">operation.department.weight.form</field>
+        <field name="model">operation.department.weight</field>
+        <field name="arch" type="xml">
+            <form string="Operation Department Weightage">
+                <sheet>
+                    <group>
+                        <field name="operation_type_id" options="{'no_open': True, 'no_create': True}"/>
+                        <field name="indirect_weight_percent"/>
+                    </group>
+                    <group string="Departments">
+                        <field name="direct_dept_ids" widget="many2many_tags" domain="[('is_indirect','=',False)]"/>
+                        <field name="indirect_dept_ids" widget="many2many_tags" domain="[('is_indirect','=',True)]"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_operation_department_weight_tree" model="ir.ui.view">
+        <field name="name">operation.department.weight.tree</field>
+        <field name="model">operation.department.weight</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom" string="Operation Department Weightage">
+                <field name="operation_type_id" options="{'no_open': True, 'no_create': True}"/>
+                <field name="direct_dept_ids" widget="many2many_tags" domain="[('is_indirect','=',False)]"/>
+                <field name="indirect_weight_percent"/>
+                <field name="indirect_dept_ids" widget="many2many_tags" domain="[('is_indirect','=',True)]"/>
+            </tree>
+        </field>
+    </record>
+
+
+    <record id="action_operation_department_weight" model="ir.actions.act_window">
+        <field name="name">Operation Department Weightage</field>
+        <field name="res_model">operation.department.weight</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+
+    <menuitem id="menu_operation_department_weight"
+              name="Dept. Weightage Config"
+              parent="hr.menu_human_resources_configuration"
+              action="action_operation_department_weight"/>
+</odoo>

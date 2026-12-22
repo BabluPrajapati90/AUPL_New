@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_split_production_lot_wizard,Split Production Lot Wizard,mo_lot_split.model_split_production_lot_wizard,stock.group_stock_user,1,1,1,0
+access_split_production_lot_wizard_line,Split Production Lot Wizard Line,mo_lot_split.model_split_production_lot_wizard_line,stock.group_stock_user,1,1,1,1

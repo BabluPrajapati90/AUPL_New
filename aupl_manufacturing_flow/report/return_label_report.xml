@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="report_print_return_packaging_labels">
+        <t t-foreach="docs" t-as="doc">
+            <t t-set="requisition_order_id" t-value="doc.return_line_id.material_return_id.name"/>
+            <t t-set="product_name" t-value="doc.product_id.display_name"/>
+            <t t-set="qty" t-value="doc.qty_per_box"/>
+            <t t-set="mo_number" t-value="doc.return_line_id.material_return_id.mo_id.name"/>
+            <t t-set="fg_product" t-value="doc.return_line_id.material_return_id.mo_id.product_id.display_name"/>
+            <!-- <t t-set="pick_from" t-value="doc.return_line_id.material_return_id.pick_from"/> -->
+            <t t-set="issued_by" t-value="doc.return_line_id.material_return_id.requested_by.name"/>
+            <t t-set="issued_dt" t-value="doc.return_line_id.material_return_id.requested_on"/>
+            <t t-set="company_logo" t-value="image_data_uri(doc.return_line_id.material_return_id.company_id.logo)"/>
+            <style>
+                strong{
+                    font-size:12px;
+                }
+            </style>
+            <t t-if="requisition_order_id">
+                    <t t-set="number_of_boxes" t-value="doc.number_of_boxes"/>
+                    <!-- <t t-set="number_of_boxes" t-value="1"/> -->
+                    <t t-set="product_name" t-value="doc.product_id.name"/>
+                    <t t-foreach="range(number_of_boxes)" t-as="counter">
+                        <t t-set="counter" t-value="counter + 1"/>
+                        <t t-call="web.basic_layout">
+                            <div style="font-size:15px;">
+                                <div class="row border border-dark mt-1 mb-2">
+                                    <div class="col-3 p-2">
+                                        <img t-att-src="company_logo"
+                                             style="max-height:40px;"
+                                             alt="Company Logo"/>
+                                    </div>
+                                    <div>
+                                        <div class="col-9 text-center" style="padding-top: 7px;">
+                                            <div style="font-size:13px;" class=" p-1">
+                                                <t t-esc="requisition_order_id"/>
+                                            </div>
+                                            <p style="text-align: center;font-weight:bold;">Product Identification
+                                                Tag
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="clearfix"/>
+                                <div>
+                                    <ul style="list-style-type: none; padding: 0; margin: 0;">
+                                        <li>
+                                            <strong>Type:</strong>
+                                            <span>Material Return Slip</span>
+                                        </li>
+                                        <li>
+                                            <strong>Name of Material:</strong>
+                                            <t t-esc="product_name"/>
+                                        </li>
+                                        <li>
+                                            <strong>Quantity:</strong>
+                                            <t t-esc="qty"/>
+                                            <span t-field="doc.return_line_id.uom_id"/>
+                                        </li>
+                                        <li>
+                                            <strong>FG Product:</strong>
+                                            <t t-esc="fg_product"/>
+                                        </li>
+                                        <li>
+                                            <strong>MO Number:</strong>
+                                            <t t-esc="mo_number"/>
+                                        </li>
+                                        <!-- <li>
+                                            <strong>Pick From:</strong>
+                                            <t t-esc="pick_from"/>
+                                        </li> -->
+                                        <li>
+                                            <strong>Box No:</strong>
+                                            <t t-esc="counter"/>/
+                                            <t t-esc="number_of_boxes"/>
+                                        </li>
+                                        <li>
+                                            <strong>Return By:</strong>
+                                            <t t-esc="issued_by"/>
+                                        </li>
+                                        <li>
+                                            <strong>Return Date:</strong>
+                                            <span t-field="doc.return_line_id.material_return_id.requested_on"/>
+                                        </li>
+                                        <!-- <li>
+                                            <strong>Status:</strong>
+                                            <t class="text-uppercase"  t-esc="status"/>
+                                        </li>
+                                        <li>
+                                            <strong>Checked By:</strong>
+                                            <t t-esc="checked_by"/>
+                                        </li>
+                                        <li>
+                                            <strong>Approved By:</strong>
+                                            <t t-esc="approved_by"/>
+                                        </li> -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </t>
+                    </t>
+                </t>
+            <!--            <t t-else="" t-out="No data found in requisition lines"/>-->
+        </t>
+    </template>
+
+    <record id="aupl_apg_return_label_paperformat_product" model="report.paperformat">
+        <field name="name">AUPL Product Return label paper</field>
+        <field name="format">custom</field>
+        <field name="orientation">Portrait</field>
+        <field name="page_height">62</field>
+        <field name="page_width">62</field>
+        <field name="margin_top">1</field>
+        <field name="margin_bottom">1</field>
+        <field name="margin_left">1</field>
+        <field name="margin_right">1</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_print_return_packaging_labels" model="ir.actions.report">
+        <field name="name">AUPL Print Return Packaging Labels</field>
+        <field name="model">no.boxes.line</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">aupl_manufacturing_flow.report_print_return_packaging_labels</field>
+        <field name="report_file">aupl_manufacturing_flow.report_print_return_packaging_labels</field>
+        <field name="print_report_name">'AUPL Return Label - %s' % (object.product_id.display_name)</field>
+        <field name="paperformat_id" ref="aupl_manufacturing_flow.aupl_apg_return_label_paperformat_product"/>
+
+    </record>
+</odoo>

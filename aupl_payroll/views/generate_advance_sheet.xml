@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_generate_advance_sheet_tree" model="ir.ui.view">
+        <field name="name">generate.advance.sheet.tree</field>
+        <field name="model">generate.advance.sheet</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="date_of_generation"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_generate_advance_sheet_line" model="ir.ui.view">
+        <field name="name">advance.sheet.tree</field>
+        <field name="model">advance.sheet</field>
+        <field name="arch" type="xml">
+            <tree string="Advance Sheet" delete="0">
+                <field name="generate_advance_id"/>
+                <field name="emp_code"/>
+                <field name="employee_id"/>
+                <field name="emp_father_name"/>
+                <field name="department_id"/>
+                <field name="present_days"/>
+                <field name="advance_bank"/>
+                <field name="advance_cash"/>
+                <field name="loan_id"/>
+            </tree>
+        </field>
+    </record>
+
+
+    <record id="view_generate_advance_sheet_form" model="ir.ui.view">
+        <field name="name">generate.advance.sheet.form</field>
+        <field name="model">generate.advance.sheet</field>
+        <field name="arch" type="xml">
+            <form string="Generate Advance Sheet">
+                <header>
+                    <button name="action_load_employees" type="object" string="Load Employees"
+                            invisible="state != 'draft' or advance_sheet_ids" class="oe_highlight"/>
+                    <button name="action_confirm" type="object" string="Confirm" invisible="state != 'draft'"
+                            class="oe_highlight"/>
+                    <button name="action_advance_generated" type="object" string="Generate Advance" class="oe_highlight"
+                            confirm="Are you sure you want to Generate loan entries, This action will not be reverted."
+                            invisible="state != 'confirm'"/>
+                    <button name="action_cancel" type="object" invisible="state == 'cancel'" string="Cancel"
+                            confirm="Are you sure you want to cancel Advance sheet, All the loans will get cancelled."/>
+                    <button name="action_print_advance_sheet" type="object" string="Print"
+                            invisible="state not in ['advance_generated','confirm']" class="oe_highlight"/>
+                    <button name="generate_advice_excel" type="object" string="HDFC Excel"
+                            invisible="state not in ['advance_generated','confirm']" class="oe_highlight"/>
+                    <button name="generate_yes_bank_excel" type="object" string="Yes Bank Excel"
+                            invisible="state not in ['advance_generated','confirm']" class="oe_highlight"/>
+                    <button name="action_set_to_draft" type="object" string="Set To Draft" class="oe_highlight"
+                            invisible="state != 'cancel'"/>
+                    <button name="action_delete_all_line" type="object" class="btn btn-danger" string="Delete All Line"
+                            confirm="Are you sure, All line will be deleted"
+                            invisible="not advance_sheet_ids or state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirm,advance_generated,cancel"/>
+                </header>
+                <sheet>
+
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_advance_line"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-list-ul"
+                                invisible="state != 'confirm'"
+                        >
+                            <field name="advance_line_count" widget="statinfo" string="Advance Line"/>
+                        </button>
+                        <button name="action_loan_entries"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-pencil-square-o"
+                        >
+                            <field name="number_loan_entries" widget="statinfo" string="Loan Entries"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" required="1" options="{'line_breaks': False}" widget="text"
+                                   placeholder="e.g. Advance Name"
+                                   readonly="state in ['confirm', 'advance_generated', 'cancel']"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date_of_generation"
+                                readonly="state in ['confirm', 'advance_generated', 'cancel'] or advance_sheet_ids"/>
+                            <field name="structure_type_id"
+                                readonly="state in ['confirm', 'advance_generated', 'cancel'] or advance_sheet_ids"/>
+                            <field name="department_ids" widget="many2many_tags" options="{'no_edit': True, 'no_create': True, 'no_open': True}"
+                                readonly="state in ['confirm', 'advance_generated', 'cancel'] or advance_sheet_ids"/>
+                            <field name="category_ids" widget="many2many_tags" options="{'no_edit': True, 'no_create': True, 'no_open': True}"
+                                readonly="state in ['confirm', 'advance_generated', 'cancel'] or advance_sheet_ids"/>
+                            <field name="aupl_employee_type"
+                                readonly="state in ['confirm', 'advance_generated', 'cancel'] or advance_sheet_ids"/>
+                            <field name="bank_id"
+                                readonly="state in ['confirm', 'advance_generated', 'cancel']"/>
+                        </group>
+                        <group>
+                            <field name="total_adv_bank"/>
+                            <field name="total_adv_cash"/>
+                        </group>
+                    </group>
+                    
+
+                    <notebook>
+                        <page name="advance_sheet" string="Advance Sheet">
+                            <field name="advance_sheet_ids"
+                                   readonly="state in [ 'advance_generated', 'cancel']">
+                                <tree string="Advance Sheet" editable="bottom"  delete="0">
+                                    <field name="generate_advance_id" column_invisible="True"/>
+                                    <field name="emp_code"/>
+                                    <field name="employee_id"/>
+                                    <field name="emp_father_name"/>
+                                    <field name="department_id"/>
+                                    <field name="present_days"/>
+                                    <field name="advance_bank"/>
+                                    <field name="advance_cash"/>
+                                    <field name="loan_id"/>
+                                    <button name="unlink" type="object" icon="fa-trash" title="Remove from Favorites"
+                                            confirm="Confirm Delete?" column_invisible="parent.state in ['confirm', 'advance_generated', 'cancel']"/>
+                                </tree>
+                                <form string="Advance Sheet">
+                                    <group col="4">
+                                        <field name="generate_advance_id"/>
+                                        <field name="emp_code"/>
+                                        <field name="employee_id"/>
+                                        <field name="emp_father_name"/>
+                                        <field name="department_id"/>
+                                        <field name="present_days"/>
+                                        <field name="advance_bank"/>
+                                        <field name="advance_cash"/>
+                                        <field name="loan_id"/>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <!-- Chatter -->
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" groups="base.group_user"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_generate_advance_sheet" model="ir.actions.act_window">
+        <field name="name">Generate Advance Sheet</field>
+        <field name="res_model">generate.advance.sheet</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <record id="action_advance_sheet_tree" model="ir.actions.act_window">
+        <field name="name">Advance Sheet</field>
+        <field name="res_model">advance.sheet</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <menuitem id="menu_generate_advance_sheet"
+              name="Generate Advance Sheet"
+              parent="ohrms_loan.hr_loan_menu_root"
+              groups="hr_payroll.group_hr_payroll_user"
+              sequence="19"/>
+    <menuitem id="menu_generate_advance_sheet_1"
+              name="Generate Advance Sheet"
+              parent="menu_generate_advance_sheet"
+              action="action_generate_advance_sheet"
+              sequence="18"/>
+    <menuitem id="menu_advance_sheet"
+              name="Advance Line"
+              parent="menu_generate_advance_sheet"
+              action="action_advance_sheet_tree"
+              sequence="19"/>
+</odoo>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates>
+    <t t-name="ks_aupl_custom.RemarksPopup">
+        <Dialog size="'md'" title="'Remarks Description'">
+            <div>
+                <textarea class="form-control" rows="4" placeholder="Enter your remarks here"
+                          t-model="state.remarks"/>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="onSave">Save</button>
+                <button class="btn btn-secondary" t-on-click="this.props.close">Close</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

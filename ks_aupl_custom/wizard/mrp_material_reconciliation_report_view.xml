@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Wizard: filter form -->
+    <record id="view_mrp_material_reconciliation_filter_form" model="ir.ui.view">
+        <field name="name">mrp.material.reconciliation.filter.form</field>
+        <field name="model">mrp.material.reconciliation.wizard</field>
+        <field name="arch" type="xml">
+            <form string="IM Material Reconciliation Filters" save="0">
+           
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="warehouse_id"/>
+                            <field name="job_type"/>
+                        </group>
+                        <group>
+                            <field name="mo_ids" widget="many2many_tags"/>
+                            <field name="so_ids" widget="many2many_tags"/>
+                            <field name="customer_ids" widget="many2many_tags"/>
+                            <field name="product_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                </sheet>
+                 <footer>
+                    <button name="action_generate_report" string="Generate Report" type="object" class="btn-primary"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Report line: search view with filters -->
+    <record id="view_mrp_material_reconciliation_line_search" model="ir.ui.view">
+        <field name="name">mrp.material.reconciliation.line.search</field>
+        <field name="model">mrp.material.reconciliation.line</field>
+        <field name="arch" type="xml">
+            <search string="IM Material Reconciliation Search">
+                <field name="so_name" string="SO Number"/>
+                <field name="mo_name" string="MO Number"/>
+                <field name="customer_id" string="Customer"/>
+                <field name="product_id" string="Product"/>
+                <field name="bom_component_name" string="BOM Item"/>
+                <field name="material_type" string="Material TYPE"/>
+                <separator/>
+                <filter name="job_work" string="Job Work" domain="[('so_id.job_type', '=', 'job_work')]"/>
+                <filter name="self_prod" string="Self Production" domain="[('so_id.job_type', '=', 'self_prod')]"/>
+                <filter name="mould_mf" string="Mould Manufacturing" domain="[('so_id.job_type', '=', 'mould_mf')]"/>
+                <separator/>
+                <filter name="total_rows" string="Total Rows" domain="[('is_total_row', '=', True)]"/>
+                <filter name="component_rows" string="Component Rows" domain="[('is_total_row', '=', False)]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_customer" string="Customer" domain="[]" context="{'group_by': 'customer_id'}"/>
+                    <filter name="group_by_so" string="Sale Order" domain="[]" context="{'group_by': 'so_id'}"/>
+                    <filter name="group_by_mo" string="Manufacturing Order" domain="[]" context="{'group_by': 'mo_id'}"/>
+                    <filter name="group_by_product" string="Product" domain="[]" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_by_bom_component" string="BOM Item" domain="[]" context="{'group_by': 'bom_component_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Server action: export report lines to Excel (called from list view header button) -->
+    <record id="action_export_im_material_reconciliation" model="ir.actions.server">
+        <field name="name">Export Excel</field>
+        <field name="model_id" ref="model_mrp_material_reconciliation_line"/>
+        <field name="state">code</field>
+        <field name="code">
+action = env['mrp.material.reconciliation.line'].action_export_excel()
+        </field>
+    </record>
+
+    <!-- Report line: row-wise list view matching the IM reco sheet -->
+    <record id="view_mrp_material_reconciliation_line_tree" model="ir.ui.view">
+        <field name="name">mrp.material.reconciliation.line.tree</field>
+        <field name="model">mrp.material.reconciliation.line</field>
+        <field name="arch" type="xml">
+            <tree string="IM Material Reconciliation" create="false" edit="false" delete="false"
+                  decoration-bf="is_total_row == True"
+                  class="o_mrp_material_reconciliation_tree">
+                <header>
+                    <button name="%(action_export_im_material_reconciliation)d" string="Export Excel" type="action" class="btn-secondary"/>
+                </header>
+                <field name="sequence" column_invisible="1"/>
+                <field name="is_total_row" column_invisible="1"/>
+                <field name="is_first_component" column_invisible="1"/>
+                <field name="group_color" column_invisible="1"/>
+
+                <!-- MO header: only visible on the first component row of each MO -->
+                <field name="so_name" optional="show"
+                       invisible="not is_first_component"/>
+                <field name="mo_name" optional="show"
+                       invisible="not is_first_component"/>
+                <field name="mo_start_date" optional="show"
+                       invisible="not is_first_component"/>
+                <field name="customer_id" optional="show"
+                       invisible="not is_first_component"/>
+                <field name="product_id" optional="show" string="Item Name"
+                       invisible="not is_first_component"/>
+                <field name="ordered_produced" optional="show" string="Ordered/Produced"
+                       invisible="not is_first_component"/>
+                <field name="ok_rej_untraced" optional="show" string="OK/Rej/Untraced"
+                       invisible="not is_first_component"/>
+                <field name="material_type" optional="hide"
+                       invisible="not is_first_component"/>
+                <field name="mb_ratio" optional="hide"
+                       invisible="not is_first_component"/>
+                <field name="per_pcs_weight" optional="hide"
+                       invisible="not is_first_component"/>
+
+                <!-- Component / total columns -->
+                <field name="bom_component_name" string="BOM Item"/>
+                <field name="uom_id" string="UOM"/>
+                <field name="bom_qty" sum="Total" string="Qty As Per BOM"/>
+                <field name="issued_qty" sum="Total" string="Qty Issued From Store"/>
+                <field name="consumed_qty" sum="Total" string="Qty Actual Consumption"/>
+                <field name="returned_qty" sum="Total" string="Qty Returned To Store"/>
+                <field name="balance_qty" sum="Total" string="Qty Balance At Workshop"/>
+                <field name="difference_qty" sum="Total" string="Difference"/>
+
+                <button name="action_open_mo" title="Open MO" type="object" icon="fa-external-link"
+                        invisible="is_total_row"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Action: opens the report line list view -->
+    <record id="action_mrp_material_reconciliation_line_tree" model="ir.actions.act_window">
+        <field name="name">IM Material Reconciliation</field>
+        <field name="res_model">mrp.material.reconciliation.line</field>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_mrp_material_reconciliation_line_tree"/>
+        <field name="search_view_id" ref="view_mrp_material_reconciliation_line_search"/>
+    </record>
+
+    <!-- Wizard action: opens filter form from menu -->
+    <record id="action_mrp_material_reconciliation_wizard" model="ir.actions.act_window">
+        <field name="name">IM Material Reconciliation</field>
+        <field name="res_model">mrp.material.reconciliation.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_mrp_material_reconciliation_filter_form"/>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Menu under Manufacturing > Reporting -->
+    <menuitem id="menu_mrp_material_reconciliation_report"
+              name="IM Material Reconciliation"
+              parent="mrp.menu_mrp_reporting"
+              action="action_mrp_material_reconciliation_wizard"
+              sequence="50"/>
+
+</odoo>

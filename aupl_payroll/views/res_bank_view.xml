@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <record model="ir.ui.view" id="view_res_bank_inherit_street">
+        <field name="name">view.res.bank.inherit.street</field>
+        <field name="model">res.bank</field>
+        <field name="inherit_id" ref="base.view_res_bank_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='street']" position="attributes">
+                <attribute name="required">True</attribute>
+                <attribute name="placeholder">Branch Name</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

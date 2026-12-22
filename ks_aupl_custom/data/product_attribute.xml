@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data noupdate="0">
+        <record id="color_attribute" model="product.attribute">
+            <field name="name">Color</field>
+            <field name="sequence">10</field>
+            <field name="display_type">color</field>
+        </record>
+        <record id="number_attribute" model="product.attribute">
+            <field name="name">Fix No.</field>
+            <field name="sequence">11</field>
+            <field name="display_type">radio</field>
+        </record>
+    </data>
+</odoo>

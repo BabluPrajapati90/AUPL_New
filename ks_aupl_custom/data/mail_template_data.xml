@@ -1,0 +1,926 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="ks_email_template_edi_sale" model="mail.template">
+            <field name="name">Sales: Send AUPL Quotation/Order</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="subject">{{ object.company_id.name }} {{ 'Quotation' if object.state in ('draft', 'sent') else 'Order' }} (Ref {{ object.name or 'n/a' }})</field>
+            <field name="email_from">{{ (object.user_id.email_formatted or object.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="partner_to">{{ object.partner_id.id }}</field>
+            <field name="description">Used by salespeople when they send quotations or proforma to prospects</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                        <t t-set="doc_name" t-value="'quotation' if object.state in ('draft', 'sent') else 'order'"/>
+                        Hello,
+                        <br/>
+                        <br/>
+                        Your
+                        <t t-if="ctx.get('proforma')">
+                            Pro forma invoice for
+                            <t t-out="doc_name or ''">quotation</t>
+                            <span style="font-weight: bold;" t-out="object.name or ''">S00052</span>
+                            <t t-if="object.origin">
+                                (with reference: <t t-out="object.origin or ''"/> )
+                            </t>
+                            amounting in <span style="font-weight: bold;"
+                                               t-out="format_amount(object.amount_total, object.currency_id) or ''">$
+                            10.00
+                        </span> is available.
+                        </t>
+                        <t t-else="">
+                            <t t-out="doc_name or ''">quotation</t>
+                            <span style="font-weight: bold;" t-out="object.name or ''"/>
+                            <t t-if="object.origin">
+                                (with reference: <t t-out="object.origin or ''"/>)
+                            </t>
+                            amounting in <span style="font-weight: bold;"
+                                               t-out="format_amount(object.amount_total, object.currency_id) or ''">$
+                            10.00
+                        </span> is ready for review.
+                        </t>
+                        <br/>
+                        <br/>
+                        Do not hesitate to contact us if you have any questions.
+                        <t t-if="not is_html_empty(object.user_id.signature)">
+                            <br/>
+                            <br/>
+                            <t t-out="object.user_id.signature or ''">--<br/>Mitchell Admin
+                            </t>
+                        </t>
+                        <br/>
+                        <br/>
+                    </p>
+                </div>
+            </field>
+            <field name="report_template_ids" eval="[(6,0, [ref('ks_aupl_custom.action_report_aupl_quotation_report')])]"/>
+            <field name="lang">{{ object.partner_id.lang }}</field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+        <record id="ks_email_template_edi_sale_agreement" model="mail.template">
+            <field name="name">Sales: Send AUPL Agreement</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="subject">{{ object.company_id.name }} {{ 'Quotation' if object.state in ('draft', 'sent') else 'Order' }} (Ref {{ object.name or 'n/a' }})</field>
+            <field name="email_from">{{ (object.user_id.email_formatted or object.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="partner_to">{{ object.partner_id.id }}</field>
+            <field name="description">Used by salespeople when they send quotations or proforma to prospects</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                        <t t-set="doc_name" t-value="'quotation' if object.state in ('draft', 'sent') else 'order'"/>
+                        Hello,
+                        <br/>
+                        <br/>
+                        Your
+                        <t t-if="ctx.get('proforma')">
+                            Pro forma invoice for
+                            <t t-out="doc_name or ''">quotation</t>
+                            <span style="font-weight: bold;" t-out="object.name or ''">S00052</span>
+                            <t t-if="object.origin">
+                                (with reference: <t t-out="object.origin or ''"/> )
+                            </t>
+                            amounting in <span style="font-weight: bold;"
+                                               t-out="format_amount(object.amount_total, object.currency_id) or ''">$
+                            10.00
+                        </span> is available.
+                        </t>
+                        <t t-else="">
+                            <t t-out="doc_name or ''">quotation</t>
+                            <span style="font-weight: bold;" t-out="object.name or ''"/>
+                            <t t-if="object.origin">
+                                (with reference: <t t-out="object.origin or ''">S00052</t> )
+                            </t>
+                            amounting in <span style="font-weight: bold;"
+                                               t-out="format_amount(object.amount_total, object.currency_id) or ''">$
+                            10.00
+                        </span> is ready for review.
+                        </t>
+                        <br/>
+                        <br/>
+                        Do not hesitate to contact us if you have any questions.
+                        <t t-if="not is_html_empty(object.user_id.signature)">
+                            <br/>
+                            <br/>
+                            <t t-out="object.user_id.signature or ''">--<br/>Mitchell Admin
+                            </t>
+                        </t>
+                        <br/>
+                        <br/>
+                    </p>
+                </div>
+            </field>
+            <field name="report_template_ids" eval="[(4, ref('ks_aupl_custom.action_report_aupl_agreement'))]"/>
+            <field name="lang">{{ object.partner_id.lang }}</field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+        <record id="ks_email_template_edi_job_work" model="mail.template">
+            <field name="name">Sales: Send AUPL Quotation/Order Job Work</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="subject">{{ object.company_id.name }} {{ object.state in ('draft', 'sent') and (ctx.get('proforma') and 'Proforma' or 'Quotation') or 'Order' }} (Ref {{ object.name or 'n/a' }})</field>
+            <field name="email_from">{{ (object.user_id.email_formatted or object.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="partner_to">{{ object.partner_id.id }}</field>
+            <field name="description">Used by salespeople when they send quotations or proforma to prospects</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                        <t t-set="doc_name" t-value="'quotation' if object.state in ('draft', 'sent') else 'order'"/>
+                        Hello,
+                        <br/>
+                        <br/>
+                        Your
+                        <t t-if="ctx.get('proforma')">
+                            Pro forma invoice for
+                            <t t-out="doc_name or ''">quotation</t>
+                            <span style="font-weight: bold;" t-out="object.name or ''">S00052</span>
+                            <t t-if="object.origin">
+                                (with reference: <t t-out="object.origin or ''"/> )
+                            </t>
+                            amounting in <span style="font-weight: bold;"
+                                               t-out="format_amount(object.amount_total, object.currency_id) or ''">$
+                            10.00
+                        </span> is available.
+                        </t>
+                        <t t-else="">
+                            <t t-out="doc_name or ''">quotation</t>
+                            <span style="font-weight: bold;" t-out="object.name or ''"/>
+                            <t t-if="object.origin">
+                                (with reference: <t t-out="object.origin or ''">S00052</t> )
+                            </t>
+                            amounting in <span style="font-weight: bold;"
+                                               t-out="format_amount(object.amount_total, object.currency_id) or ''">$
+                            10.00
+                        </span> is ready for review.
+                        </t>
+                        <br/>
+                        <br/>
+                        Do not hesitate to contact us if you have any questions.
+                        <t t-if="not is_html_empty(object.user_id.signature)">
+                            <br/>
+                            <br/>
+                            <t t-out="object.user_id.signature or ''">--<br/>Mitchell Admin
+                            </t>
+                        </t>
+                        <br/>
+                        <br/>
+                    </p>
+                </div>
+            </field>
+            <field name="report_template_ids"
+                   eval="[(4, ref('ks_aupl_custom.action_report_aupl_quotation_report')),(4, ref('ks_aupl_custom.report_action_aupl_moulding_and_precaution'))]"/>
+            <field name="lang">{{ object.partner_id.lang }}</field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+        <record id="ks_email_template_edi_invoice" model="mail.template">
+            <field name="name">AUPL E Invoice: Sending</field>
+            <field name="model_id" ref="account.model_account_move"/>
+            <field name="email_from">{{ (object.invoice_user_id.email_formatted or object.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="partner_to">{{ object.partner_id.id }}</field>
+            <field name="subject">{{ object.company_id.name }} Invoice (Ref {{ object.name or 'n/a' }})</field>
+            <field name="description">Sent to customers with their invoices in attachment</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                        Dear
+                        <t t-if="object.partner_id.parent_id">
+                            <t t-out="object.partner_id.name or ''">Brandon Freeman</t>
+                            (<t t-out="object.partner_id.parent_id.name or ''">Azure Interior</t>),
+                        </t>
+                        <t t-else="">
+                            <t t-out="object.partner_id.name or ''">Brandon Freeman</t>,
+                        </t>
+                        <br/>
+                        <br/>
+                        Here is your
+                        <t t-if="object.name">
+                            invoice
+                            <span style="font-weight:bold;" t-out="object.name or ''">INV/2021/05/0005</span>
+                        </t>
+                        <t t-else="">
+                            invoice
+                        </t>
+                        <t t-if="object.invoice_origin">
+                            (with reference: <t t-out="object.invoice_origin or ''">SUB003</t>)
+                        </t>
+                        amounting in
+                        <span style="font-weight:bold;"
+                              t-out="format_amount(object.amount_total, object.currency_id) or ''">$ 143,750.00
+                        </span>
+                        from <t t-out="object.company_id.name or ''">YourCompany</t>.
+                        <t t-if="object.payment_state in ('paid', 'in_payment')">
+                            This invoice is already paid.
+                        </t>
+                        <t t-else="">
+                            Please remit payment at your earliest convenience.
+                            <t t-if="object.payment_reference">
+                                <br/>
+                                <br/>
+                                Please use the following communication for your payment:
+                                <strong t-out="object.payment_reference or ''">INV/2021/05/0005</strong>
+                                <t t-if="object.partner_bank_id">
+                                    on the account
+                                    <strong t-out="object.partner_bank_id.acc_number"/>
+                                </t>
+                                .
+                            </t>
+                        </t>
+                        <t t-if="hasattr(object, 'timesheet_count') and object.timesheet_count">
+                            <br/>
+                            <br/>
+                            PS: you can review your timesheets
+                            <a t-att-href="'my/timesheets?search_in=invoice&amp;search=%s' % object.name">from the
+                                portal.
+                            </a>
+                        </t>
+                        <br/>
+                        <br/>
+                        Do not hesitate to contact us if you have any questions.
+                        <t t-if="not is_html_empty(object.invoice_user_id.signature)">
+                            <br/>
+                            <br/>
+                            <t t-out="object.invoice_user_id.signature or ''">--<br/>Mitchell Admin
+                            </t>
+                        </t>
+                    </p>
+                </div>
+            </field>
+            <field name="report_template_ids" eval="[(4, ref('ks_aupl_custom.action_report_aupl_e_invoice_report'))]"/>
+            <field name="lang">{{ object.partner_id.lang }}</field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        
+
+        <record id="proforma_email_template_edi_sale" model="mail.template">
+            <field name="name">Sales: Send Quotation</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="subject">{{ object.company_id.name }} {{ object.state in ('draft', 'sent') and (ctx.get('proforma') and 'Proforma' or 'Quotation') or 'Order' }} (Ref {{ object.name or 'n/a' }})</field>
+            <field name="email_from">{{ (object.user_id.email_formatted or object.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="partner_to">{{ object.partner_id.id }}</field>
+            <field name="description">Used by salespeople when they send quotations or proforma to prospects</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                        <t t-set="doc_name" t-value="'quotation' if object.state in ('draft', 'sent') else 'order'"/>
+                        Hello,
+                        <br/>
+                        <br/>
+                        Your
+                        <t t-if="ctx.get('proforma')">
+                            Pro forma invoice for
+                            <t t-out="doc_name or ''">quotation</t>
+                            <span style="font-weight: bold;" t-out="object.name or ''">S00052</span>
+                            <t t-if="object.origin">
+                                (with reference: <t t-out="object.origin or ''"></t> )
+                            </t>
+                            amounting in <span style="font-weight: bold;"
+                                               t-out="format_amount(object.price_total_amt, object.currency_id) or ''">$
+                            10.00
+                        </span> is available.
+                        </t>
+                        <t t-else="">
+                            <t t-out="doc_name or ''">quotation</t>
+                            <span style="font-weight: bold;" t-out="object.name or ''"></span>
+                            <t t-if="object.origin">
+                                (with reference: <t t-out="object.origin or ''">S00052</t> )
+                            </t>
+                            amounting in <span style="font-weight: bold;"
+                                               t-out="format_amount(object.amount_total, object.currency_id) or ''">$
+                            10.00
+                        </span> is ready for review.
+                        </t>
+                        <br/>
+                        <br/>
+                        Do not hesitate to contact us if you have any questions.
+                        <t t-if="not is_html_empty(object.user_id.signature)">
+                            <br/>
+                            <br/>
+                            <t t-out="object.user_id.signature or ''">--<br/>Mitchell Admin
+                            </t>
+                        </t>
+                        <br/>
+                        <br/>
+                    </p>
+                </div>
+            </field>
+            <field name="report_template_ids" eval="[(4, ref('ks_aupl_custom.action_report_aupl_proforma_invoice'))]"/>
+            <field name="lang">{{ object.partner_id.lang }}</field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <record id="email_template_bill_reminder" model="mail.template">
+            <field name="name">Bill Payment Reminder</field>
+            <field name="model_id" ref="account.model_account_move"/>
+            <field name="subject">Reminder: Bills Due in 7 Days</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="email_to">{{ ctx['email_to']}}</field>
+            <field name="partner_to">{{ ctx['partner_to_notify'].id }}</field>
+            <field name="body_html" type="html">
+
+                <div style="margin: 0px; padding: 0px;">
+                    <p style="margin:0px 0 16px 0;box-sizing:border-box;">Dear
+                        <t t-if="ctx.get('partner_to_notify')">
+                            <t t-out="ctx['partner_to_notify'].name"/>
+                        </t>
+                        <t t-else="">
+                            Valued Customer
+                        </t>,
+                    </p>
+                    <p style="margin:0px 0 16px 0;box-sizing:border-box;">This is a reminder for the following bills due
+                        in 7 days:
+                    </p>
+                    <table style="box-sizing:border-box;caption-side:bottom;width:100%; border-collapse: collapse;"
+                           width="100%">
+                        <thead>
+                            <tr style="border-style:solid;box-sizing:border-box;border-left-width:0px;border-bottom-width:0px;border-right-width:0px;border-top-width:0px;border-left-color:inherit;border-bottom-color:inherit;border-right-color:inherit;border-top-color:inherit;background-color: #f2f2f2;">
+                                <th style="border-style:solid;box-sizing:border-box;border-left-width:1px;border-bottom-width:1px;border-right-width:1px;border-top-width:1px;border-left-color:#dddddd;border-bottom-color:#dddddd;border-right-color:#dddddd;border-top-color:#dddddd;font-weight:500;border: 1px solid #dddddd; text-align: left; padding: 8px;">
+                                    Vendor Name
+                                </th>
+                                <th style="border-style:solid;box-sizing:border-box;border-left-width:1px;border-bottom-width:1px;border-right-width:1px;border-top-width:1px;border-left-color:#dddddd;border-bottom-color:#dddddd;border-right-color:#dddddd;border-top-color:#dddddd;font-weight:500;border: 1px solid #dddddd; text-align: left; padding: 8px;">
+                                    Bill Number
+                                </th>
+                                <th style="border-style:solid;box-sizing:border-box;border-left-width:1px;border-bottom-width:1px;border-right-width:1px;border-top-width:1px;border-left-color:#dddddd;border-bottom-color:#dddddd;border-right-color:#dddddd;border-top-color:#dddddd;font-weight:500;border: 1px solid #dddddd; text-align: left; padding: 8px;">
+                                    Amount
+                                </th>
+                                <th style="border-style:solid;box-sizing:border-box;border-left-width:1px;border-bottom-width:1px;border-right-width:1px;border-top-width:1px;border-left-color:#dddddd;border-bottom-color:#dddddd;border-right-color:#dddddd;border-top-color:#dddddd;font-weight:500;border: 1px solid #dddddd; text-align: left; padding: 8px;">
+                                    Due Date
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody style="border-style:solid;box-sizing:border-box;border-left-width:0px;border-bottom-width:0px;border-right-width:0px;border-top-width:0px;border-left-color:inherit;border-bottom-color:inherit;border-right-color:inherit;border-top-color:inherit;">
+                            <t t-foreach="ctx.get('sorted_bills', [])" t-as="bill">
+                                <tr t-att-style="'border-style:solid;box-sizing:border-box;border-left-width:0px;border-bottom-width:0px;border-right-width:0px;border-top-width:0px;border-left-color:inherit;border-bottom-color:inherit;border-right-color:inherit;border-top-color:inherit;' + ('font-weight: bold; background-color: #f0f0f0;' if bill.get('is_total') else '')">
+                                    <td style="border-style:solid;box-sizing:border-box;border-left-width:1px;border-bottom-width:1px;border-right-width:1px;border-top-width:1px;border-left-color:#dddddd;border-bottom-color:#dddddd;border-right-color:#dddddd;border-top-color:#dddddd;border: 1px solid #dddddd; text-align: left; padding: 8px;">
+                                        <span t-esc="bill.get('vendor_name', '')"/>
+                                    </td>
+                                    <td style="border-style:solid;box-sizing:border-box;border-left-width:1px;border-bottom-width:1px;border-right-width:1px;border-top-width:1px;border-left-color:#dddddd;border-bottom-color:#dddddd;border-right-color:#dddddd;border-top-color:#dddddd;border: 1px solid #dddddd; text-align: left; padding: 8px;">
+                                        <span t-esc="bill.get('bill_number', '')"/>
+                                    </td>
+                                    <td style="border-style:solid;box-sizing:border-box;border-left-width:1px;border-bottom-width:1px;border-right-width:1px;border-top-width:1px;border-left-color:#dddddd;border-bottom-color:#dddddd;border-right-color:#dddddd;border-top-color:#dddddd;border: 1px solid #dddddd; text-align: left; padding: 8px;">
+                                        <span t-esc="bill.get('amount', '')"/>
+                                    </td>
+                                    <td style="border-style:solid;box-sizing:border-box;border-left-width:1px;border-bottom-width:1px;border-right-width:1px;border-top-width:1px;border-left-color:#dddddd;border-bottom-color:#dddddd;border-right-color:#dddddd;border-top-color:#dddddd;border: 1px solid #dddddd; text-align: left; padding: 8px;">
+                                        <span t-esc="bill.get('due_date', '')"/>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <p style="margin:0px 0 16px 0;box-sizing:border-box;">Please ensure timely payment of these bills.
+                    </p>
+                    <p style="margin:0px 0 16px 0;box-sizing:border-box;">Thank you for your attention to this matter.
+                    </p>
+                </div>
+            </field>
+        </record>
+
+        <record id="inspection_email_template" model="mail.template">
+            <field name="name">Inspection Email</field>
+            <field name="model_id" ref="model_stock_picking"/>
+            <field name="subject">Inspection Report Information (Ref {{ object.name or 'n/a' }})</field>
+            <field name="email_to">{{ ctx['email_to'] }}</field>
+            <field name="email_cc">{{ ctx['email_cc'] }}</field>
+            <field name="description">Sent to the customers after inspection</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 13px;">
+                    <p>Dear <t t-out="object.partner_id.name or ''"/>,
+                    </p>
+                    <p>Here Is The Inspection Information
+                        <t t-out="object.name or ''"/>
+                    </p>
+                    <br/>
+                    <table border="1" cellpadding="4" cellspacing="0">
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Challan Number</th>
+                            <th>Contact Name</th>
+                            <th>Material Type</th>
+                            <th>Quality Status</th>
+                            <th>Demand Qty.</th>
+                            <th>Quantity</th>
+                            <th>Reference Number</th>
+                        </tr>
+                        <t t-foreach="object.inspection_report_ids" t-as="line">
+                            <tr>
+                                <td>
+                                    <t t-esc="line.product_id.name"/>
+                                </td>
+                                <td>
+                                    <t t-esc="line.po_challan_number"/>
+                                </td>
+                                <td>
+                                    <t t-esc="line.partner_id.name"/>
+                                </td>
+                                <td>
+                                    <t t-esc="line.material_type"/>
+                                </td>
+                                <td>
+                                    <t t-esc="line.quality_status"/>
+                                </td>
+
+                                <td>
+                                    <t t-esc="line.original_qty"/>
+                                </td>
+                                 <td>
+                                    <t t-esc="line.quantity"/>
+                                </td>
+                                <td>
+                                    <t t-esc="line.reference_number"/>
+                                </td>
+                            </tr>
+                        </t>
+                    </table>
+                    <p>Thank you for choosing our services.</p>
+
+                    <br/>
+                    <p>Inspection Images:</p>
+                    <t t-foreach="object.inspection_report_ids" t-as="line">
+                        <t t-if="line.photo_ids">
+                            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                                <t t-foreach="line.photo_ids" t-as="photo">
+                                    <div style="display: flex; flex-direction: column; align-items: center; max-width: 300px; margin-bottom: 10px;">
+                                        <t t-if="photo.mimetype and photo.mimetype.startswith('image')">
+                                            <img t-att-src="'/web/image/%s' % photo.id"
+                                                 t-att-alt="photo.name"
+                                                 t-att-title="photo.name"
+                                                 style="max-width: 300px; max-height: 300px; object-fit: contain;"
+                                                 onerror="this.onerror=null; this.src='/web/static/img/placeholder.png'; this.alt='Image could not be loaded';"/>
+                                        </t>
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+                    </t>
+                </div>
+            </field>
+            <field name="lang">{{ object.partner_id.lang }}</field>
+            <field name="auto_delete" eval="False"/>
+        </record>
+        <record id="quality_inspection_email_template" model="mail.template">
+            <field name="name">Inspection Email</field>
+            <field name="model_id" ref="model_sale_order"/>
+            <field name="subject">Inspection Report Information (Ref {{ object.name or 'n/a' }})</field>
+            <field name="partner_to">{{ object.partner_id.id }}</field>
+            <field name="description">Sent to the customers after inspection</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 13px;">
+                    <p>Dear <t t-out="object.partner_id.name or ''"/>,
+                    </p>
+                    <p>Here Is The Inspection Information
+                        <t t-out="object.name or ''"/>
+                    </p>
+                    <br/>
+                     <t t-set="lines" t-value="ctx.get('inspection_data', [])"/>
+                    <table border="1" cellpadding="4" cellspacing="0">
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Challan Number</th>
+                            <th>Contact Name</th>
+                        </tr>
+                        <t t-foreach="lines" t-as="line">
+                            <tr>
+                                <td>
+                                    <t t-esc="line.product"/>
+                                </td>
+                                <td>
+                                    <t t-esc="line.challan_number"/>
+                                </td>
+                                <td>
+                                    <t t-esc="line.customer.name"/>
+                                </td>
+                            </tr>
+                        </t>
+                    </table>
+                    <br/>
+                    <t t-out="object.user_id.signature or ''"/>
+                </div>
+            </field>
+            <field name="lang">{{ object.partner_id.lang }}</field>
+            <field name="auto_delete" eval="False"/>
+        </record>
+
+        <record id="ks_weekly_vendor_bill_mail_template" model="mail.template">
+            <field name="name">Weekly Vendor Bill Report</field>
+            <field name="model_id" ref="ks_aupl_custom.model_account_move"/>
+            <field name="subject">Regarding Weekly Vendor Bill Report - {{ctx['current_date']}} - {{ctx['next_week_date']}} </field>
+            <field name="email_from">{{ (object.invoice_user_id.email_formatted or object.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="email_to">{{ctx['email_to']}}</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="body_html" type="html">
+               <div style="margin: 10px; padding: 10px;">
+                    Hello,
+                    <br/>
+                    <br/>
+                    Kindly find the Weekly Vendor Bill Report below.
+                    <br/>
+                    <br/>
+                    <t t-if="ctx.get('record_data')">
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 20px; border: 1px solid black;">
+                        <thead>
+                            <tr>
+                                <th style="padding: 10px; background-color: #f4f4f4; border: 1px solid black;">Bill Number</th>
+                                <th style="padding: 10px; background-color: #f4f4f4; border: 1px solid black;">Vendor</th>
+                                <th style="padding: 10px; background-color: #f4f4f4; border: 1px solid black;">Label</th>
+                                <th style="padding: 10px; background-color: #f4f4f4; border: 1px solid black;">Bill Date</th>
+                                <th style="padding: 10px; background-color: #f4f4f4; border: 1px solid black;">Due Date</th>
+                                <th style="padding: 10px; background-color: #f4f4f4; border: 1px solid black;">Amount Due</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Loop through each vendor bill record -->
+                            <t t-foreach="ctx.get('record_data', [])" t-as="record">
+                                <tr>
+                                    <td style="padding: 10px; border: 1px solid black;">
+                                        <a t-attf-href="?/web#id={{record['id']}}&amp;model=account.move&amp;view_type=form" target="_blank">
+                                            <t t-esc="record['number']"/>
+                                        </a>
+                                    </td>
+                                    <td style="padding: 10px; border: 1px solid black;">
+                                        <t t-esc="record['vendor']"/>
+                                    </td>
+                                    <td style="padding: 10px; border: 1px solid black;">
+                                        <t t-esc="record['label']"/>
+                                    </td>
+                                    <td style="padding: 10px; border: 1px solid black;">
+                                        <t t-esc="record['bill_date'].strftime('%d-%m-%Y')"/>
+                                    </td>
+                                    <td style="padding: 10px; border: 1px solid black;">
+                                        <t t-esc="record['due_date'].strftime('%d-%m-%Y')"/>
+                                    </td>
+                                    <td style="padding: 10px; border: 1px solid black;">
+                                        <t t-esc="record['amount_due']"/>
+                                    </td>
+                                </tr>
+                            </t>
+                            <tr width="100%" style="border-right:1px solid black;">
+                                <td colspan="4"></td>
+                                <td colspan="1" style="padding: 10px; border: 1px solid black;">
+                                    TOTAL
+                                </td>
+                                <td colspan="1" style="padding: 10px; border: 1px solid black;">
+                                    <t t-out="ctx.get('total_amount_due')"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    </t>
+                    <t t-else="">
+                        <p>No unpaid vendor bills found for this week.</p>
+                    </t>
+                    <br/>
+                    <br/>
+                </div>
+            </field>
+        </record>
+        <record id="on_hold_notification" model="mail.template">
+            <field name="name">On {{ ctx.get('hold_rej_location','') }} Notification for Sale Order</field>
+            <field name="model_id" ref="model_stock_picking"/>
+            <field name="subject">Quantity Alert {{ ctx.get('hold_rej_location','') }} for Sale Order {{ object.sale_id.name or 'n/a' }}</field>
+            <field name="email_to">{{ ctx.get('email_to','') }}</field>
+            <field name="description">Sent to the salesperson when a transfer is placed on hold</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 13px;">
+                    <p>Dear <t t-out="ctx.get('salesperson_name', '')"/>,</p>
+                    <p>Quality User has placed products <t t-out="ctx.get('hold_rej_location', '')"/> for Sale Order <t t-esc="object.sale_id.name"/> of
+                        <t t-esc="object.sale_id.partner_id.name"/>. Please review the situation.
+                    </p>
+
+                    <br/>
+                    <table border="1" cellpadding="4" cellspacing="0">
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Challan Number</th>
+                            <th>Material Type</th>
+                            <th>Quality Status</th>
+                            <th>Demand Qty.</th>
+                            <th>Quantity</th>
+                            <th>Reference Number</th>
+                        </tr>
+                        <t t-foreach="object.inspection_report_ids" t-as="line">
+                            <tr>
+                                <td>
+                                    <t t-esc="line.product_id.name"/>
+                                </td>
+                                <td>
+                                    <t t-esc="line.po_challan_number"/>
+                                </td>
+                                <td>
+                                    <t t-esc="line.material_type"/>
+                                </td>
+                                <td>
+                                    <t t-esc="line.quality_status"/>
+                                </td>
+                                <td>
+                                    <t t-esc="line.original_qty"/>
+                                </td>
+                                <td>
+                                    <t t-esc="line.quantity"/>
+                                </td>
+                                <td>
+                                    <t t-esc="line.reference_number"/>
+                                </td>
+                            </tr>
+                        </t>
+                    </table>
+                    <br/>
+                    <p>Inspection Images:</p>
+                    <t t-foreach="object.inspection_report_ids" t-as="line">
+                        <t t-if="line.photo_ids">
+                            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                                <t t-foreach="line.photo_ids" t-as="photo">
+                                    <div style="display: flex; flex-direction: column; align-items: center; max-width: 300px; margin-bottom: 10px;">
+                                        <t t-if="photo.mimetype and photo.mimetype.startswith('image')">
+                                            <img t-att-src="'/web/image/%s' % photo.id"
+                                                 t-att-alt="photo.name"
+                                                 t-att-title="photo.name"
+                                                 style="max-width: 300px; max-height: 300px; object-fit: contain;"
+                                                 onerror="this.onerror=null; this.src='/web/static/img/placeholder.png'; this.alt='Image could not be loaded';"/>
+                                        </t>
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+                    </t>
+                </div>
+            </field>
+            <field name="lang">{{ object.partner_id.lang }}</field>
+            <field name="auto_delete" eval="False"/>
+        </record>
+
+        <record id="request_bom_mail_template" model="mail.template">
+            <field name="name">Request BoM</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="subject">Request to Add Bill of Material - {{ object.name }}</field>
+            <field name="email_to">{{ctx.get('email_to')}}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 13px;">
+                    <t t-set="product" t-value="ctx.get('product_name', [])"/>
+                    <t t-set="product_id" t-value="ctx.get('product_id')"/>
+                    <t t-set="partner_name" t-value="ctx.get('partner_name', [])"/>
+                    <p>Hi <t t-esc="partner_name"/>,</p>
+                    <p>Please Create the Bill of Material for the following product(s):</p>
+                    <ol>
+                        <t t-foreach="product" t-as="prod_name">
+                            <a  t-att-href="'/web#id=' + str(product_id) + '&amp;view_type=form&amp;model=product.product'">
+                                <li><t t-out="prod_name"/></li>
+                            </a>
+                        </t>
+                    </ol>
+                    <p>Sale Order ref: <b><t t-esc="object.name"/></b> (<t t-esc="dict(object._fields['job_type'].selection).get(object.job_type)"/>)</p>
+                    <p><t t-esc="object.user_id.name"/></p>
+                </div>
+            </field>
+        </record>
+
+         <record id="bom_add_mail_template" model="mail.template">
+            <field name="name">BoM Added for Requested Products</field>
+            <field name="model_id" ref="model_mrp_bom"/>
+            <field name="subject">BoM Added for Requested Products</field>
+            <field name="email_to">{{ctx.get('email_to')}}</field>
+            <field name="email_cc">{{ctx.get('email_cc')}}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 13px;">
+                    <p>Hi Sales Team,</p>
+                    <p>The Bill of Material for <t t-out="object.product_tmpl_id.name"/> has been successfully added.</p>
+                </div>
+            </field>
+        </record>
+
+        <record id="notify_store_person_mail_template" model="mail.template">
+            <field name="name">Notify StorePerson</field>
+            <field name="model_id" ref="stock.model_stock_picking"/>
+            <field name="subject">Informed the Store Person that the inspection is done.</field>
+            <field name="email_to">{{ctx.get('email_to')}}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 13px;">
+                    <t t-set="product" t-value="ctx.get('move_ids', [])"/>
+                    <t t-set="partner_name" t-value="ctx.get('partner_name', [])"/>
+                    <p>Hi <t t-esc="partner_name"/>,</p>
+                    <p><strong>Picking Number: </strong><a t-att-href="ctx.get('url')" target="_blank"><t t-out="object.name"/></a></p>
+                    <p><strong>Origin: </strong><t t-out="object.origin"/></p>
+                    <table border="1" cellpadding="1" cellspacing="0" style="width:75%;border-collapse: collapse; margin-top:1rem; ">
+                        <thead>
+                            <tr>
+                                <th style="border: 1px solid #ccc;">Product</th>
+                                <th style="border: 1px solid #ccc;">Quality</th>
+                            </tr>
+                        </thead>
+                         <t t-foreach="product" t-as="line">
+                            <tr>
+                                <td style="border: 1px solid #ccc;border-collapse: collapse;"><t t-out="line.product_id.name"/></td>
+                                <td style="border: 1px solid #ccc;border-collapse: collapse;"><t t-out="line.quantity"/></td>
+                            </tr>
+                         </t>
+                    </table>
+                    <p>The inspection is done; you can transfer the product to the store.</p>
+                </div>
+            </field>
+        </record>
+        <record id="internal_transfer_validate_mail_template" model="mail.template">
+            <field name="name">Validate Internal Transfer Mail</field>
+            <field name="model_id" ref="stock.model_stock_picking"/>
+            <field name="subject">Internal Transfer Validated.</field>
+            <field name="email_to">{{ctx.get('email_to')}}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 13px;">
+                    <!-- <t t-set="product" t-value="ctx.get('picking_lines', [])"/>
+                    <t t-esc="ctx.get('order_lines', [])"/> -->
+                    <p>Hi <t t-esc="object.requisition_order_id.request_by_user.name"/>,</p>
+                    <p>Internal Transfer Validated.</p>
+                    <p><strong>Source Location: </strong><t t-out="object.location_id.name"/></p>
+                    <p><strong>Destination Location: </strong><t t-out="object.location_dest_id.name"/></p>
+                    <p><strong>Scheduled Date: </strong><t t-out="object.scheduled_date.strftime('%Y-%m-%d %H:%M:%S')"/></p>
+                    <p><strong>Requisition ID: </strong><t t-out="object.requisition_order_id.name"/></p>
+                    <table border="1" cellpadding="1" cellspacing="0" style="width:75%;border-collapse: collapse; margin-top:1rem; ">
+                        <thead>
+                            <tr>
+                                <th style="border: 1px solid #ccc;">Product</th>
+                                <th style="border: 1px solid #ccc;">Demand</th>
+                                <th style="border: 1px solid #ccc;">Unit</th>
+                            </tr>
+                        </thead>
+                         <t t-foreach="object.move_ids" t-as="line">
+                            <tr>
+                                <td style="border: 1px solid #ccc;border-collapse: collapse;"><t t-out="line.product_id.name"/></td>
+                                <td style="border: 1px solid #ccc;border-collapse: collapse;"><t t-out="line.product_uom_qty"/></td>
+                                <td style="border: 1px solid #ccc;border-collapse: collapse;"><t t-out="line.product_uom.name"/></td>
+                            </tr>
+                         </t>
+                    </table>
+                </div>
+            </field>
+        </record>
+
+        <record id="delivery_order_mail_template" model="mail.template">
+            <field name="name">Email To Account Team</field>
+            <field name="model_id" ref="stock.model_stock_picking"/>
+            <field name="subject">Account Team For Eway Bill</field>
+            <field name="email_to">{{ctx.get('email_to')}}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 13px;">
+                    <p>Hi</p>
+                    <p>Eway bill for Account Team lead</p>
+                    <p><strong>Delivery Order Name: </strong><t t-out="object.name"/></p>
+                    <p><strong>Customer Name: </strong><t t-out="object.partner_id.name"/></p>
+                    <p><strong>Source Document: </strong><t t-out="object.origin"/></p>
+                    <p><strong>Scheduled Date: </strong><t t-out="object.scheduled_date.strftime('%Y-%m-%d %H:%M:%S')"/></p>
+                    <table border="1" cellpadding="1" cellspacing="0" style="width:75%;border-collapse: collapse; margin-top:1rem; ">
+                        <thead>
+                            <tr>
+                                <th style="border: 1px solid #ccc;">Product</th>
+                                <th style="border: 1px solid #ccc;">OK Qty</th>
+                                <th style="border: 1px solid #ccc;">Reject Qty</th>
+                                <th style="border: 1px solid #ccc;">OK Boxes</th>
+                                <th style="border: 1px solid #ccc;">Reject Boxes</th>
+                                <th style="border: 1px solid #ccc;">Demand</th>
+                                <th style="border: 1px solid #ccc;">Quantiy</th>
+                                <th style="border: 1px solid #ccc;">Unit</th>
+                            </tr>
+                        </thead>
+                         <t t-foreach="object.move_ids" t-as="line">
+                            <tr>
+                                <td style="border: 1px solid #ccc;border-collapse: collapse;"><t t-out="line.product_id.name"/></td>
+                                <td style="border: 1px solid #ccc;border-collapse: collapse;"><t t-out="line.ok_qty"/></td>
+                                <td style="border: 1px solid #ccc;border-collapse: collapse;"><t t-out="line.reject_qty"/></td>
+                                <td style="border: 1px solid #ccc;border-collapse: collapse;"><t t-out="line.ok_boxes"/></td>
+                                <td style="border: 1px solid #ccc;border-collapse: collapse;"><t t-out="line.reject_boxes"/></td>
+                                <td style="border: 1px solid #ccc;border-collapse: collapse;"><t t-out="line.product_uom_qty"/></td>
+                                <td style="border: 1px solid #ccc;border-collapse: collapse;"><t t-out="line.quantity"/></td>
+                                <td style="border: 1px solid #ccc;border-collapse: collapse;"><t t-out="line.product_uom.name"/></td>
+                            </tr>
+                         </t>
+                    </table>
+                </div>
+            </field>
+        </record>
+
+        <record id="internal_transfer_validate_uv_mtn_mail_template" model="mail.template">
+            <field name="name">Internal Transfer Validate for UV MTN</field>
+            <field name="model_id" ref="stock.model_stock_picking"/>
+            <field name="subject">Internal Transfer Validate for UV MTN</field>
+            <field name="email_to">{{ctx.get('email_to')}}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-size: 13px;">
+                    <p>Hi</p>
+                    <p>UV MTR for Account Team lead</p>
+                    <p><strong>Order name: </strong><t t-out="object.name"/></p>
+                    <p><strong>Customer Name: </strong><t t-out="object.partner_id.name"/></p>
+                    <p><strong>Source Location: </strong><t t-out="object.location_id.name"/></p>
+                    <p><strong>Destination Location: </strong><t t-out="object.location_dest_id.name"/></p>
+                    <p><strong>Source Document: </strong><t t-out="object.origin"/></p>
+                    <p><strong>Scheduled Date: </strong><t t-out="object.scheduled_date.strftime('%Y-%m-%d %H:%M:%S')"/></p>
+                    <table border="1" cellpadding="1" cellspacing="0" style="width:75%;border-collapse: collapse; margin-top:1rem; ">
+                        <thead>
+                            <tr>
+                                <th style="border: 1px solid #ccc;">Product</th>
+                                <th style="border: 1px solid #ccc;">Demand</th>
+                                <th style="border: 1px solid #ccc;">Quantiy</th>
+                                <th style="border: 1px solid #ccc;">Unit</th>
+                            </tr>
+                        </thead>
+                         <t t-foreach="object.move_ids" t-as="line">
+                            <tr>
+                                <td style="border: 1px solid #ccc;border-collapse: collapse;"><t t-out="line.product_id.name"/></td>
+                                <td style="border: 1px solid #ccc;border-collapse: collapse;"><t t-out="line.product_uom_qty"/></td>
+                                <td style="border: 1px solid #ccc;border-collapse: collapse;"><t t-out="line.quantity"/></td>
+                                <td style="border: 1px solid #ccc;border-collapse: collapse;"><t t-out="line.product_uom.name"/></td>
+                            </tr>
+                         </t>
+                    </table>
+                </div>
+            </field>
+        </record>
+    </data>
+    <record id="ks_email_template_invoice_dispatch_details" model="mail.template">
+        <field name="name">Invoice: Dispatch Details</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="subject">Dispatch Details - {{ object.name or 'n/a' }}</field>
+        <field name="email_from">{{ (object.invoice_user_id.email_formatted or object.company_id.email_formatted or user.email_formatted) }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="description">Template for sending invoice with dispatch details (vehicle info, etc.)</field>
+        <field name="body_html" type="html">
+            <div style="margin: 0px; padding: 0px; font-size: 14px; font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #333;">
+                Dear <t t-out="object.partner_id.name or ''"/>,
+                <br/><br/>
+                Greetings from <strong><t t-out="object.company_id.name or ''"/></strong>.
+                <br/><br/>
+                We are pleased to inform you that your goods have been dispatched. Please find the dispatch details below:
+                <br/><br/>
+                <div style="background-color: #f8f9fa; padding: 15px; border-radius: 5px; border: 1px solid #e9ecef;">
+                    <strong style="color: #004a99; font-size: 15px;">DISPATCH DETAILS</strong>
+                    <hr style="border: 0; border-top: 1px solid #dee2e6; margin: 10px 0;"/>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="width: 180px; padding: 4px 0;"><strong>Dispatch Date:</strong></td>
+                            <td><t t-out="object.delivery_order_id.scheduled_date.strftime('%d-%m-%Y') if object.delivery_order_id.scheduled_date else 'N/A'"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 4px 0;"><strong>Document No:</strong></td>
+                            <td><t t-out="object.name or ''"/></td>
+                        </tr>
+                        <t t-if="object.carrier_id">
+                            <tr>
+                                <td style="padding: 4px 0;"><strong>Transporter:</strong></td>
+                                <td><t t-out="object.carrier_id.name"/></td>
+                            </tr>
+                        </t>
+                        <t t-if="object.l10n_in_vehicle_no">
+                            <tr>
+                                <td style="padding: 4px 0;"><strong>Vehicle Number:</strong></td>
+                                <td><t t-out="object.l10n_in_vehicle_no"/></td>
+                            </tr>
+                        </t>
+                    </table>
+                </div>
+                <br/>
+                <strong style="color: #004a99; font-size: 15px;">ITEM DETAILS</strong>
+                <br/><br/>
+                <table style="border-collapse: collapse; width: 100%; border: 1px solid #dee2e6;">
+                    <thead>
+                        <tr style="background-color: #004a99; color: white;">
+                            <th style="padding: 10px; border: 1px solid #dee2e6; text-align: left;">Item Name</th>
+                            <th style="padding: 10px; border: 1px solid #dee2e6; text-align: center;">OK Box</th>
+                            <th style="padding: 10px; border: 1px solid #dee2e6; text-align: center;">OK Qty</th>
+                            <th style="padding: 10px; border: 1px solid #dee2e6; text-align: center;">Reject Box</th>
+                            <th style="padding: 10px; border: 1px solid #dee2e6; text-align: center;">Reject Qty</th>
+                            <th style="padding: 10px; border: 1px solid #dee2e6; text-align: center;">Total Qty</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="object.get_dispatch_details_lines()" t-as="inv_line">
+                            <tr t-if="inv_line.display_type == 'line_note'">
+                                <td colspan="6" style="padding: 8px; border: 1px solid #dee2e6; background-color: #fcfcfc;">
+                                    <i><t t-out="inv_line.name"/></i>
+                                </td>
+                            </tr>
+                            <tr t-if="inv_line.product_id">
+                                <td style="padding: 8px; border: 1px solid #dee2e6;"><t t-out="inv_line.product_id.name"/></td>
+                                <td style="padding: 8px; border: 1px solid #dee2e6; text-align: center;"><t t-out="inv_line.ok_box or 0"/></td>
+                                <td style="padding: 8px; border: 1px solid #dee2e6; text-align: center;"><t t-out="inv_line.ok_qty or 0"/></td>
+                                <td style="padding: 8px; border: 1px solid #dee2e6; text-align: center;"><t t-out="inv_line.rejected_box_qty or 0"/></td>
+                                <td style="padding: 8px; border: 1px solid #dee2e6; text-align: center;"><t t-out="inv_line.rejected_qty or 0"/></td>
+                                <td style="padding: 8px; border: 1px solid #dee2e6; text-align: center;"><t t-out="inv_line.quantity or 0"/></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+                <t t-if="object.invoice_origin or object.narration">
+                    <br/>
+                    <strong>Additional Information:</strong>
+                    <div style="margin-top: 5px; font-size: 13px; color: #666;">
+                        <t t-if="object.invoice_origin">• Reference: <t t-out="object.invoice_origin"/><br/></t>
+                        <t t-if="object.narration">• Remarks: <t t-out="object.narration"/><br/></t>
+                    </div>
+                </t>
+                <br/>
+                Kindly acknowledge receipt of this email.
+                <br/><br/>
+                Best Regards,
+                <br/>
+                <strong><t t-out="object.company_id.name or ''"/></strong>
+            </div>
+        </field>
+        <field name="lang">{{ object.partner_id.lang }}</field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+</odoo>

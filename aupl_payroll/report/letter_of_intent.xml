@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <template id="letter_of_intent_document">
+            <t t-set="header_name" t-value="'Letter of intent'"/>
+            <t t-call="aupl_payroll.aupl_payroll_external_layout">
+                <div class="page">
+
+                    <p style="text-align: right;">Date:
+                        <t t-esc="datetime.datetime.now().strftime('%d/%m/%Y')"/>
+                    </p>
+                    <p>Dear,
+                        <br/>
+                        <t t-esc="doc.partner_name"/>
+                    </p>
+
+                    <p>Sub: Letter of intent</p>
+
+                    <p>With reference to the Interview process that you had with us, we are pleased to extend a letter
+                        of intent subject to the following terms and conditions:
+                    </p>
+
+                    <ol>
+                        <li>
+                            <h5>
+                                Position:
+                            </h5>
+                            <p>You will be offered a position in "<t t-esc="doc.company_id.name"/>" (the "Firm").
+                            </p>
+                        </li>
+                        <li>
+                            <h5>
+                                Date of Joining and Work location:
+                            </h5>
+                            <p>Your date of joining the company and work location will be communicated to you at a later
+                                stage.
+                            </p>
+                        </li>
+                        <li>
+                            <h5>
+                                Annual Fixed compensation:
+                            </h5>
+                            <p>You shall be paid an annual fixed compensation of INR.<t t-esc="doc.salary_proposed"/>/-
+                                per annum. The annual fixed
+                                compensation will be subject to applicable taxes as per the provision of Income Tax Act
+                                &amp; will be
+                                paid to you after deduction of income tax and other applicable taxes at source.
+                            </p>
+                            <p>As per policy of the Firm, in addition to your fixed compensation you will be eligible to
+                                participate
+                                in the AADINATH UVPACK PVT. LTD. Variable Pay Bonus Program, which drives a pay for
+                                performance approach providing differential reward based on AADINATH, business unit and
+                                personal performance. This will be payable on or before Diwali. This is subject to you
+                                being
+                                employed with the Firm as on the date of payment of Variable Pay Bonus. Employees who
+                                join
+                                the Firm during the year will be eligible for a prorated Variable Pay Bonus payment. The
+                                Variable
+                                Pay Bonus amount is subject to income tax deduction as per rules prescribed under the
+                                tax
+                                laws.
+                            </p>
+                        </li>
+                        <li>
+                            <h5>Education Qualification:</h5>
+                            <p>This letter of intent is subject to your successful completion of Graduation / Post Graduation.
+                                Please note that a detailed offer letter would be issued to you subsequently.
+                                Looking forward to a mutually beneficial association.
+                            </p>
+                        </li>
+                    </ol>
+
+                    <p>Thanking you.
+                        <br/>
+                        Yours Faithfully,
+                    </p>
+
+                    <p>For
+                        <t t-esc="doc.company_id.name"/>
+
+                    </p>
+                </div>
+            </t>
+        </template>
+        <template id="report_letter_of_intent">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+
+                    <t t-call="aupl_payroll.letter_of_intent_document"/>
+                </t>
+            </t>
+        </template>
+
+          <template id="report_intent_letter_template">
+            <t t-set="header_name" t-value="'Letter Of Intent'"/>
+            <t t-call="aupl_payroll.aupl_payroll_external_layout">
+                <div class="page">
+                    <t t-raw="doc.letter_of_intent"/>
+                </div>
+            </t>
+        </template>
+          <template id="report_intent_letter_template_print">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-call="aupl_payroll.report_intent_letter_template"/>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

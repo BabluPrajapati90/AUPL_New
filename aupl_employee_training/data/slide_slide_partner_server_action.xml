@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="action_mark_completed" model="ir.actions.server">
+        <field name="name">Mark as Completed</field>
+        <field name="model_id" ref="website_slides.model_slide_slide_partner"/>
+        <field name="state">code</field>
+        <field name="code">records.mark_as_completed()</field>
+        <field name="binding_model_id" ref="website_slides.model_slide_slide_partner"/>
+    </record>
+
+    <record id="action_mark_certification_complete" model="ir.actions.server">
+        <field name="name">Certification Passed</field>
+        <field name="model_id" ref="website_slides.model_slide_slide_partner"/>
+        <field name="state">code</field>
+        <field name="code">records.mark_certification_completed()</field>
+        <field name="binding_model_id" ref="website_slides.model_slide_slide_partner"/>
+    </record>
+</odoo>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-inherit="planning.PlanningGanttRenderer.Pill" t-inherit-mode="extension">
+<!--        <xpath expr="//div[hasclass('o_gantt_pill')]" position="attributes">-->
+<!--            <attribute name="style">justify-content: center;</attribute>-->
+<!--        </xpath>-->
+        <xpath expr="//span[hasclass('o_gantt_pill_title')]" position="attributes">
+            <attribute name="class"  remove="mx-1" separator=" "/>
+            <attribute name="style" >overflow:unset; </attribute>
+        </xpath>
+    </t>
+</templates>

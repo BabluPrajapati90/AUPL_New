@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<odoo>
+    <data noupdate="1">
+        <record id="ir_cron_send_bill_reminders" model="ir.cron">
+            <field name="name">AUPL: Send Bill Reminders</field>
+            <field name="model_id" ref="model_account_move"/>
+            <field name="state">code</field>
+            <field name="code">model.run_send_bill_reminder_emails()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="numbercall">-1</field>
+            <field name="doall" eval="False"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="ir_cron_weekly_vendor_bill_email" model="ir.cron">
+            <field name="name">AUPL: Weekly Vendor Bill Email</field>
+            <field name="model_id" ref="model_account_move"/>
+            <field name="state">code</field>
+            <field name="code">model.weekly_vendor_bill_email()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">weeks</field>
+            <field name="numbercall">-1</field>
+            <field name="doall" eval="False"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="ir_cron_grn_receiving_delay_notification" model="ir.cron">
+            <field name="name">GRN Receiving Delay Notification</field>
+            <field name="model_id" ref="stock.model_stock_picking"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_notify_long_running_grn()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active">True</field>
+        </record>
+
+    </data>
+</odoo>

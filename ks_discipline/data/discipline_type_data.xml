@@ -1,0 +1,44 @@
+<odoo>
+    <record id="discipline_type_apr" model="discipline.type">
+        <field name="name">Appreciation</field>
+        <field name="code">APR</field>
+        <field name="hide_com_benefit" eval="False"/>
+        <field name="hide_com_loss" eval="True"/>
+        <field name="hide_action_taken" eval="True"/>
+    </record>
+    <record id="discipline_type_cr" model="discipline.type">
+        <field name="name">Criticism</field>
+        <field name="code">CR</field>
+        <field name="hide_com_benefit" eval="True"/>
+        <field name="hide_com_loss" eval="False"/>
+        <field name="hide_action_taken" eval="False"/>
+    </record>
+    <record id="discipline_type_exp" model="discipline.type">
+        <field name="name">Explanation</field>
+        <field name="code">EXP</field>
+        <field name="hide_com_benefit" eval="True"/>
+        <field name="hide_com_loss" eval="True"/>
+        <field name="hide_action_taken" eval="True"/>
+    </record>
+    <record id="discipline_type_memo" model="discipline.type">
+        <field name="name">Memo</field>
+        <field name="code">MEMO</field>
+        <field name="hide_com_benefit" eval="True"/>
+        <field name="hide_com_loss" eval="True"/>
+        <field name="hide_action_taken" eval="False"/>
+    </record>
+    <record id="discipline_type_wrn" model="discipline.type">
+        <field name="name">Warning Letter</field>
+        <field name="code">WRN</field>
+        <field name="hide_com_benefit" eval="True"/>
+        <field name="hide_com_loss" eval="True"/>
+        <field name="hide_action_taken" eval="True"/>
+    </record>
+    <record id="discipline_type_grv" model="discipline.type">
+        <field name="name">Grievance</field>
+        <field name="code">GR</field>
+        <field name="hide_com_benefit" eval="True"/>
+        <field name="hide_com_loss" eval="True"/>
+        <field name="hide_action_taken" eval="False"/>
+    </record>
+</odoo>

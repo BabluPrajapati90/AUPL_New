@@ -1,0 +1,173 @@
+<odoo>
+    <!-- Form View -->
+    <record id="view_dalnex_shift_form" model="ir.ui.view">
+        <field name="name">delnex.shift.form.inherit</field>
+        <field name="model">delnex.shift</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" invisible="state != 'draft'" string="Confirm" type="object" class="oe_highlight"/>
+                    <button name="action_hold" invisible="state in ['fully','hold']" string="Hold" type="object" class="btn btn-danger"/>
+                    <button name="action_unhold" invisible="state != 'hold'" string="Un-Hold" type="object" class="btn-success"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed" readonly="1"/>
+                </header>
+                <sheet>
+                    <group name='shift_dt'  string="Details">
+                        <group name='mo_info'>
+                            <field name="mrp_order" invisible='1'/>
+                            <field name="product_item_id" required='1' readonly="state != 'draft'"/>
+                            <field name="lot_id" required='1' readonly="state != 'draft'"/>
+                            <field name="production_date" readonly="state != 'draft'"/>
+                            <field name="shift" readonly="state != 'draft'"/>
+                            <field name="machine_id" required='1' readonly="state != 'draft'"/>
+                            <!-- <field name="mould_tool" readonly="state != 'draft'"/> -->
+                            <!-- <field name="planned_quantity" readonly="1"/> -->
+                            
+                            <field name="total_fg_qty" readonly="state != 'draft'" force_save='1'/>
+                            <field name="total_rej_qty" readonly="state == 'fully'" force_save='1'/>
+                            <field name="rejection_reason" required="total_rej_qty != 0" readonly="state == 'fully'"/>
+                            <field name="total_production_qty" readonly="1"/>
+
+                            <field name="good_production_qty" readonly="1"/>
+                            <field name="rejection_qty" readonly="1"/>
+                            <field name="scrap_qty" readonly="1"/>
+                            <field name="total_released_qty" readonly="1"/>
+                            
+                            <field name="shot_count" readonly="state != 'draft'"/>
+                            <field name="no_lot_hold" readonly="state == 'hold'"/>
+                            <field name="hold_reason" readonly="state == 'hold'"/>
+                        </group>
+                        <group/>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="production_weight" readonly="state != 'draft'"/>
+                            <field name="rejection_good_weight" readonly="state != 'draft'"/>
+                            <field name="cycle_time" readonly="state != 'draft'"/>
+                            <field name="uptime" readonly="state != 'draft'"/>
+                            <field name="downtime" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="machine_utilization" readonly="state != 'draft'"/>
+                            <field name="energy_consumption" readonly="state != 'draft'"/>
+                            <field name="operator_name" readonly="state != 'draft'"/>
+                            <field name="supervisor_name" readonly="state != 'draft'"/>
+                            <field name="quality_checker" readonly="state != 'draft'"/>
+                            <field name="raw_material_consumption" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="view_dalnex_shift_tree_inherit" model="ir.ui.view">
+        <field name="name">delnex.shift.tree.inherit</field>
+        <field name="model">delnex.shift</field>
+        <field name="arch" type="xml">
+            <tree string="Shift">
+                <field name="name"/>
+                <field name="mrp_order"/>
+                <field name="production_date"/>
+                <!-- <field name="shift"/> -->
+                <field name="product_item_id"/>
+                <field name="lot_id"/>
+                <field name="machine_id" optional='hide'/>
+                <!-- <field name="mould_tool" optional='hide'/> -->
+                <!-- <field name="planned_quantity" optional='hide'/> -->
+                <field name="shot_count" optional='hide'/>
+                <field name="total_fg_qty" optional='show'/>
+                <field name="total_rej_qty" optional='show'/>
+                <field name="total_production_qty"/>
+                <field name="good_production_qty" optional='show'/>
+                <field name="rejection_qty" optional='show'/>
+                <field name="scrap_qty" optional='show'/>
+                <field name="total_released_qty"/>
+                <field name="production_weight" optional='hide'/>
+                <field name="rejection_good_weight" optional='hide'/>
+                <field name="cycle_time" optional='hide'/>
+                <field name="uptime" optional='hide'/>
+                <field name="downtime" optional='hide'/>
+                <field name="machine_utilization" optional='hide'/>
+                <field name="energy_consumption" optional='hide'/>
+                <!-- <field name="batch_no"/> -->
+                <field name="operator_name" optional='hide'/>
+                <field name="supervisor_name" optional='hide'/>
+                <field name="quality_checker" optional='hide'/>
+                <field name="raw_material_consumption" optional='hide'/>
+                <field name="state" optional="show" widget="badge" decoration-danger="state=='hold'" decoration-info="state in ['confirmed','draft']" decoration-success="state == 'fully'" decoration-warning="state == 'partially'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="delnex_shift_search" model="ir.ui.view">
+        <field name="name">delnex.shift.search</field>
+        <field name="model">delnex.shift</field>
+        <field name="arch" type="xml">
+            <search string="Search Shifts">
+                <field name="name"/>
+                <field name="mrp_order"/>
+                <field name="product_item_id"/>
+                <field name="lot_id"/>
+                <field name="machine_id"/>
+                <!-- <field name="state"/> -->
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_dalnex_shift" model="ir.actions.act_window">
+        <field name="name">Shift Log</field>
+        <field name="res_model">delnex.shift</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Menu -->
+    <!-- parent="mrp.menu_mrp_configuration" -->
+    <menuitem id="menu_dalnex_shift_extension"
+              name="Shift Log"
+              parent="mrp.menu_mrp_manufacturing"
+              action="action_dalnex_shift"
+              sequence="1"/>
+
+    <record id="view_delnex_shift_wiz" model="ir.ui.view">
+        <field name="name">delnex.shift.wiz.wizard.form</field>
+        <field name="model">delnex.shift.wiz</field>
+        <field name="arch" type="xml">
+            <form string="Release Stock">
+                <sheet>
+                    <div class="oe_title mb24">
+                        <h1>                            
+                            <field id="production_id" class="text-break" name="production_id" readonly="True"/>
+                        </h1>                         
+                    </div>
+                    <group>
+                        <group>
+                            <field name="planned_quantity" readonly="True"/>
+                            <field name="release_quantity" readonly="True" force_save='1'/>
+                        </group>
+                        <group>
+                            <field name="total_fg_qty"/>
+                            <field name="total_rej_qty"/>
+                            <field name="rejection_reason" required="total_rej_qty != 0" invisible="total_rej_qty == 0"/>
+                            
+                        </group>
+                    </group>
+                    
+                </sheet>
+                <footer>
+                    <button name="action_create_shift" string="Create Shift" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

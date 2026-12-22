@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="stock_scrap_form_view_inherit" model="ir.ui.view">
+        <field name="name">stock.scrap.form.inherit</field>
+        <field name="model">stock.scrap</field>
+        <field name="inherit_id" ref="stock.stock_scrap_form_view2"/>
+        <field name="arch" type="xml">
+             <field name="lot_id" position="replace">
+                 <field name="lot_id" groups="stock.group_production_lot"
+                        context="{'default_company_id': company_id, 'default_product_id': product_id, }"
+                        invisible="not product_id or tracking == 'none'"
+                        readonly="state == 'done' or context.get('make_readonly',False)"
+                        string="Shift"
+                        force_save="1"/>
+
+             </field>
+             <xpath expr="//label[@for='scrap_qty']" position="before">
+                 <field name="fields_visible" invisible="1"/>
+                 <field name="total_produced" invisible="not fields_visible"/>
+                 <field name="ok_qty" invisible="not fields_visible"/>
+             </xpath>
+             <xpath expr="//label[@for='scrap_qty']" position="attributes">
+                 <attribute name="string">Not Ok Qty</attribute>
+             </xpath>
+            <xpath expr="//field[@name='lot_id']" position="before">
+                 <field name="untraced_qty" invisible="not fields_visible"/>
+             </xpath>
+            <xpath expr="//field[@name='scrap_qty']" position="attributes">
+                <attribute name="readonly">0</attribute>
+            </xpath>
+            <field name="lot_id" position="after">
+                <field name="scrap_reason_id" required="1"/>
+            </field>
+        </field>
+    </record>
+    <record id="stock_scrap_form_view_inherit_form" model="ir.ui.view">
+        <field name="name">stock.scrap.form.inherit.form</field>
+        <field name="model">stock.scrap</field>
+        <field name="inherit_id" ref="stock.stock_scrap_form_view"/>
+        <field name="arch" type="xml">
+            <!-- <xpath expr="//label[@for='scrap_qty']" position="before">
+                 <field name="total_produced"/>
+                 <field name="ok_qty"/>
+                 <field name="untraced_qty"/>
+             </xpath>
+             <xpath expr="//label[@for='scrap_qty']" position="attributes">
+                 <attribute name="string">Not Ok Qty</attribute>
+             </xpath> -->
+            <field name="lot_id" position="after">
+                <field name="scrap_reason_id" readonly="state == 'done'" required="1"/>
+            </field>
+        </field>
+    </record>
+
+<!--    <record id="stock_custom_scrap_form_view" model="ir.ui.view">-->
+<!--        <field name="name">stock.custom.scrap.form</field>-->
+<!--        <field name="model">stock.scrap</field>-->
+<!--        <field name="arch" type="xml">-->
+<!--            <form string="Scrap">-->
+<!--                <sheet>-->
+<!--                    <group>-->
+<!--                        <group>-->
+<!--                            <field name="state" invisible="1"/>-->
+<!--                            <field name="product_id" options="{'no_create': True}"-->
+<!--                                   domain="[('id', 'in', context.get('product_ids', []))]" readonly="state == 'done'"/>-->
+<!--                            <field name="tracking" invisible="1"/>-->
+<!--                            <label for="scrap_qty"/>-->
+<!--                            <div class="o_row">-->
+<!--                                <field name="scrap_qty" readonly="tracking == 'serial'"/>-->
+<!--                                <field name="product_uom_category_id" invisible="1"/>-->
+<!--                            </div>-->
+<!--                            <div class="o_row">-->
+<!--                                <field name="available_quantity" readonly="1"/>-->
+<!--                            </div>-->
+<!--                        </group>-->
+<!--                        <group>-->
+<!--                            <field name="company_id" invisible="1" readonly="state == 'done'"/>-->
+<!--                            <field name="location_id" groups="stock.group_stock_multi_locations"-->
+<!--                                   options="{'no_open': True, 'no_create': True}" readonly="state == 'done'"/>-->
+<!--                            <field name="scrap_location_id" groups="stock.group_stock_multi_locations"-->
+<!--                                   options="{'no_open': True, 'no_create': True}" readonly="state == 'done'"/>-->
+<!--                        </group>-->
+<!--                    </group>-->
+<!--                    <footer>-->
+<!--                        <button name="action_validate" string="Scrap Products" type="object" class="btn-primary"-->
+<!--                                data-hotkey="q"/>-->
+<!--                        <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x"/>-->
+<!--                    </footer>-->
+<!--                </sheet>-->
+<!--                <div class="oe_chatter">-->
+<!--                    <field name="message_follower_ids"/>-->
+<!--                    <field name="message_ids"/>-->
+<!--                </div>-->
+<!--            </form>-->
+<!--        </field>-->
+<!--    </record>-->
+</odoo>

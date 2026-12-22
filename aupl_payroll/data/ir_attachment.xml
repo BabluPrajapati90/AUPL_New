@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <record id="yes_bank_excel" model="ir.attachment">
+            <field name="name">Yes Bank Excel Format.xlsm</field>
+            <field name="datas" type="base64" file="aupl_payroll/static/demo/yes_bank_excel_format.xlsm"/>
+            <field name="mimetype">application/vnd.ms-excel.sheet.macroenabled.12</field>
+        </record>
+    </data>
+</odoo>

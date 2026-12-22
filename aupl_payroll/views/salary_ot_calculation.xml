@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--         Tree view -->
+    <record id="salary_ot_calculation_tree" model="ir.ui.view">
+        <field name="name">salary.ot.calculation.tree</field>
+        <field name="model">salary.ot.calculation</field>
+        <field name="arch" type="xml">
+            <tree string="OT Calculations" edit="0" create="0" decoration-info="is_week_off==True"
+                  decoration-warning="attendance_rec_count &gt; 1 " open_form_view="True">
+                <header>
+                    <button name="compute_planning_slot" type="object" string="Refresh Planning"
+                            class="btn-primary"/>
+                </header>
+                <field name="is_holiday" widget="boolean_toggle" optional="show"/>
+                <field name="is_week_off" string="Is Week-off" widget="boolean_toggle" optional="show"/>
+                <field name="is_overtime_applicable" widget="boolean_toggle" optional="show"/>
+                <field name="date"/>
+                <field name="attendance_rec_count" string="Count"/>
+                <field name="biometric_no" optional="hide"/>
+                <field name="employee_id"/>
+                <field name="department_id" optional="hide"/>
+                <field name="planning_slot_id" optional="show"/>
+                <field name="template_id" optional="hide"/>
+                <button name="action_create_planning_slot"
+                        type="object" icon="fa-plus-square" title="Create Planning"
+                        invisible="planning_slot_id or is_week_off"
+                />
+                <button name="action_update_planning_slot"
+                        type="object" icon="fa-edit" title="Create Planning"
+                        invisible="shift == planned_shift or not planning_slot_id"
+                />
+                <field name="planned_shift" widget="badge" decoration-warning="shift != planned_shift"/>
+                <field name="shift" widget="badge" decoration-warning="shift != planned_shift"/>
+
+                <field name="first_check_in" widget="datetime" optional="show"/>
+                <field name="last_check_out" widget="datetime" optional="show"/>
+                <field name="duty_hours" decoration-bf="1" widget="float_time" sum="Total Duty Hours" optional="show"/>
+                <field name="worked_hours_without_lunch" widget="float_time" sum="Total" optional="show"/>
+
+                <field name="worked_hours" decoration-bf="1" widget="float_time" sum="Total Worked Hours"/>
+                <field name="extra_ot_hr" widget="float_time" sum="Total" optional="show"/>
+                <field name="ot_hours" decoration-bf="1" decoration-success="ot_hours &gt; 0" widget="float_time"
+                       sum="Total OT Hours" optional="show"/>
+                <field name="out_time" decoration-bf="1" widget="float_time"  decoration-danger="out_time &gt; 0.5" optional="show" sum="Total Out tme"/>
+                <field name="extra_lunch_time"  widget="float_time" sum="Extra Lunch Hours"/>
+                <field name="early_in" widget="float_time" optional="hide" sum="Total Early In"/>
+                <field name="late_in" widget="float_time" optional="show" sum="Total Late In"/>
+                <field name="early_out" widget="float_time" optional="show" sum="Total Early Out"/>
+                <field name="late_out" widget="float_time" optional="hide" sum="Total Late Out"/>
+                <field name="attendance_count" string="Att" decoration-bf="1"
+                       decoration-warning="attendance_count &lt; 1"/>
+<!--                <field name="att_display" optional="show" />-->
+            </tree>
+        </field>
+    </record>
+    <record id="salary_ot_calculation_view_form" model="ir.ui.view">
+        <field name="name">salary.ot.calculation.form</field>
+        <field name="model">salary.ot.calculation</field>
+        <field name="arch" type="xml">
+            <form string="OT Calculation"  create="0" delete="0">
+                <header>
+                    <field name="shift" widget="statusbar" options="{'clickable': '0'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="employee_id" placeholder="Employee" required="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date" required="1"/>
+                            <field name="department_id" readonly="1"/>
+                            <field name="template_id" readonly="1"/>
+                            <field name="is_overtime_applicable" readonly="1"/>
+                            <field name="attendance_count" readonly="1"/>
+<!--                            <field name="is_week_off" readonly="1"/>-->
+                            <field name="color" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="planning_slot_id" readonly="1"/>
+                            <field name="contract_id" readonly="1"/>
+                            <field name="check_in_device_id" readonly="1"/>
+                            <field name="is_holiday" readonly="1"/>
+                            <field name="is_week_off" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Shift Information" name="shift_info">
+                            <group col="4">
+                                <group string="Scheduled Times">
+                                    <field name="planned_shift" widget="badge" readonly="1"/>
+                                    <field name="shift_start" readonly="1"/>
+                                    <field name="shift_end" readonly="1"/>
+                                    <field name="duty_hours" widget="float_time" readonly="1"/>
+                                    <field name="ot_after_hours" widget="float_time" readonly="1"/>
+
+                                </group>
+                                <group string="Actual Times">
+                                    <field name="shift" string="Attended Shift" widget="badge"/>
+                                    <field name="first_check_in" readonly="1"/>
+                                    <field name="last_check_out" readonly="1"/>
+                                    <field name="worked_hours" widget="float_time" readonly="1"/>
+                                    <field name="extra_lunch_time" widget="float_time" readonly="0"/>
+
+                                </group>
+                                <group string="Time Deviations">
+                                    <field name="early_in" widget="float_time" readonly="1"/>
+                                    <field name="late_in" widget="float_time" readonly="1"/>
+                                    <field name="early_out" widget="float_time" readonly="1"/>
+                                    <field name="late_out" widget="float_time" readonly="1"/>
+                                    <field name="out_time" widget="float_time" readonly="1"/>
+
+                                </group>
+                                <group string="Over Time">
+                                    <field name="ot_hours" decoration-bf="1" widget="float_time" readonly="1"/>
+                                    <field name="extra_ot_hr" widget="float_time" readonly="0" />
+                                    <field name="extra_ot_hr_reason" required="extra_ot_hr" />
+                                    <field name="worked_hours_without_lunch"  widget="float_time" />
+                                </group>
+                            </group>
+                            <separator string="Attendance Record"/>
+                            <field name="attendance_ids" create="0" nolable="1" options="{'no_create': True, 'no_open': True}"/>
+
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_salary_ot_calculation_filter" model="ir.ui.view">
+        <field name="name">salary.ot.calculation.select</field>
+        <field name="model">salary.ot.calculation</field>
+        <field name="arch" type="xml">
+            <search string="Search Salary OT Calculation">
+                <field name="employee_id"/>
+                <field name="color"/>
+                <filter string="Greater Att Count" domain="[('attendance_rec_count', '&gt;', 1)]"
+                        name="missing_attendances_filter"/>
+                <filter string="Less Attendance" domain="['&amp;', ('attendance_count', '&lt;', 1), ('ot_hours', '&lt;=', 0)]"
+                        name="less_attendances_filter"/>
+                <filter string="Errors" domain="['|', ('worked_hours', '&lt;=', 3),'&amp;', ('attendance_count', '&lt;=', 0 ), ('ot_hours', '&lt;=', 0)]"
+                        name="error_attendances_filter"/>
+                <separator/>
+                <filter string="No Shift Employee"
+                        domain="[('template_id', '=', False),('planning_slot_id', '=', False),('is_week_off', '=', False)]"
+                        name="no_shit_employee_filter"/>
+                <filter string="Not Matching Shift"
+                        domain='["|", "&amp;", ("planned_shift", "=", "night"), ("shift", "=", "day"), "&amp;", ("planned_shift", "=", "day"), ("shift", "=", "night")]'
+                        name="not_matching_shift"/>
+                <separator/>
+                <filter string="More than 18 Hr " domain="[('worked_hours', '>', 18)]"
+                        name="extra_hours_employee_filter"/>
+                <filter string="Week-off Work" domain="[('is_week_off', '=', True)]" name="week_off_employee_filter"/>
+                <separator/>
+                <filter string="Staff" domain="[('employee_id.aupl_employee_type', '=', 'staff')]" name="aupl_staff"/>
+                <filter string="Labour" domain="[('employee_id.aupl_employee_type', '=', 'labour')]"
+                        name="aupl_labour"/>
+                <group expand="0" string="Group By">
+                    <filter string="Employee" name="employee_id" context="{'group_by':'employee_id'}"/>
+                    <filter string="Department" name="department_id" context="{'group_by':'department_id'}"/>
+                    <filter string="Date" name="date" context="{'group_by':'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_salary_ot_calculation" model="ir.actions.act_window">
+        <field name="name">Salary OT Calculation</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">salary.ot.calculation</field>
+        <field name="search_view_id" ref="view_salary_ot_calculation_filter"/>
+        <field name="view_mode">tree,form,graph,pivot</field>
+    </record>
+
+    <menuitem
+            id="menu_salary_ot_calculation"
+            action="action_salary_ot_calculation"
+            name="OT Calculation"
+            sequence="85" groups="aupl_payroll.group_contractor,hr_payroll.group_hr_payroll_user"
+            parent="hr_payroll.menu_hr_payroll_payslips"/>
+
+    <record id="action_employee_attendance_report_wizard" model="ir.actions.act_window">
+        <field name="name">Employee Attendance Report</field>
+        <field name="res_model">employee.attendance.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_attendance_report_wizard"
+              name="Attendance Report"
+              action="action_employee_attendance_report_wizard"
+              sequence="86" parent="hr_payroll.menu_hr_payroll_report"
+    />
+
+</odoo>

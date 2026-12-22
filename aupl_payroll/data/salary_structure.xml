@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+
+        <record id="structure_type_aupl_employee" model="hr.payroll.structure.type">
+            <field name="name">AUPL Contractor Structure</field>
+            <field name="default_resource_calender_id" ref="aupl_payroll.resource_calendar_custom_aupl"/>
+        </record>
+        <record id="aupl_payroll_employee_salary_structure" model="hr.payroll.structure">
+            <field name="name">AUPL Contractor Regular Pay</field>
+            <field name="type_id" ref="aupl_payroll.structure_type_aupl_employee"/>
+            <field name="country_id" ref="base.in"/>
+            <field name="hide_basic_on_pdf" eval="True"/>
+            <field name="rule_ids" eval="[(5,0,0)]"/>
+        </record>
+
+        <record id="aupl_payroll_staff_ctc_salary_structure_type" model="hr.payroll.structure.type">
+            <field name="name">AUPL CTC Structure</field>
+            <field name="default_resource_calender_id" ref="aupl_payroll.resource_calendar_custom_aupl"/>
+
+        </record>
+        <record id="aupl_payroll_staff_ctc_salary_structure" model="hr.payroll.structure">
+            <field name="name">AUPL CTC Regular Pay</field>
+            <field name="type_id" ref="aupl_payroll.aupl_payroll_staff_ctc_salary_structure_type"/>
+            <field name="country_id" ref="base.in"/>
+            <field name="hide_basic_on_pdf" eval="True"/>
+            <field name="rule_ids" eval="[(5,0,0)]"/>
+        </record>
+        <record id="structure_type_aupl_new_worker" model="hr.payroll.structure.type">
+            <field name="name">AUPL Regular Structure</field>
+            <field name="default_resource_calender_id" ref="aupl_payroll.resource_calendar_custom_aupl"/>
+
+        </record>
+        <record id="aupl_payroll_new_worker_salary_structure" model="hr.payroll.structure">
+            <field name="name">AUPL Regular Pay</field>
+            <field name="type_id" ref="aupl_payroll.structure_type_aupl_new_worker"/>
+            <field name="country_id" ref="base.in"/>
+            <field name="hide_basic_on_pdf" eval="True"/>
+            <field name="rule_ids" eval="[(5,0,0)]"/>
+        </record>
+    </data>
+</odoo>

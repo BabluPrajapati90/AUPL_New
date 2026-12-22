@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data noupdate="1">
+        <record id="advance_criteria_1" model="advance.criteria">
+            <field name="attendance_from">0</field>
+            <field name="attendance_to">7</field>
+            <field name="advance_limit">0</field>
+        </record>
+
+        <record id="advance_criteria_2" model="advance.criteria">
+            <field name="attendance_from">8</field>
+            <field name="attendance_to">12</field>
+            <field name="advance_limit">1500</field>
+        </record>
+
+        <record id="advance_criteria_3" model="advance.criteria">
+            <field name="attendance_from">13</field>
+            <field name="attendance_to">17</field>
+            <field name="advance_limit">3000</field>
+        </record>
+
+        <record id="advance_criteria_4" model="advance.criteria">
+            <field name="attendance_from">18</field>
+            <field name="attendance_to">31</field>
+            <field name="advance_limit">4500</field>
+        </record>
+
+    </data>
+</odoo>

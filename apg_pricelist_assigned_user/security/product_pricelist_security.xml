@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="rule_product_pricelist_assigned_user" model="ir.rule">
+        <field name="name">Pricelist: Assigned User Only</field>
+        <field name="model_id" ref="product.model_product_pricelist"/>
+        <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+        <field name="domain_force">[('assigned_user_id', '=', user.id)]</field>
+    </record>
+</odoo>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sale_packing_charge_wizard_form" model="ir.ui.view">
+        <field name="name">sale.packing.charge.wizard.form</field>
+        <field name="model">sale.packing.charge.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Packing Charges">
+                <group>
+                    <field name="sale_order_id" readonly="1"/>
+                    <field name="allowed_product_ids" invisible="1"/>
+                </group>
+                <field name="line_ids" nolabel="1">
+                    <tree editable="bottom">
+                        <field name="sale_line_id" column_invisible="1" force_save="1"/>
+                        <field name="product_id" options="{'no_create': True}"
+                               domain="[('id', 'in', parent.allowed_product_ids)]"/>
+                        <field name="qty" readonly="sale_line_id != False" force_save="1"/>
+                        <field name="unit_price"/>
+                    </tree>
+                </field>
+                <footer>
+                    <button string="Apply" type="object" name="action_apply" class="btn-primary"/>
+                    <button string="Update on Product &amp; Apply" type="object" name="action_update_product_and_apply" class="btn-secondary"/>
+                    <button string="Cancel" type="object" name="action_cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sale_packing_charge_wizard" model="ir.actions.act_window">
+        <field name="name">Packing Charges</field>
+        <field name="res_model">sale.packing.charge.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

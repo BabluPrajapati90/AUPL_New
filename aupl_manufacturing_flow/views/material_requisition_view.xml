@@ -1,0 +1,427 @@
+ <!-- <?xml version="1.0" encoding="UTF-8"?> -->
+<odoo>
+    <data>
+        <record id="view_bom_line_tree" model="ir.ui.view">
+            <field name="name">mrp.bom.line.tree</field>
+            <field name="model">material.requisition.lines</field>
+            <field name="arch" type="xml">
+                <tree string="BoM Lines">
+                    <field name="material_requisition_id"/>
+                    <field name="product"/>
+                    <field name="requested_quantity"/>
+                    <field name="available_quantity"/>
+                    <field name="state"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_bom_line_form" model="ir.ui.view">
+            <field name="name">material.requisition.lines.form</field>
+            <field name="model">material.requisition.lines</field>
+            <field name="arch" type="xml">
+                <form string="BoM Line">
+                    <sheet>
+                        <group>
+                            <field name="material_requisition_id"/>
+                            <field name="product"/>
+                            <field name="requested_quantity"/>
+                            <field name="available_quantity"/>
+                            <field name="state"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_mr_lines" model="ir.actions.act_window">
+            <field name="name">Material Requisition Line</field>
+            <field name="res_model">material.requisition.lines</field>
+            <field name="view_mode">list,form</field>
+            <!-- <field name="view_id" ref="view_bom_line_tree"/> -->
+        </record>
+
+        <record model="ir.ui.view" id="view_material_requisition_form">
+            <field name="name">Material requisition</field>
+            <field name="model">mrp.material.requisition</field>
+            <field name="arch" type="xml">
+                <form string="Material Requisition" create="False" duplicate="False">
+                    <header>
+                        <!-- <button name="set_req_type" string="Requisition Type" type="object" class="oe_highlight"/> -->
+                        
+                        <button name="action_submit" invisible="state !='draft'" string="Submit Request" type="object" class="oe_highlight" groups="mrp.group_mrp_user"/>
+                        
+                        <!-- <button name="action_done_new" invisible="state !='awaiting_material_issue' or pick_from != 'Store'" string="Confirm" type="object" class="oe_highlight" groups="stock.group_stock_user"/>
+                        <button name="action_done_new" invisible="state !='awaiting_material_issue' or pick_from != 'PD Floor'" string="Confirm" type="object" class="oe_highlight" groups="mrp.group_mrp_user"/> -->
+                        <button name="action_done_new" invisible="not is_confirm_user" string="Confirm" type="object" class="oe_highlight"/>
+                        
+                        <button name="action_draft" invisible="state !='awaiting_material_issue'" string="Set to Draft" type="object" groups="stock.group_stock_user,mrp.group_mrp_user"/>
+                        <!-- <button name="action_draft" string="Reset" type="object" class="oe_highlight" groups="mrp.group_mrp_manager,stock.group_stock_manager" invisible="state != 'cancelled' or req_type != 'manufacturing'"/> -->
+                        <!-- <button name="action_create_support_ticket" string="Raise a Ticket" type="object" invisible="state == 'cancel'" /> -->
+
+                        <field name='check_avl' invisible='1'/>
+                        <!-- <field name='visible_set_qty' invisible='1'/> -->
+                        <button name="action_check_available_qty" invisible="check_avl != True or state != 'awaiting_material_issue'" string="Check Availability" type="object" class="oe_highlight" data-hotkey="q" groups="stock.group_stock_user"/>
+                        <!-- <button name="action_set_reserved_qty" string="Set Quantity" type="object" class="o_btn_validate" data-hotkey="g" invisible="visible_set_qty == True or state != 'awaiting_material_issue'" groups='stock.group_stock_user'/>
+                        <button name="action_set_clear_qty" string="Clear Quantity" type="object" class="o_btn_validate" data-hotkey="g" invisible="visible_set_qty == True or state != 'awaiting_material_issue'" groups='stock.group_stock_user'/> -->
+
+                        <button name="action_cancelled" string="Cancel" type="object" class="oe_highlight" invisible="state not in ['draft']" groups="mrp.group_mrp_user"/>
+                        <button name="action_cancelled" string="Cancel" type="object" invisible="state not in ['awaiting_material_issue']" groups="stock.group_stock_user"/>
+                        
+                        <field name="state" widget="statusbar" statusbar_visible="draft,awaiting_material_issue,done"/>
+	                <field name="manufacturing_status" invisible="1"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_open_mo" type="object" class="oe_stat_button" icon="fa-wrench"  groups="mrp.group_mrp_user" invisible="req_type != 'manufacturing'">
+                                <div class="o_stat_info">
+                                    <span class="o_stat_text">Manufacturing</span>
+                                </div>
+                            </button>
+
+                            <button name="action_open_transfer" type="object"
+                                class="oe_stat_button" icon='fa-truck' groups="stock.group_stock_user" invisible="state == 'draft'">
+                                <div class="o_stat_info">
+                                    <span class="o_stat_text">Transfer</span>
+                                </div>
+                            </button>
+                        </div>
+                        <widget name="web_ribbon" bg_color="bg-success" text="Quantity Changed" invisible="direct_change == False"/>
+                        <div class="oe_title mb24">
+                            <h1>                            
+                                <field id="name" class="text-break" name="name" readonly='1' />
+                            </h1>                         
+                        </div>
+                        <group>
+                            <group>
+                                <field name='is_confirm_user' readonly='0' invisible='1'/>
+                                <field name='direct_change' readonly='0' invisible='1'/>
+                                <field name='state' readonly='0' invisible='1'/>
+                                <field name="manufacturing_order" readonly="1" required="0" widget="selection" invisible="req_type != 'manufacturing'"/>
+                                <field name="product_id" readonly="1" widget="selection" invisible="req_type != 'manufacturing'"/>
+                                <field name="search_product_id" readonly="1" invisible="1"/>
+                                <field name="search_lot_id" readonly="1" invisible="1"/>
+                                <field name="lot_id" readonly="1" widget="selection" invisible="1"/>
+                                <!-- <field name="requisition_type" readonly='0' invisible="req_type != 'manufacturing'" required="req_type == 'manufacturing'"/> -->
+                                 <!-- <field name="cancellation_remark"/> -->
+                                <field name="cancellation_reason" readonly="state in ['done','cancelled']"/>
+                                <field name="enable_regrind" readonly='1'/>
+                                <field name="max_regrind_percentage" readonly='1'/>
+                                <field name="req_type" invisible='1'/>
+                                <field name="is_coded_material_requi" invisible='1'/>
+                            </group>
+                            <group>
+                                <field name="is_extra_requisition" invisible="1"/>
+                                <field name="pick_from" readonly="state != 'draft'" required="1"/>
+                                <field name="production_flor" required="1"/>
+                                <field name="requested_by" readonly="1" options="{'no_open': True}"/>
+                                <field name="requisition_date" readonly="1"/>
+                                <field name="processed_by" readonly="1" options="{'no_open': True}"/>
+                                <field name="issue_date" readonly="1"/>
+                                <field name="company_id" readonly="1" options="{'no_open': True}"/>
+                                <!-- <field name="company_id" readonly="1" options='{"no_open": True, "no_create": True}'/> -->
+                                <field name="is_manufacturing_user" invisible='1'/>
+
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Material Requisition Lines" name='material_requisition_line'  options="{'no_open': True}">
+                                 <!-- widget="stock_move_one2many"  -->
+                                <field name="move_ids" mode="tree,kanban" readonly="state in ['done','cancelled']" create='false' delete='false'>
+                                    <tree decoration-muted="state == 'cancel' or (state == 'done')" string="Stock Moves" editable="1" create='0' delete='0'>
+                                        <field name="product_uom_category_id" column_invisible="True"/>
+                                        <field name="additional" column_invisible="True"/>
+                                        <field name="show_details_visible" column_invisible="True"/>
+                                        <field name="has_tracking" column_invisible="True"/>
+                                        <field name="is_initial_demand_editable" column_invisible="True"/>
+                                        <field name="company_id" column_invisible="True"/>
+                                        <field name="state" readonly="0" column_invisible="True"/>
+
+                                        <field name="product_id" context="{'default_detailed_type': 'product'}" required="1" readonly="1" force_save="1"/>
+                                        <field name="description_picking" string="Description" optional="hide"/>
+                                        <field name="date" optional="hide"/>
+                                        <field name="date_deadline" optional="hide"/>
+
+                                        <field name="mo_required" readonly="1"/>
+                                        <field name="issued_qty" readonly="1"/>
+                                        <!-- <field name="product_uom_qty" string="Demand" readonly="not is_initial_demand_editable"/> -->
+                                        <field name="product_uom_qty" string="Demand" readonly="parent.state != 'draft'"/>
+                                        <field name="demand_in_kg" readonly="1" optional='show'/>
+                                        <field name="req_avl_on_pd_flor" readonly="1"/>
+
+                                        <field name="forecast_expected_date" column_invisible="True"/>
+                                        <field name="forecast_availability" string="Forecast" optional="hide" widget="forecast_widget"/>
+                                        <field name="product_qty" readonly="1" column_invisible="True"/>
+                                        <field name="quantity" string="Issue Quantity" readonly="1" column_invisible="parent.state=='draft'" decoration-danger="product_uom_qty and quantity &gt; product_uom_qty and parent.state not in ['done', 'cancel']"/>
+                                        <field name="product_uom" readonly="state != 'draft' and not additional" options="{'no_open': True, 'no_create': True}" string="Unit" groups="uom.group_uom"/>
+                                        <field name="product_uom" groups="!uom.group_uom" column_invisible="True"/>
+                                        <field name="picked" optional="hide" column_invisible="parent.state=='draft'"/>
+                                        <field name="lot_ids" widget="many2many_tags" column_invisible="parent.state == 'draft'" groups="stock.group_production_lot" invisible="not show_details_visible or has_tracking == 'none'" optional="hide" options="{'create': [('parent.use_create_lots', '=', True)]}" context="{'default_company_id': company_id, 'default_product_id': product_id, 'active_picking_id': parent.id}" domain="[('product_id','=',product_id)]"/>
+
+                                        <button type="object" name="action_product_forecast_report" title="Forecast Report" icon="fa-area-chart"/>
+                                        <button name="action_show_details" type="object" icon="fa-list" role="img" title="Assign Serial Numbers"/>
+
+                                        <field name='excess_warning' optional='show' decoration-warning="excess_warning" readonly='1'/>
+
+                                        <button name="action_show_boxes_detail" string='Box' type="object" icon="fa-list" role="img" title="Assign Boxes" invisible="parent.state != 'done'"/>
+                                        <!-- <button string="Labels" class="btn-primary" name="action_mr_print_packaging_labels" type="object" invisible="parent.state != 'done'" icon="fa-download"/> -->
+                                    </tree>
+                                </field>
+                                
+                                <!-- <field name="material_requisition_line_ids" readonly="state == 'done'">
+                                    <tree editable="bottom" create="true" delete="true">
+                                        <field name="product" readonly="0" required="1" options="{'no_open': True, 'no_create': True}"/>
+                                        <field name="uom" readonly="0" required="1" options="{'no_open': True}"/>
+                                        <field name="requested_quantity" required="1"  readonly="0"/>
+                                        <button type="object" name="action_product_forecast_report" title="Forecast Report" icon="fa-area-chart" class="text-danger"/>
+                                        <field name="issued_quantity" readonly="1"/>
+                                        <field name="state" column_invisible="1"/>
+                                        <field name="remarks" readonly="state != 'awaiting_material_issue'"/>
+                                        <button name="action_open_details" title="Change Required Qty" class="o_icon_button fa fa-list" type="object" groups='mrp.group_mrp_user'/>
+                                    </tree>
+                                </field> -->
+                            </page>
+                            <page string="Extra Requisition Reason" invisible="not extra_requisition_reason">
+                                <label for="extra_requisition_reason"/>
+                                <field name="extra_requisition_reason" readonly="1"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+ 
+        <!-- Line Form -->
+        <record model="ir.ui.view" id="view_material_requisition_lines_form">
+            <field name="name">Material requisition Line</field>
+            <field name="model">material.requisition.lines</field>
+            <field name="arch" type="xml">
+                <form string="Material Requisition Line">
+                    <sheet>
+                        <div class="oe_title mb24">
+                            <h1>
+                                <field name="product" readonly='1' options="{'no_create': True, 'no_edit': True, 'no_open': True}"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="requested_quantity" readonly="1"/>
+                                <field name="issued_quantity"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Material requisition Details">
+                                <field name="detailed_lines" readonly="state in ('draft','done','cancelled')">
+                                    <tree editable="bottom">
+                                        <field name="company_id" column_invisible="1"/>
+                                        <field name="state" column_invisible="1"/>
+                                        <field name="product" readonly="1"/>
+                                        <!-- <field name="lot" required="True" readonly="state in ('draft','done','cancelled')" /> -->
+                                        <field name="issued_quantity" readonly="state in ('draft','done','cancelled')"/>
+                                        <field name="uom" readonly="0" invisible='1'/>
+                                        <field name="remarks" readonly="1"/>
+                                    </tree>
+                                </field>
+                            </page>
+                            <page string="Remarks">
+                                <field name="state" invisible="1"/>
+                                <field name='remarks' readonly="state in ('draft','done','cancelled')"/>
+                            </page>
+                        </notebook>
+<!--                        <group>-->
+<!--                            <group>-->
+<!--                                <field colspan="2" name="terms_and_cond" nolabel="1" placeholder="Define your terms and conditions ..."/>-->
+<!--                            </group>-->
+<!--                        </group>-->
+
+                    </sheet>
+                    <footer>
+                        <button name="update_line_records" string="Confirm" type="object" class="btn-primary" data-hotkey="q"/>
+                        <button special="cancel" string="Cancel" class="btn-secondry"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+    <!--Material requisition Search View Start-->
+        <record model="ir.ui.view" id="hitech_material_requisition_search_view">
+            <field name="name">mrp.material.requisition.search</field>
+            <field name="model">mrp.material.requisition</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+<!--                    <field name="product_id"/>-->
+                    <field name="search_product_id" string="Product"/>
+                    <field name="search_lot_id" string="Batch No."/>
+                    <field name="manufacturing_order"/>
+                    <field name="requested_by"/>
+                    <field name="requisition_date"/>
+                    <field name="requisition_type"/>
+                    <field name="pick_from"/>
+                    <field name="production_flor"/>
+                    <field name="state"/>
+                    <newline />
+                    <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                    <filter string="Awaiting Material Issue" name="awaiting_material_issue" domain="[('state', '=', 'awaiting_material_issue')]"/>
+                    <filter string="Done" name="done" domain="[('state', '=', 'done')]"/>
+                    <filter string="Pending" name="pending" domain="[('state', '!=', 'done')]"/>
+                    <filter string="Cancelled" name="cancelled" domain="[('state', '=', 'cancelled')]"/>
+                    <separator/>
+                    <filter string="requisition Date" name="requisition_date" date='requisition_date'/>
+                    <group expand="0" string="Group by...">
+                        <filter string="Requested By" name="requested_by" domain='[]' context="{'group_by': 'requested_by'}"/>
+                        <filter string="Requisition Type" name="requisition_type" domain='[]' context="{'group_by': 'requisition_type'}"/>
+                        <filter string="Manufacturing Order" name="manufacturing_order" domain='[]' context="{'group_by': 'manufacturing_order'}"/>
+                        <filter string="Status" name="state" domain='[]' context="{'group_by': 'state'}"/>
+                        <filter string="Floor" name="production_flor" domain='[]' context="{'group_by': 'production_flor'}"/>
+                        <filter string="requisition Date" name="requisition_date" domain='[]' context="{'group_by': 'requisition_date'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+    <!--Material requisition Search View End-->
+
+        <record model="ir.actions.act_window" id="action_material_requisition">
+            <field name="name">Material Requisition</field>
+            <field name="res_model">mrp.material.requisition</field>
+            <field name="context">{'search_default_pending': True}</field>
+            <field name="view_mode">tree,kanban,graph,pivot,form</field>
+             <field name="help" type="html">
+<!--         <field name="domain">[("company_id", "=", self.company_id.id)]</field>-->
+                <p class="o_view_nocontent_smiling_face">
+                  </p><p>
+                    Click on Create to add a new Material Requisition.
+                </p>
+            </field>
+        </record>
+
+        <record id="view_hitech_material_requisition_list" model="ir.ui.view">
+            <field name="name">mrp.material.requisition.list</field>
+            <field name="model">mrp.material.requisition</field>
+            <field name="arch" type="xml">
+                <tree create="False">
+                    <header>
+                        <button name="action_print_requisition_report" string="Download Demand" type="object" class="oe_highlight" icon="fa-download"/>
+                    </header>
+                    <field name="name"/>
+                    <field name="product_id"/>
+                    <!-- <field name="lot_id" invisible='1'/> -->
+                    <field name="manufacturing_order"/>
+                    <field name="production_flor"/>
+                    <!-- <field name="requisition_type"/> -->
+                    <field name="requested_by"/>
+                    <field name="requisition_date"/>
+                    <field name="pick_from"/>
+                    <field name="state" widget="badge" decoration-success="state == 'done'" decoration-warning="state == 'awaiting_material_issue'" decoration-info="state == 'draft'" decoration-danger="state == 'cancelled'"/>
+                </tree>
+            </field>
+        </record>
+		
+		<record id="view_my_model_graph" model="ir.ui.view">
+		    <field name="name">mrp.material.requisition.graph</field>
+		    <field name="model">mrp.material.requisition</field>
+		    <field name="arch" type="xml">
+		        <graph string="Material Requisition Graph" type="bar">
+		            <field name="state" type="row"/>
+		            <field name="product_id" type="col"/>
+		            <field name="id" type="measure"/>
+		        </graph>
+		    </field>
+		</record>
+        
+        <record id="view_my_model_pivot" model="ir.ui.view">
+            <field name="name">mrp.material.requisition.pivot</field>
+            <field name="model">mrp.material.requisition</field>
+            <field name="arch" type="xml">
+                <pivot string="Material Requisition Analysis">
+                    <field name="state" type="row"/>
+                    <field name="requested_by" type="row"/>
+                    <field name="manufacturing_order" type="col"/>
+                    <field name="product_id" type="col"/>
+                    <field name="id" type="measure"/>
+                </pivot>
+            </field>
+        </record>
+
+		<record id="view_hitech_material_requisition_kanban" model="ir.ui.view">
+		    <field name="name">mrp.material.requisition.kanban</field>
+		    <field name="model">mrp.material.requisition</field>
+		    <field name="arch" type="xml">
+		        <kanban class="o_kanban_mobile">
+		            <field name="name"/>
+		            <field name="product_id"/>
+		            <field name="manufacturing_order"/>
+		            <field name="requested_by"/>
+		            <field name="requisition_date"/>
+		            <!-- <field name="state"/> -->
+
+		            <templates>
+		                <t t-name="kanban-box">
+		                    <div class="oe_kanban_global_click o_kanban_card">
+		                        <strong>
+		                            <t t-esc="record.name.value"/>
+		                        </strong>
+
+		                        <div>
+		                            <span>Product: </span>
+		                            <t t-esc="record.product_id.display_name"/>
+		                        </div>
+
+		                        <div>
+		                            <span>MO: </span>
+		                            <t t-esc="record.manufacturing_order.value"/>
+		                        </div>
+
+		                        <div>
+		                            <span>Requested By: </span>
+		                            <t t-esc="record.requested_by.value"/>
+		                        </div>
+
+		                        <div>
+		                            <span>Date: </span>
+		                            <t t-esc="record.requisition_date.value"/>
+		                        </div>
+
+		                        <!-- <div class="mt8">
+		                            <span class="badge">
+		                                <t t-esc="record.state.value"/>
+		                            </span>
+		                        </div> -->
+		                    </div>
+		                </t>
+		            </templates>
+		        </kanban>
+		    </field>
+		</record>
+        
+        <menuitem
+            id="inventory_menu_material_requistion"
+            name="Manufacturing"
+            parent="stock.menu_stock_warehouse_mgmt" sequence="9" groups="stock.group_stock_user"/>
+
+        <menuitem
+            id="manufactring_menu_material_requistion"
+            name="Store Oprations"
+            parent="mrp.menu_mrp_manufacturing" sequence="1"/>
+
+        <menuitem
+            id="menu_material_requisition_stock"
+            action="action_material_requisition"
+            name="Material Requisition"
+            parent="aupl_manufacturing_flow.inventory_menu_material_requistion"
+            sequence="3"
+            groups="stock.group_stock_user"/>
+
+        <menuitem
+            id="menu_material_requisition_mrp"
+            action="action_material_requisition"
+            name="Material Requisition"
+            parent="aupl_manufacturing_flow.manufactring_menu_material_requistion"
+            sequence="1"/>
+
+    </data>
+</odoo>

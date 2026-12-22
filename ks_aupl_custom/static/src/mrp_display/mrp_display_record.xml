@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-inherit="mrp_workorder.MrpDisplayRecord" t-inherit-mode="extension">
+        <xpath expr="//li[@t-if='this.displayRegisterProduction']" position="before">
+             <li class="list-group-item" t-if="lotNumberDetails">
+                Target Qty:
+                <span class="text-info">
+                    <t t-esc="targetQty"/>
+                </span>
+            </li>
+            <li class="list-group-item" >
+                <span>Color:</span>
+                <span class="text-info ps-1">
+                    <t t-esc="serviceColor"/>
+                </span>
+            </li>
+        </xpath>
+        <xpath expr="//li[@t-if='this.displayRegisterProduction']" position="after">
+            <li class="list-group-item">
+                <div class="mb-2">
+                    <label for="remarks" class="form-label">Remarks</label>
+                    <textarea class="form-control remarks" rows="2" t-att-value="remarksDescription"
+                                t-ref="remark_input" t-on-change="onChangeRemarkDescription"/>
+                </div>
+<!--                <div class="mb-2">-->
+<!--                    <label for="scrapProduct" class="form-label">Scrap Product</label>-->
+<!--                    <input type="text" t-att-value="scrapProductName" id="scrapProduct"-->
+<!--                           class="form-control" readonly="1"/>-->
+<!--                </div>-->
+<!--                <div class="mb-2">-->
+<!--                    <label for="scrapQuantity" class="form-label">Scrap Quantity</label>-->
+<!--                    <input type="number" id="scrapQuantity" class="form-control"-->
+<!--                           t-att-value="scrapProductQuantity" readonly="1"/>-->
+<!--                </div>-->
+            </li>
+            <li class="list-group-item">
+                <div class="mb-2">
+                    <label for="check_sheet" class="form-label">Check Sheet</label>
+                    <textarea class="form-control check_sheet" rows="2" t-att-value="checkSheetDescription"
+                                        t-ref="check_sheet_input" t-on-change="onChangeCheckSheetDescription"/>
+                </div>
+            </li>
+            <li class="list-group-item" t-if="lotNumberDetails">
+                Batch/Lot No:
+                <div class="btn btn-link" t-on-click="openLotRecord">
+                    <t t-esc="lotNumberDetails"/>
+                </div>
+            </li>
+        </xpath>
+    </t>
+</templates>

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Wizard: filter dialog -->
+    <record id="view_jobwork_reconciliation_filter_form" model="ir.ui.view">
+        <field name="name">jobwork.reconciliation.wizard.filter.form</field>
+        <field name="model">jobwork.reconciliation.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Jobwork Reconciliation Filters" save="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="customer_id" required="1"/>
+                            <field name="show_linked_sfg"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_generate_report" string="Generate Report" type="object" class="btn-primary"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Report line: search view -->
+    <record id="view_jobwork_reconciliation_line_search" model="ir.ui.view">
+        <field name="name">jobwork.reconciliation.line.search</field>
+        <field name="model">jobwork.reconciliation.line</field>
+        <field name="arch" type="xml">
+            <search string="Jobwork Reconciliation Search">
+                <field name="so_name" string="SO Number"/>
+                <field name="customer_id" string="Customer"/>
+                <field name="product_id" string="Product"/>
+                <field name="so_delivery_status" string="SO Delivery Status"/>
+                <separator/>
+                <filter name="open" string="Open SO" domain="[('so_delivery_status', '=', 'open')]"/>
+                <filter name="partially_delivered" string="Partially Delivered SO" domain="[('so_delivery_status', '=', 'partially_delivered')]"/>
+                <filter name="fully_delivered" string="Fully Delivered SO" domain="[('so_delivery_status', '=', 'fully_delivered')]"/>
+                <separator/>
+                <filter name="has_opening" string="Has Opening Balance" domain="[('opening_balance', '!=', 0)]"/>
+                <filter name="has_incoming" string="Has Incoming" domain="[('total_incoming', '!=', 0)]"/>
+                <filter name="has_wip" string="Has UV WIP" domain="[('wip_qty', '!=', 0)]"/>
+                <filter name="has_dispatch" string="Has Dispatch" domain="[('total_dispatched', '!=', 0)]"/>
+                <filter name="has_variance" string="Has Variance" domain="[('difference', '!=', 0)]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_customer" string="Customer" domain="[]" context="{'group_by': 'customer_id'}"/>
+                    <filter name="group_by_so" string="Sale Order" domain="[]" context="{'group_by': 'so_id'}"/>
+                    <filter name="group_by_product" string="Product" domain="[]" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_by_status" string="SO Delivery Status" domain="[]" context="{'group_by': 'so_delivery_status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Server action: export report lines to Excel -->
+    <record id="action_export_jobwork_reconciliation" model="ir.actions.server">
+        <field name="name">Export Excel</field>
+        <field name="model_id" ref="model_jobwork_reconciliation_line"/>
+        <field name="binding_model_id" ref="model_jobwork_reconciliation_line"/>
+        <field name="binding_type">action</field>
+        <field name="state">code</field>
+        <field name="code">
+action = env['jobwork.reconciliation.line'].action_export_excel()
+        </field>
+    </record>
+
+    <!-- Report line: list view with JS dashboard filters -->
+    <record id="view_jobwork_reconciliation_line_tree" model="ir.ui.view">
+        <field name="name">jobwork.reconciliation.line.tree</field>
+        <field name="model">jobwork.reconciliation.line</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false" js_class="jobwork_reconciliation_dashboard_list" class="o_jobwork_reconciliation_tree">
+                <header>
+                    <button name="%(action_export_jobwork_reconciliation)d" string="Export Excel" type="action" class="btn-secondary"/>
+                </header>
+                <field name="sequence" optional="show"/>
+                <field name="customer_id" optional="show"/>
+                <field name="so_id" optional="show"/>
+                <field name="so_name" optional="hide"/>
+                <field name="so_delivery_status" optional="show"/>
+                <field name="product_id" optional="show"/>
+                <field name="product_uom_id" optional="show"/>
+
+                <!-- Incoming group -->
+                <field name="ordered_qty" optional="show" class="jobwork-col-incoming"/>
+                <field name="opening_balance" optional="hide" class="jobwork-col-incoming"/>
+                <field name="total_incoming" optional="show" class="jobwork-col-incoming"/>
+                <field name="total_available" optional="show" class="jobwork-col-incoming"/>
+
+                <!-- UV / WIP group -->
+                <field name="wip_qty" optional="show" class="jobwork-col-uv"/>
+                <field name="uv_issued" optional="show" class="jobwork-col-uv"/>
+                <field name="uv_produced_ok" optional="hide" class="jobwork-col-uv"/>
+                <field name="uv_oil_mark" optional="hide" class="jobwork-col-uv"/>
+                <field name="uv_moulding_mark" optional="hide" class="jobwork-col-uv"/>
+                <field name="uv_process_rejection" optional="hide" class="jobwork-col-uv"/>
+                <field name="uv_minus_one" optional="hide" class="jobwork-col-uv"/>
+                <field name="uv_untraced" optional="hide" class="jobwork-col-uv"/>
+
+                <!-- Dispatch group -->
+                <field name="dispatch_ok_qty" optional="show" class="jobwork-col-dispatch"/>
+                <field name="dispatch_rejection" optional="show" class="jobwork-col-dispatch"/>
+                <field name="dispatch_oil_mark" optional="hide" class="jobwork-col-dispatch"/>
+                <field name="dispatch_moulding_mark" optional="hide" class="jobwork-col-dispatch"/>
+                <field name="dispatch_minus_one" optional="hide" class="jobwork-col-dispatch"/>
+                <field name="total_dispatched" optional="show" class="jobwork-col-dispatch"/>
+
+                <!-- Balance / reconciliation group -->
+                <field name="bal_raw_material" optional="hide" class="jobwork-col-balance"/>
+                <field name="bal_ok" optional="hide" class="jobwork-col-balance"/>
+                <field name="bal_rejection" optional="hide" class="jobwork-col-balance"/>
+                <field name="bal_oil_moulding" optional="hide" class="jobwork-col-balance"/>
+                <field name="bal_minus_one" optional="hide" class="jobwork-col-balance"/>
+                <field name="total_balance" optional="hide" class="jobwork-col-balance"/>
+                <field name="difference" optional="hide" class="jobwork-col-balance"/>
+                <field name="status" optional="show" class="jobwork-col-balance"/>
+
+                <button name="show_move_lines" string="View Moves" type="object" icon="fa-search"/>
+                <button name="action_open_so" string="Open SO" type="object" icon="fa-external-link" groups="sales_team.group_sale_salesman"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Action: opens the report line list view -->
+    <record id="action_jobwork_reconciliation_line_tree" model="ir.actions.act_window">
+        <field name="name">Job Work Reconciliation</field>
+        <field name="res_model">jobwork.reconciliation.line</field>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_jobwork_reconciliation_line_tree"/>
+        <field name="search_view_id" ref="view_jobwork_reconciliation_line_search"/>
+    </record>
+
+    <!-- Wizard action: opens filter form from menu -->
+    <record id="action_jobwork_reconciliation_wizard" model="ir.actions.act_window">
+        <field name="name">Job Work Reconciliation</field>
+        <field name="res_model">jobwork.reconciliation.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_jobwork_reconciliation_filter_form"/>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="menu_jobwork_reconciliation_report" name="Jobwork Reconciliation Report"
+              parent="stock.menu_warehouse_report" action="action_jobwork_reconciliation_wizard"/>
+
+</odoo>

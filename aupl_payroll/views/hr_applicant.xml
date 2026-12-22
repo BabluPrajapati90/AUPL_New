@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_applicant_form_view_inherit_report" model="ir.ui.view">
+        <field name="name">hr.applicant.form.view.inherit.report</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='application_summary']" position="after">
+                <page name="hr_documents" string="HR Documents" groups="aupl_payroll.show_employee_document">
+                    <h5>Letter Of Intent</h5>
+                    <button name="refresh_compute"
+                            type="object"
+                            string="Refresh"
+                            confirm="This will reset all your changes, Are you sure you want to process?"
+                            class="btn-primary me-2"/>
+                    <button name="print_letter"
+                            type="object"
+                            string="Print"
+                            class="btn-primary"/>
+                    <field name="letter_of_intent" readonly="0"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

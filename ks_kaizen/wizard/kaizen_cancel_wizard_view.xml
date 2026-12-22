@@ -1,0 +1,19 @@
+<odoo>
+    <record id="view_kaizen_reject_wizard" model="ir.ui.view">
+        <field name="name">kaizen.reject.wizard.form</field>
+        <field name="model">kaizen.reject.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reject Kaizen Record">
+                <sheet>
+                    <group>
+                        <field name="reason" placeholder="Enter reason for rejection"/>
+                    </group>
+                    <footer>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                        <button string="Confirm" type="object" name="action_confirm_reject" class="btn-primary"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

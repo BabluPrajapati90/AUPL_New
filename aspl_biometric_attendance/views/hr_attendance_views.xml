@@ -1,0 +1,133 @@
+<?xml version="1.0" ?>
+<odoo>
+    <data>
+        <record id="view_attendance_form" model="ir.ui.view">
+            <field name="name">hr.attendance.form</field>
+            <field name="model">hr.attendance</field>
+            <field name="inherit_id" ref="hr_attendance.hr_attendance_view_form"/>
+            <field name="arch" type="xml">
+                <data>
+                    <field name='check_out' position="after">
+                        <field name="attendance_remark" required="1"/>
+                    </field>
+                    <xpath expr="//field[@name='employee_id']" position="after">
+                        <field name="comment"/>
+                    </xpath>
+                    <xpath expr="//group/group[1]" position="after">
+
+                            <group string="Bio Check In">
+<!--                                <field name="check_in_log_id" readonly="1" />-->
+                                <field name="check_in_device_id" required="1" />
+                                <field name="check_in_is_night_device"/>
+                                <field name="check_in_device_idd"/>
+                                <field name="check_in_device_log_id" readonly="1"/>
+                            </group>
+                            <group  string="Bio Check Out">
+<!--                                <field name="check_out_log_id" readonly="1"/>-->
+                                <field name="check_out_device_id" />
+                                <field name="check_out_is_night_device"/>
+                                <field name="check_out_device_idd"/>
+                                <field name="check_out_device_log_id" readonly="1"/>
+                            </group>
+
+
+                    </xpath>
+                    <field name="overtime_hours" position="after">
+                        <field name="has_error" widget="boolean_toggle" context="{'form':True} "/>
+                    </field>
+                    <field name="check_in" position="attributes">
+                        <attribute name="context">{'is_manual':True}</attribute>
+                    </field>
+                    <field name="check_out" position="attributes">
+                        <attribute name="context">{'is_manual':True}</attribute>
+                    </field>
+                </data>
+            </field>
+        </record>
+
+        <record id="inherit_attendance_record_view_tree" model="ir.ui.view">
+            <field name="name">Attendance Record Tree</field>
+            <field name="model">hr.attendance</field>
+            <field name="inherit_id" ref="hr_attendance.view_attendance_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='employee_id']" position="after">
+                    <field name="shift" widget="badge" decoration-info="shift == 'day'" decoration-warning="shift == 'night'" />
+                    <field name="comment"/>
+                    <field name="has_error" readonly="1" widget="boolean_toggle"/>
+                </xpath>
+                <field name="check_in" position="before">
+                    <field name="check_in_device" widget="badge" decoration-danger="check_in_device != shift"/>
+                </field>
+                <field name="check_out" position="before">
+                    <field name="check_out_device" widget="badge" decoration-danger="check_out_device != shift"/>
+                </field>
+                <field name="overtime_hours" position="attributes">
+                    <attribute name="optional">hide</attribute>
+                </field>
+<!--                <field name="worked_hours" position="after">-->
+<!--                    <field name="aupl_ot" widget="float_time" optional="show"/>-->
+<!--                </field>-->
+                <tree position="attributes">
+                    <attribute name="decoration-danger">has_error</attribute>
+                    <attribute name="decoration-warning">0.0 &lt; worked_hours &lt;= 5.0</attribute>
+                </tree>
+            </field>
+        </record>
+        <record id="hr_attendance_view_inherit_filter_ks" model="ir.ui.view">
+            <field name="name">hr.attendance.view.inherit.filter.ks</field>
+            <field name="model">hr.attendance</field>
+            <field name="inherit_id" ref="hr_attendance.hr_attendance_view_filter"/>
+            <field name="arch" type="xml">
+                <xpath expr="//search" position="inside">
+                    <filter name="has_error" string="Missing Attendance" domain="['|',('has_error','=', True),('worked_hours','&lt;', 1)]"/>
+                    <filter name="zero_worked_hours" string="Zero worked hrs" domain="[('worked_hours','=', 0),('check_out','=', False)]"/>
+<!--                    <filter name="night_shift" string="Night Shift" domain="[('shift','=', 'night')]"/>-->
+<!--                    <filter name="day_shift" string="Day Shift" domain="[('shift','=', 'day')]"/>-->
+                </xpath>
+            </field>
+        </record>
+
+        <!--Default Kiosk Mode Menu-->
+        <record id="hr_attendance.menu_hr_attendance_kiosk_no_user_mode" model="ir.ui.menu">
+            <field name="active" eval="True"/>
+        </record>
+
+        <!--Default Report Menu-->
+        <record id="hr_attendance.menu_hr_attendance_reporting" model="ir.ui.menu">
+            <field name="active" eval="True"/>
+        </record>
+
+        <!--Default Configuration Menu-->
+        <record id="hr_attendance.menu_hr_attendance_settings" model="ir.ui.menu">
+            <field name="active" eval="True"/>
+            <field name="action" eval="False"/>
+            <field name="name">Settings</field>
+        </record>
+
+        <menuitem id="menu_hr_attendance_settings_sub" name="Configuration"
+                  parent="hr_attendance.menu_hr_attendance_settings"
+                  sequence="10" action="hr_attendance.action_hr_attendance_settings"
+                  groups="hr_attendance.group_hr_attendance_manager"/>
+
+        <record id="attendance_remark_view_tree" model="ir.ui.view">
+            <field name="name">Attendance Remark Tree</field>
+            <field name="model">attendance.remark</field>
+            <field name="arch" type="xml">
+                <tree editable="bottom">
+                    <field name="name"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="action_attendance_remark" model="ir.actions.act_window">
+            <field name="name">Attendance Remarks</field>
+            <field name="res_model">attendance.remark</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <menuitem id="menu_hr_attendance_remark" name="Attendance Remark"
+                  parent="hr_attendance.menu_hr_attendance_settings"
+                  sequence="10" action="aspl_biometric_attendance.action_attendance_remark"
+                  groups="hr_attendance.group_hr_attendance_manager"/>
+    </data>
+</odoo>

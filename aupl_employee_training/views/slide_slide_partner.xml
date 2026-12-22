@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!--Inherited default tree view of slide_slide_partner-->
+    <record id="slide_slide_partner_view_tree_update_progress" model="ir.ui.view">
+        <field name="name">slide.slide.partner.view.tree.inherit.update.progress</field>
+        <field name="model">slide.slide.partner</field>
+        <field name="inherit_id" ref="website_slides.slide_slide_partner_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//tree" position="attributes">
+                <attribute name="editable">bottom</attribute>
+            </xpath>
+            <field name="slide_id" position="attributes">
+                <attribute name="optional">show</attribute>
+            </field>
+            <field name="channel_id" position="attributes">
+                <attribute name="optional">show</attribute>
+            </field>
+            <field name="completed" position="attributes">
+                <attribute name="readonly">0</attribute>
+            </field>
+            <field name="slide_id" position="after">
+                <field name="content_type"/>
+            </field>
+        </field>
+    </record>
+
+    <!--Inherited default search view of slide_slide_partner-->
+    <record id="slide_slide_partner_view_search_update_progress" model="ir.ui.view">
+        <field name="name">slide.slide.partner.view.search.inherit.update.progress</field>
+        <field name="model">slide.slide.partner</field>
+        <field name="inherit_id" ref="website_slides.slide_slide_partner_view_search"/>
+        <field name="arch" type="xml">
+            <field name="channel_id" position="after">
+                <field name="slide_category"/>
+            </field>
+            <filter string="Completed" name="filter_completed" domain="[('completed', '=', True)]"/>
+            <xpath expr="//filter[@name='filter_completed']" position="after">
+                <filter string="Pending" name="filter_pending" domain="[('completed', '=', False)]"/>
+                <filter string="Content Type" name="filter_content_type" domain="[('slide_category', '!=', False)]"/>
+            </xpath>
+            <xpath expr="//search/group" position="inside">
+                <group expand="0" string="Group By">
+                    <filter string="Channel" name="groupby_channel_id" context="{'group_by': 'channel_id'}"/>
+                    <filter string="Content Type" name="groupby_content_type" context="{'group_by': 'content_type'}"/>
+                    <filter string="Partner" name="groupby_partner_id" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!--Action for slide_slide_partner View-->
+    <record id="slide_slide_partner_action_update_progress" model="ir.actions.act_window">
+        <field name="name">Attendees</field>
+        <field name="res_model">slide.slide.partner</field>
+        <field name="search_view_id" ref="aupl_employee_training.slide_slide_partner_view_search_update_progress"/>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <!--Menuitem for Course Progress-->
+    <menuitem name="Update Course Progress"
+              id="website_slides_menu_update_progress"
+              parent="website_slides.website_slides_menu_root"
+              action="aupl_employee_training.slide_slide_partner_action_update_progress"
+              sequence="100"/>
+</odoo>

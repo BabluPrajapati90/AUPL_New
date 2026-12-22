@@ -1,0 +1,896 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <template id="offer_appointment_document">
+            <t t-set="header_name" t-value="'Appointment Letter'"/>
+            <t t-call="aupl_payroll.aupl_payroll_external_layout">
+            <t t-set="contract_value" t-value="doc.contract_details()"/>
+            <!-- <t t-esc="contract_value"/> -->
+                <div class="page">
+                    <p style="text-align: right;">Date:
+                        <t t-esc="doc.doj.strftime('%d/%m/%Y')"/>
+                    </p>
+                    <p>
+                        <t t-esc="doc.name"/>
+                        <br/>
+                        Address.:
+                        <t t-if="doc.private_street">
+                            <t t-esc="doc.private_street"/>,
+                        </t>
+                        <t t-if="doc.private_street2">
+                            <t t-esc="doc.private_street2"/> ,
+                        </t>
+                        <t t-if="doc.private_city">
+                            <t t-esc="doc.private_city"/>, 
+                        </t>
+                        <t t-if="doc.private_state_id">
+                            <t t-esc="doc.private_state_id.name"/>, 
+                        </t>
+                        <t t-if="doc.private_zip">
+                            <t t-esc="doc.private_zip"/>, 
+                        </t>
+                        <t t-if="doc.private_country_id">
+                            <t t-esc="doc.private_country_id.name"/> 
+                        </t>
+                        <br/>
+                        Contact No:
+                        <t t-esc="doc.private_phone"/>
+                        <br/>
+                        Email:
+                        <t t-esc="doc.private_email"/>
+                    </p>
+
+                    <p>Dear <t t-esc="doc.name"/>,
+                    </p>
+                    <strong><p>Subject: Appointment in the position of
+                        "<t t-esc="doc.job_id.name"/>"
+                    </p></strong>
+
+                    <p>With reference to your application and the subsequent interview you had with us, we are
+                        pleased
+                        to confirm your appointment for the above said position in "
+                        <t t-esc="doc.company_id.name"/>
+                        "
+                        (the "Firm") subject to the following terms and conditions:
+                    </p>
+
+                    <p>Please note that this Appointment letter and your employment with the Firm will only be
+                        effective
+                        upon your successful completion of the educational qualification set by the Firm for this
+                        role
+                        ("Educational Qualification").
+                    </p>
+
+                    <style>
+                        ol li{
+                        line-height:1.6em;
+                        }
+                    </style>
+
+                    <ol>
+                        <li>
+                            <h6>POSITION:</h6>
+                            <p>You will be appointed in the position of
+                                <strong><t t-esc="doc.job_id.name"/></strong>
+                                in the Firm. While serving the Firm in this position, you will report to, and
+                                receive
+                                direction from the reporting manager or as may be communicated to you from time to
+                                time.
+                                As agreed, you shall join the services of the Firm at <strong><t
+                                        t-esc="doc.work_location_id.name"/>.</strong>
+                            </p>
+                        </li>
+                        <li>
+                            <h6>DUTIES AND CODE OF CONDUCT:</h6>
+                            <p>a. You shall at all times carry out such duties and responsibilities as may be
+                                assigned
+                                to you by the Firm and shall faithfully and diligently perform these in compliance
+                                with
+                                established policies and procedures, endeavouring to the best of your ability to
+                                protect
+                                and promote the interests of the Firm.
+                            </p>
+                            <p>b. You will be bound by the Firm's Code of Conduct and all other rules, regulations,
+                                policies and orders issued by the Firm from time to time in relation to your
+                                conduct,
+                                discipline and service conditions such as leave, medical etc. as if these conduct
+                                rules,
+                                regulations, policies et al. were part of this employment.
+                            </p>
+                            <p>c. Without prejudice to the generality of the foregoing, you shall at all times
+                                comply
+                                with the Firm's policies and procedures (as may be intimated from time to time on
+                                the
+                                Firm's internal home page or through Firm newsletters and webcasts or other written
+                                means), including but not limited to matters relating to independence, anti-bribery,
+                                prevention of insider trading and prevention of sexual harassment.
+                            </p>
+                        </li>
+                        <li>
+                            <h6>WORKING HOURS:</h6>
+                            <p>Your standard working hours will be <t t-esc="contract_value.get('work_hours')"/> hours in a day. Your work week comprises of
+                                weekly
+                                off, which will be communicated to you by your reporting manager. You shall
+                                effectively
+                                perform to ensure results and you will be expected to work beyond the standard
+                                working
+                                hours whenever your job requires.
+                                Additionally, as mentioned in your interview process, the Firm may implement staggered work shifts, from time to time. In such an event, you shall abide by the change in the standard working hours as may be notified by the Firm to accommodate such staggered shifts.
+
+                            </p>
+                        </li>
+                        <li class="avoid-page-break-inside">
+                            <h6>DATE OF JOINING:</h6>
+                            <p>As per our discussion your date of joining will be
+                                <t t-esc="doc.doj.strftime('%d/%m/%Y')"/>.
+                            </p>
+                            <p>Your initial work location will be
+                                <t t-if="doc.address_id.name">
+                                    <t t-esc="doc.address_id.name"/>, 
+                                </t>
+                                <t t-if="doc.address_id.street">
+                                    <t t-esc="doc.address_id.street"/>, 
+                                </t>
+                                <t t-if="doc.address_id.street2">
+                                    <t t-esc="doc.address_id.street2"/>, 
+                                </t>
+                                <t t-if="doc.address_id.city">
+                                    <t t-esc="doc.address_id.city"/>, 
+                                </t>
+                                <t t-if="doc.address_id.state_id and doc.address_id.state_id.name">
+                                    <t t-esc="doc.address_id.state_id.name"/>, 
+                                </t>
+                                <t t-if="doc.address_id.zip">
+                                    <t t-esc="doc.address_id.zip"/>, 
+                                </t>
+                                <t t-if="doc.address_id.country_id and doc.address_id.country_id.name">
+                                    <t t-esc="doc.address_id.country_id.name"/>.
+                                </t>
+
+                            </p>
+                        </li>
+                        <li>
+                            <h6>PROBATION:</h6>
+                            <p>You shall be on probation for a period of six months from the date of joining the
+                                Firm.
+                                Your employment will be deemed confirmed, unless otherwise communicated to you in
+                                writing for reasons not limited to performance.
+                            </p>
+                            <p>During the six months probationary period for matters related to discipline or
+                                performance, the Firm reserves the right to take action in accordance to the policy
+                                of
+                                the Firm.
+                            </p>
+                            <p>Please note that a confirmation letter/notification will not be issued to you upon
+                                completion of the six month probationary period.
+                            </p>
+                        </li>
+                        <li>
+                            <h6>ANNUAL FIXED COMPENSATION:</h6>
+                            <p>You shall be paid an annual fixed compensation of
+                                                      <t t-esc="'₹ ' + '{:,.2f}'.format(contract_value.get('annual_compensation'))"/>
+                                per annum. The annual fixed compensation will be subject to applicable taxes as per
+                                the
+                                provisions of the Income Tax Act, 1961, and will be paid to you after deduction of
+                                income tax and other applicable taxes at source. The annual fixed compensation will
+                                be
+                                paid to you monthly in arrears. It is a condition of your service that you shall
+                                abide
+                                by the Firm's policy maintaining the strictest confidentiality of your compensation
+                                information and not disclose such information to any other person within the Firm.
+                            </p>
+                        </li>
+                        <li>
+                            <h6>TRANSFERABILITY:</h6>
+                            <p>Your initial place of posting will be Kundli. The Firm reserves the right to transfer
+                                you
+                                to other location in Delhi and/or to any other entity affiliated or associated with
+                                the
+                                Firm.
+                            </p>
+                        </li>
+                        <li>
+                            <h6>CONFIDENTIALITY:</h6>
+
+                            <ol>
+                                <li>Compensation: You shall at all times keep the details of your compensation and
+                                    employment benefits at the Firm strictly confidential,and shall not disclose
+                                    such
+                                    details to any other person within the Firm.
+                                </li>
+                                <li>
+                                    Use of Firm's name: You shall use the Firm name, logos, trademarks or other
+                                    identifiers strictly in the manner permitted by the Firm's policies, or for the
+                                    purposes of provision of Services delegated to you to the extent required. Upon
+                                    termination of your employment with the Firm, you shall not use the Firm's name,
+                                    logo, trademark or other identifier in any manner other than what is already a
+                                    matter of public knowledge, provided however you will not be in breach of this
+                                    clause if you make reference to the Firm's name solely to describe your former
+                                    association with the Firm subject to the confidentiality obligations which the
+                                    Firm
+                                    might have undertaken in relation to any of its clients/customers/users, vendors
+                                    or
+                                    other Firm's.
+                                </li>
+                                <li>
+                                    Information: You shall always maintain the highest degree of confidentiality and
+                                    keep as confidential the records, documents and other Confidential Information
+                                    relating to the business of the Firm which may be known to you or confided in
+                                    you by
+                                    the Firm its representatives, authorized personnel, vendors, sub-contractors,
+                                    clients/customers/users etc. and by any means and you will use such records,
+                                    documents and information only in a duly authorized manner in the interest of
+                                    the
+                                    Firm. For the purposes of this clause 'Confidential Information' means
+                                    information
+                                    about the Firm's business and that of its clients/customers/users,
+                                    subcontractors,
+                                    business partners or agents which is not available to the general public and
+                                    which
+                                    may be learnt by you in the course of your employment. This includes, but is not
+                                    limited to, information relating to the Firm, its client/customer/user lists,
+                                    employment policies, personnel, and information about the Firm's products,
+                                    services,
+                                    processes including ideas, concepts, projections, technology, manuals, drawing,
+                                    designs, specifications, sales pitches, fees quotes, tender information, key
+                                    personnel, customer contacts, thought leadership papers, and all papers,
+                                    resumes,
+                                    records and other documents containing such Confidential Information, whether
+                                    such
+                                    information was disclosed to or accessed by you prior to or after the date
+                                    hereof.
+                                    You shall at all times, whether during or after the termination of your
+                                    employment,
+                                    act with utmost fidelity and shall not disclose or divulge any such information
+                                    to
+                                    third parties or make use of such information for your own benefit or otherwise
+                                    howsoever.
+                                </li>
+                                <li>
+                                    At no time will you remove any Confidential Information from the Firm's offices
+                                    without the permission of your reporting manager and/or an authorized officer of
+                                    the
+                                    Firm save and except for the purposes of performing the duties assigned to you
+                                    in
+                                    your capacity as an employee of the Firm and for no other purpose or use. You
+                                    will
+                                    not reproduce, store in a retrieval system or transmit in any form or by any
+                                    means -
+                                    electronic, mechanical, photocopying, recording, scanning or otherwise - any
+                                    copyrighted material or other confidential or proprietary material, which is the
+                                    property of the Firm or of its clients/customers/users, for your own benefit or
+                                    for
+                                    the benefit of any third party, either during the term of your employment or
+                                    thereafter.
+                                </li>
+                                <li>
+                                    You acknowledge and agree that disclosure of any portion of the Confidential
+                                    Information prohibited herein or any breach of the provisions herein may result
+                                    in
+                                    irreparable injury and damage to the Firm which will not be adequately
+                                    compensable
+                                    in monetary damages, that the Firm will have no adequate remedy at law therefor,
+                                    and
+                                    that the Firm may, in addition to all other remedies available to it at law or
+                                    in
+                                    equity, obtain such preliminary, temporary or permanent mandatory or restraining
+                                    injunctions, orders or decrees as may be necessary to protect the Firm against,
+                                    or
+                                    on account of, any breach by you of the provisions contained herein, and you
+                                    agree
+                                    to reimburse the reasonable legal fees and other costs incurred by the Firm in
+                                    enforcing the provisions of this contract of employment. In addition the Firm
+                                    will
+                                    be within its rights to i) advertise for public knowledge / notice (ii) notify
+                                    to
+                                    your prospective employer or iii) regulatory body, any impropriety or breach of
+                                    confidentiality obligations hereunder as a result of your actions, at its
+                                    absolute
+                                    discretion.
+                                </li>
+                                <li>
+                                    Upon termination of your employment or otherwise upon the Firm's request, you
+                                    will
+                                    immediately return and surrender to the Firm, all data, information, files,
+                                    books,
+                                    magazines, reports, documents, manuals, audio and video tapes, floppies, discs,
+                                    any
+                                    knowledge databases entrusted to you, and any other data, information or
+                                    material
+                                    containing or reflecting Confidential Information in the course of your
+                                    employment
+                                    and shall not retain any copy thereof in any form whatsoever. If the Firm
+                                    requests,
+                                    you shall also confirm in writing to the Firm that you have complied with this
+                                    clause.
+                                    The
+                                    Firm reserves the right to alter the confidentiality agreement from time to
+                                    time, as
+                                    and when required.
+                                </li>
+                                <li>Your duty to safeguard and not disclose, share or publish Confidential
+                                    Information
+                                    will survive the expiration or termination of this contract of employment and/or
+                                    your employment with the Firm.
+                                </li>
+
+                            </ol>
+                        </li>
+                        <li class="avoid-page-break-inside">
+                            <h6>INTELLECTUAL PROPERTY:</h6>
+                            <p>In consideration of this Contract of employment and of the salary agreed to be paid
+                                in
+                                consideration hereof, you
+                            </p>
+                            <ol>
+                                <li>The Firm shall own (as its exclusive property, free from any obligations towards
+                                    you) all intellectual property developed or conceived by you solely or jointly
+                                    with
+                                    others during the period of your employment, (1) that are along the lines of the
+                                    businesses, work or investigations of the Firm to which your employment relates
+                                    or
+                                    as to which you may receive information due to your employment, or (2) that
+                                    result
+                                    from or are suggested by any work which you may do for the Firm or (3) that are
+                                    otherwise made through the use of Firm's time, facilities or materials;
+                                </li>
+                                <li>Not to disclose or utilize in your work with the Firm, any confidential
+                                    information
+                                    of others including any prior employers) or any inventions or innovations of
+                                    otherwise without express permission; and
+                                </li>
+                                <li>To execute all necessary papers and otherwise provide proper assistance (at the
+                                    Firm's expense), during and subsequent to your employment, to enable the Firm to
+                                    obtain for itself or its nominees all patents, copyrights, or other legal
+                                    protection
+                                    for such intellectual property in any and all countries.
+                                </li>
+
+                            </ol>
+                        </li>
+                        <li>
+                            <h6>LEAVE:</h6>
+                            <p>You will be entitled to a total leave of 02 days for each completed month of service,
+                                in
+                                accordance with the leave rules of the Firm. The Firm reserves the right to alter
+                                the
+                                policy from time to time and the policy in effect for the time being shall be
+                                applicable
+                                to you.
+                            </p>
+                        </li>
+                        <li>
+                            <h6>SECURITY AND GRATUITY PLANS:</h6>
+                            <p>You will participate in the Firm's Gratuity Plans as may be applicable in the Firm as
+                                per
+                                the Payment of Gratuity Act, 1972.
+                            </p>
+                            <p>Security will be deducted from Salary and all due security from Jan to Dec will be
+                                paid
+                                in Feb of every year.
+                            </p>
+                            <p>If the employee suddenly leaves the job,without notice as per the company norms, the
+                                security deposit will be forfeited.
+                            </p>
+                        </li>
+                        <li>
+                            <h6>RETIREMENT:</h6>
+                            <p>As per the Firm' extant policy, retirement age of the employee is 58 years. The Firm
+                                reserves the right to alter the policy from time to time and the policy in effect
+                                for
+                                the time being shall be applicable to you.
+                            </p>
+                        </li>
+                        <li>
+                            <h6>NOTICE PERIOD; TERMINATION:</h6>
+                            <ol>
+                                <li>During the probation or extended probation period, either the Firm or you may
+                                    terminate your contract of employment by giving one month's written notice or
+                                    one
+                                    month's salary which is based on annual fixed compensation, in lieu of notice,
+                                    to
+                                    the other party, subject to the release date being approved by the Firm. The
+                                    Firm
+                                    reserves the right to terminate your employment by giving you compensation
+                                    equivalent to one month's salary which is based on annual fixed compensation, in
+                                    lieu of the notice period.
+                                </li>
+                                <li>After confirmation of your service at the Firm, the contract of employment is
+                                    terminable by either the Firm or by you, by giving one months' notice in writing
+                                    to
+                                    the other, without assigning any reasons thereof. The Firm reserves the right to
+                                    pay
+                                    or recover from you, one month's salary which is based on annual fixed
+                                    compensation,
+                                    in lieu of the notice period, subject to the release date being approved by the
+                                    Firm.
+                                </li>
+                                <li>
+                                    If termination is initiated by you, the Firm may, at its discretion, relieve you
+                                    from a date it may deem fit, at any time before expiration of the notice period.
+                                    The
+                                    Firm will agree to the release date and salary payment in lieu of notice period.
+                                    During the notice period, however, you shall cooperate with the Firm in ensuring
+                                    smooth and proper hand-over of your responsibilities, failing which the Firm
+                                    shall
+                                    be authorized to withhold/forfeit your dues.
+
+                                </li>
+                                <li>
+                                    The Firm may also terminate/suspend your services at its discretion at any time
+                                    without giving any notice or amount in lieu of notice immediately if it has been
+                                    alleged and prima facie established through preliminary internal enquiry that
+                                    you
+                                    have committed (i) any heinous criminal act or any offense involving moral
+                                    turpitude
+                                    (the term "moral turpitude" includes crimes having an inherent quality of
+                                    baseness,
+                                    vileness, or depravity with respect to a person's duty to the society in general
+                                    such as rape, forgery, theft, solicitation, etc.), (ii) sexual harassment
+                                    (adjudicated guilty as per the Firm's policy and local laws) or (iii) other act
+                                    that
+                                    threatens or likely to damage Firm's reputation or (iv) any misconduct or breach
+                                    of
+                                    terms and conditions outlined in this contract of employment including the
+                                    Firm's
+                                    policies.
+                                </li>
+                                <li>
+                                    The Firm also expects that you voluntarily disclose details of any of the above
+                                    acts
+                                    to the Firm at the time of joining or during your employment with the Firm, as
+                                    applicable, based on which the Firm may terminate/suspend your services at its
+                                    discretion at any time immediately upon written notice to you.
+
+                                </li>
+                            </ol>
+                        </li>
+                        <li>
+                            <h6>PAST RECORD:</h6>
+                            <p>If any information or declaration given by you to the Firm proves to be false or if
+                                you
+                                are found to have wilfully suppressed any material information, including but not
+                                limited to any information about your educational qualification, professional
+                                certification, you will be liable to be discharged from the services of the Firm,
+                                without any notice or salary.
+                            </p>
+                        </li>
+                        <li>
+                            <h6>RULES AND REGULATIONS:</h6>
+                            <p>You shall abide by the Rules and Regulations of the Firm in effect from time to time
+                                or
+                                as the Firm may communicate from time to time.
+                            </p>
+                        </li>
+                        <li>
+                            <h6>DUAL EMPLOYMENT:</h6>
+                            <p>You will be in the exclusive employment of the Firm. During your employment with the
+                                Firm, you will devote your whole time, attention and skill to your ability for its
+                                business and you shall not, except with the written permission of the Firm, engage
+                                directly or indirectly in any other business, profession, occupation or other
+                                commercial
+                                activity, whether as a principal, agent, contractor, consultant or otherwise,
+                                whether
+                                full-time or part-time.
+                            </p>
+                        </li>
+                        <li>
+                            <h6>PERSONAL DATA:</h6>
+                            <p>During the course of your employment with the Firm, you may provide the Firm with
+                                confidential data or information that can be linked to you personally, or otherwise
+                                personally identifies you, including without limitation your financial information,
+                                emails, addresses, telephone numbers, shareholdings, physical, physiological and
+                                mental
+                                health information, and medical records and history (your "Personal Data"). You
+                                acknowledge that the Firm may collect, use, transfer, store or otherwise process
+                                ("Process") such Personal Data as required per the Firm's policies, to facilitate
+                                the
+                                conduct of the Firm's business, to conduct background checks, check conflicts or
+                                maintain independence, finance and accounting purposes or for quality and risk
+                                management purposes. The Firm will Process your Personal Data in accordance with
+                                applicable law and professional obligations and shall ensure that any service
+                                provider
+                                who Processes Personal Data on our behalf adheres to such requirements.
+                            </p>
+                            <p>You hereby consent to the processing of your Personal Data in the manner described
+                                above,
+                                whether by the Firm or any service provider on the Firm's behalf.
+                            </p>
+                        </li>
+                        <li>
+                            <h6>EMPLOYMENT VERIFICATION:</h6>
+                            <p>Your qualifications and employment will be subject to a background check, which will
+                                be
+                                conducted by such agency/firm/establishment, whose services are contracted by the
+                                Firm,
+                                from time to time. The verification will include authentication of any factual or
+                                historical information provided by you, related to past and present data such as
+                                reference details, previous employment details, educational credentials, and
+                                criminal
+                                records, etc. You are required to give your consent, by signing the background
+                                verification declaration in such a manner as may be required by the Firm. In the
+                                event
+                                that you fail to submit the documents sought by the Firm within the stipulated
+                                timeline
+                                or if any information provided by you to the Firm proves to be false or if you are
+                                found
+                                to have wilfully withheld any information, the Firm reserves the right to revoke
+                                and/ or
+                                terminate this contract of employment, without any notice or compensation.
+                            </p>
+                        </li>
+                        <li>
+                            <h6>SUBMISSION OF DOCUMENTS:</h6>
+                            <p>You will be expected to mandatorily submit relevant documents as stated in Annexure A
+                                at
+                                the time or prior to joining the Firm. The list of relevant documents will be
+                                intimated
+                                to you. In the event that you do not submit the relevant documents within the
+                                stipulated
+                                time period, the Firm reserves the right to revoke and or terminate this contract of
+                                employment without any notice or compensation.
+                            </p>
+                        </li>
+                        <li>
+                            <h6>MISCELLANEOUS:</h6>
+
+                            <ol>
+                                <li>The following annexures form an integral part of this agreement.
+                                    <br/>
+                                    i) Annexure A - List of documents to be submitted
+                                    <br/>
+                                    ii) Annexure B - Illustrative compensation break-up
+                                </li>
+                                <li>Previous employment: You represent and warrant to the Firm that you are under no
+                                    contractual, fiduciary, professional or other obligation or commitment that
+                                    prevents
+                                    you from entering into this contract of employment, or is otherwise inconsistent
+                                    with your obligations under this contract of employment. If you were previously
+                                    employed with another organisation, you represent and warrant to us that you
+                                    have
+                                    returned all property and confidential information belonging to any prior
+                                    employer/organization and do not have any outstanding issues/unfulfilled
+                                    employment
+                                    obligation pending with your previous employer/organization having legal
+                                    ramifications/consequences for you or for the Firm.
+                                </li>
+                                <li>
+                                    Additional Documents: In addition you may also be required to execute additional
+                                    documents, declarations and/or deeds as (i) per the Firm's policy as may apply
+                                    to
+                                    your/your nature of services as well as (ii) per any requirement of law of the
+                                    jurisdiction were you might be required to work as a part of your employment
+                                    with
+                                    us, depending upon your job requirements and/or (iii) per the requirement of any
+                                    professional, industry or other regulatory body and/or (iv) to meet any specific
+                                    client/customer/user request and/or (v) per the Firm's exclusive discretion.
+
+                                </li>
+                                <li>
+                                    Supersedes previous contract of employment: This contract of employment
+                                    supersedes
+                                    and replaces any existing agreement between the Firm and you relating generally
+                                    to
+                                    the same subject matter. It may not be modified or terminated, in whole or part,
+                                    except in writing signed by an authorized representative of the Firm. This
+                                    contract
+                                    of employment shall include all written deeds, documents, declarations, bonds
+                                    and
+                                    undertakings signed by you pursuant to and arising out of this document.
+                                    Discharge of your undertakings in this contract of employment shall be an
+                                    obligation
+                                    of your executors, administrators, or other legal representatives or assigns.
+
+                                </li>
+                                <li>Severability: If any provision contained in this contract of employment is held
+                                    to
+                                    be invalid or unenforceable under applicable law, the remaining provisions of
+                                    this
+                                    contract of employment shall be construed as if such provision did not exist,
+                                    and
+                                    the unenforceability or invalidity of such provision shall not be held to render
+                                    any
+                                    other provision of this contract of employment unenforceable or invalid.
+                                </li>
+                                <li>Privity of Contract: The terms of this contract of employment may only be
+                                    enforced
+                                    by a party to this contract of employment.
+                                </li>
+                                <li>Governing law and dispute resolution: This contract of employment, including all
+                                    matters relating to its validity, construction, performance, and enforcement,
+                                    shall
+                                    be governed by and construed in accordance with Indian law. In case of any
+                                    dispute
+                                    in relation to this contract of employment the decision of the management of the
+                                    Firm shall be final and binding.
+                                </li>
+                            </ol>
+
+                        </li>
+                        <li>
+                            <h6>NON-COMPETE AGREEMENT:</h6>
+                            <p>For good consideration and as an inducement for <strong>AADINATH UVPACK PVT.LTD. </strong>(Employer)
+                                to
+                                <strong><t t-esc="doc.name"/> </strong>(Employee), the undersigned Employee hereby agrees not to directly or indirectly
+                                compete with the business of the Company and its successors and assigns during the
+                                period of employment and for a period of <strong>2 years</strong> following termination of employment
+                                and
+                                notwithstanding the cause or reason for termination.
+                            </p>
+                            <p>The term “not compete” as used herein shall mean that the Employee shall not own,
+                                manage,
+                                operate, consult or be employed in a business substantially similar to or
+                                competitive
+                                with the present business of the Company or such other business activities which
+                                include
+                                <strong>UV metallizing, Injection moulding, or Tool Room with Vacuum Metalizing and Cosmetic
+                                Packaging</strong> in which the Company may substantially engage during the term of
+                                employment.
+                            </p>
+                            <p>The Employee acknowledges that the Company shall or may in reliance on this agreement
+                                provide Employee access to trade secrets, customers, and other confidential data and
+                                goodwill. The Employee agrees to retain said information as confidential and not to
+                                use
+                                said information on his or her own behalf or disclose the same to any third party.
+                            </p>
+                            <p>This agreement shall be binding upon and inure to the benefit of the parties, their
+                                successors, assigns, and personal representatives.
+                            </p>
+                            <p>Please acknowledge your acceptance of these terms and conditions of employment by
+                                signing
+                                the duplicate copy of this contract of employment and submitting the same to us for
+                                the
+                                Firm's records.
+                            </p>
+                        </li>
+                    </ol>
+                    <p class="text-center">Thanking you.</p>
+                    <div class="avoid-page-break-inside">
+                        <br/>
+                        <p>Employer Signature _______________________________
+                            <br/>
+                            Date:
+                            <br/>
+                            Employer Printed Name: SAURABH JAIN
+                        </p>
+                        <p>I hereby accept the aforesaid position and terms and conditions of employment set forth
+                            above.
+                        </p>
+                        <p>
+                            <br/>
+                            Employee Signature ________________________________
+                            <br/>
+                            Date:
+                            <br/>
+                            Employee Printed Name:
+                            <t t-esc="doc.name"/>
+                        </p>
+                    </div>
+                    </div>
+                <div style="page-break-before: always;">
+                    <p style="text-align: center; font-weight: bold; font-size: 14px;">Annexure A</p>
+                    <p style="padding-left: 60px; padding-right: 20px; font-size: 14px;">Dear <t t-esc="doc.name"/>,<br/>
+                        Please refer to the discussion that you had with us. Please note that you have to submit the following
+                        <br/> documents on the date of joining (it is mandatory to carry all documents and information listed below).
+                    </p>
+                    <table width="900" cellspacing="1" cellpadding="3" style="border-collapse: collapse; color: black; margin-left: auto; margin-right: auto; font-size: 14px;">
+                        <thead>
+                            <tr>
+                                <th width="10%" style="border: 3px solid black; text-align: center; height: 50px; vertical-align: bottom; padding: 10px;">S.NO.</th>
+                                <th width="60%" style="border: 3px solid black; text-align: center; height: 50px; vertical-align: bottom; padding: 10px;">Documents to be Submitted on the Date of Joining</th>
+                                <th width="20%" style="border: 3px solid black; text-align: center; height: 50px; vertical-align: bottom; padding: 10px;">Tick (Y/N)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;">1</td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px;">Passport size photographs in formals with a white background.</td>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;"></td>
+                            </tr>
+                            <tr>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;">2</td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px;">
+                                    Three printed copies of the following documents:
+                                    <ul>
+                                        <li>Your Pan Card - Mandatory</li>
+                                        <li>Aadhaar Card - Mandatory</li>
+                                        <li>Your passport, voters ID, ration card, driving license, or ESIC card</li>
+                                    </ul>
+                                </td>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;"></td>
+                            </tr>
+                            <tr>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;">3</td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px;">
+                                    Single printed copies of all semester and year mark sheets, degree and provisional certificates for:
+                                    <ul>
+                                        <li>10th, 12th, ITI</li>
+                                        <li>Graduation/Post-Graduation</li>
+                                    </ul>
+                                    <p><b>Note:</b> If you are awaiting results, please submit all previous semester mark sheets, along with a copy of your last semester results.</p>
+                                </td>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;"></td>
+                            </tr>
+                            <tr>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;">4</td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px;">Professional qualification certificates*<br />*For CA qualified - Please carry your articleship completion certificate and membership certificate, along with mark sheets.</td>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;"></td>
+                            </tr>
+                            <tr>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;">5</td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px;">For Enrolled Agent/CPA qualified/ATT Certification - Please carry your completion certificate along with the license/certification number details.</td>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;"></td>
+                            </tr>
+                            <tr>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;">6</td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px;">Experience certificate or relieving letter from last 2 employers as applicable.<br />Your resignation acceptance letter will also be accepted by us. However, the relieving letter should be submitted to us within 30 days of joining.</td>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;"></td>
+                            </tr>
+                            <tr>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;">7</td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px;">PF declaration form</td>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;"></td>
+                            </tr>
+                            <tr>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;">8</td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px;">Bank details - Account number along with the IFSC code</td>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;"></td>
+                            </tr>
+                            <tr>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;">9</td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px;">Last drawn payslip from your previous employer</td>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;"></td>
+                            </tr>
+                            <tr>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;">10</td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px;">Your blood group</td>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;"></td>
+                            </tr>
+                            <tr>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;">11</td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px;">Name, address (preferably residence address) and telephone number of two references, excluding relatives.<br />If you have prior work experience, one reference has to be from the last organization or employer.</td>
+                                <td style="border: 3px solid black; text-align: center; padding: 10px;"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    </div><br/><br/><br/>
+                    <div style="page-break-before: always;">
+                    <p style="text-align: center; font-weight: bold; font-size: 14px;">Annexure B</p>
+                    <table width="900" cellspacing="1" cellpadding="3" style="border-collapse: collapse; color: black; margin-left: auto; margin-right: auto; font-size: 14px;">
+                        <tbody>
+                            <tr>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px; width: 25%;"><strong>Name</strong></td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px; width: 25%;"><t t-esc="doc.name"/></td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px; width: 25%;"><strong>DOJ</strong></td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px; width: 25%;"><t t-esc="doc.doj.strftime('%d/%m/%Y')"/></td>
+                            </tr>
+                            <tr>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px; width: 25%;"><strong>Designation</strong></td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px; width: 25%;"><t t-esc="doc.job_id.name"/></td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px; width: 25%;"><strong>Department</strong></td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px; width: 25%;"><t t-esc="doc.department_id.name"/></td>
+                            </tr>
+                        </tbody>
+                    </table><br/><br/>
+                    <table width="900" cellspacing="1" cellpadding="3" style="border-collapse: collapse; color: black; margin-left: auto; margin-right: auto; font-size: 14px;">
+                            <thead>
+                                <tr>
+                                    <th style="border: 3px solid black; text-align: center; padding: 10px; width: 33%;">COMPONENTS</th>
+                                    <th style="border: 3px solid black; text-align: center; padding: 10px; width: 33%;">Per Month (INR)</th>
+                                    <th style="border: 3px solid black; text-align: center; padding: 10px; width: 33%;">Annual (INR)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-if="contract_value.get('basic_salary')">
+                                    <tr>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;"><strong>Basic Salary</strong></td>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;"><t t-esc="'{:,.2f}'.format(contract_value.get('basic_salary'))"/></td>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;"><t t-esc="'{:,.2f}'.format(contract_value.get('basic_salary') * 12)"/></td>
+                                    </tr>
+                                </t>
+                                <t t-if="contract_value.get('hra')">
+                                    <tr>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;"><strong>HRA</strong></td>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;"><t t-esc="'{:,.2f}'.format(contract_value.get('hra'))"/></td>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;"><t t-esc="'{:,.2f}'.format(contract_value.get('hra') * 12)"/></td>
+                                    </tr>
+                                </t>
+                                <t t-if="contract_value.get('medical_allowance')">
+                                    <tr>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;"><strong>Medical Allowance</strong></td>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;"><t t-esc="'{:,.2f}'.format(contract_value.get('medical_allowance'))"/></td>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;"><t t-esc="'{:,.2f}'.format(contract_value.get('medical_allowance') * 12)"/></td>
+                                    </tr>
+                                </t>
+                                <t t-if="contract_value.get('conveyance_allowance')">
+                                    <tr>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;"><strong>Conveyance Allowance</strong></td>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;"><t t-esc="'{:,.2f}'.format(contract_value.get('conveyance_allowance'))"/></td>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;"><t t-esc="'{:,.2f}'.format(contract_value.get('conveyance_allowance') * 12)"/></td>
+                                    </tr>
+                                </t>
+                                <t t-if="contract_value.get('leave_allowance')">
+                                    <tr>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;"><strong>Leave Allowances</strong></td>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;"><t t-esc="'{:,.2f}'.format(contract_value.get('leave_allowance'))"/></td>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;"><t t-esc="'{:,.2f}'.format(contract_value.get('leave_allowance') * 12)"/></td>
+                                    </tr>
+                                </t>
+                                <t t-if="contract_value.get('other_allowance')">
+                                    <tr>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;"><strong>Other Allowances (Subject to deductions)</strong></td>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;"><t t-esc="'{:,.2f}'.format(contract_value.get('other_allowance'))"/></td>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;"><t t-esc="'{:,.2f}'.format(contract_value.get('other_allowance') * 12)"/></td>
+                                    </tr>
+                                </t>
+
+                                <t t-if="contract_value.get('basic_salary') or contract_value.get('hra') or contract_value.get('medical_allowance') or contract_value.get('conveyance_allowance') or contract_value.get('leave_allowance') or contract_value.get('other_allowance')">
+                                    <tr>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;"><strong>Total</strong></td>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;">
+                                            <t t-esc="'{:,.2f}'.format((contract_value.get('basic_salary') or 0) + (contract_value.get('hra') or 0) + (contract_value.get('medical_allowance') or 0) + (contract_value.get('conveyance_allowance') or 0) + (contract_value.get('leave_allowance') or 0) + (contract_value.get('other_allowance') or 0))"/>
+                                        </td>
+                                        <td style="border: 3px solid black; text-align: left; padding: 10px;">
+                                            <t t-esc="'{:,.2f}'.format(((contract_value.get('basic_salary') or 0) + (contract_value.get('hra') or 0) + (contract_value.get('medical_allowance') or 0) + (contract_value.get('conveyance_allowance') or 0) + (contract_value.get('leave_allowance') or 0) + (contract_value.get('other_allowance') or 0)) * 12)"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                        </tbody>
+                    </table><br/><br/>
+                    <t t-if="not contract_value.get('esic')">
+                    <p style="text-align: center; font-weight: bold; font-size: 14px;">Insurance Benefits</p>
+                    <table width="900" cellspacing="1" cellpadding="3" style="border-collapse: collapse; color: black; margin-left: auto; margin-right: auto; font-size: 14px;">
+                        <thead>
+                            <tr>
+                                <th style="border: 3px solid black; text-align: center; padding: 10px; width: 33%;">Benefit Type</th>
+                                <th style="border: 3px solid black; text-align: center; padding: 10px; width: 33%;">Benefit Value</th>
+                                <th style="border: 3px solid black; text-align: center; padding: 10px; width: 34%;">Features</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px;"><strong>Group Medical Insurance</strong></td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px;">INR 2,00,000</td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px;">
+                                    Group Medical Insurance for self. The premium stated above is the maximum amount paid/incurred by the firm, and is subject to change every year post renewal. There will be an employee contribution towards the premium.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px;"><strong>Group Personal Accident Insurance</strong></td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px;">INR 5,00,000</td>
+                                <td style="border: 3px solid black; text-align: left; padding: 10px;">
+                                    For self, as per policy, is being paid/incurred by the Firm on your behalf. The premium stated above is the maximum amount paid/incurred by the Firm, and is subject to change every year post renewal of insurance policy.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+            </div>
+                
+        </t>
+    </template>
+    <template id="report_appointment_letter">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="aupl_payroll.offer_appointment_document"/>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_appointment_template">
+            <t t-set="header_name" t-value="'Appointment Letter'"/>
+            <t t-call="aupl_payroll.aupl_payroll_external_layout">
+                <div class="page">
+                    <t t-raw="doc.appointment_letter"/>
+                </div>
+            </t>
+        </template>
+      <template id="report_appointment_template_print">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-call="aupl_payroll.report_appointment_template"/>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

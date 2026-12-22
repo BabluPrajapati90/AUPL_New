@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="product_product_packing_charge" model="product.product">
+            <field name="name">Packing Charges</field>
+            <field name="taxes_id" eval="False"/>
+            <field name="standard_price">0.0</field>
+            <field name="list_price">0.0</field>
+            <field name="detailed_type">service</field>
+            <field name="l10n_in_hsn_code">998549</field>
+        </record>
+<!--        <record id="product_product_fixture" model="product.template">-->
+<!--            <field name="name">Fixture</field>-->
+<!--            <field name="taxes_id" eval="False"/>-->
+<!--            <field name="standard_price">0.0</field>-->
+<!--            <field name="list_price">0.0</field>-->
+<!--            <field name="sale_ok">True</field>-->
+<!--            <field name="purchase_ok">False</field>-->
+<!--            <field name="detailed_type">product</field>-->
+<!--            <field name="aupl_product_type">fixture</field>-->
+<!--        </record>-->
+        <record id="product_product_mix_topcoat" model="product.template">
+            <field name="name">Mixed Color Topcoat</field>
+            <field name="taxes_id" eval="False"/>
+            <field name="standard_price">0.0</field>
+            <field name="list_price">0.0</field>
+            <field name="detailed_type">product</field>
+            <field name="aupl_product_type">buy</field>
+        </record>
+        <record id="product_product_metalizing_service" model="product.template">
+            <field name="name">Metalizing</field>
+            <field name="taxes_id" eval="False"/>
+            <field name="detailed_type">service</field>
+            <field name="l10n_in_hsn_code">998898</field>
+        </record>
+        <record id="product_product_maintenance" model="product.template">
+            <field name="name">Maintenance Product</field>
+            <field name="taxes_id" eval="False"/>
+            <field name="detailed_type">consu</field>
+        </record>
+
+    </data>
+</odoo>

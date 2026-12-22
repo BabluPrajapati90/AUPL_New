@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <template id="report_employee_attendance_template">
+            <t t-call="web.html_container">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <h2>Employee Attendance Report</h2>
+                                <div>
+                                    <strong>Report Type:</strong> <span t-field="docs.report_type" t-options="{'widget': 'selection'}"/>
+                                </div>
+                                <div t-if="docs.employee_id">
+                                    <strong>Employee:</strong> <span t-field="docs.employee_id.name"/>
+                                </div>
+                                <div t-if="docs.department_ids">
+                                    <strong>Departments:</strong> <span t-esc="', '.join(docs.department_ids.mapped('name'))"/>
+                                </div>
+                            </div>
+                            <div class="col-6 text-right">
+                                <div>
+                                    <strong>Date:</strong> <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d')"/>
+                                </div>
+                                <div>
+                                    <strong>Period:</strong> <span t-field="docs.from_date"/> - <span t-if="docs.to_date" t-field="docs.to_date"/><span t-if="not docs.to_date" t-field="docs.from_date"/>
+                                </div>
+                                <div>
+                                    <strong>Display Type:</strong> <span t-field="docs.display_type" t-options="{'widget': 'selection'}"/>
+                                </div>
+                            </div>
+                        </div>
+                        <t t-raw="docs.report_html"/>
+                    </div>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

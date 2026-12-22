@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="aupl_mrp_workcenter_view_inherit" model="ir.ui.view">
+        <field name="name">mrp.workcenter.form.view.inherit</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_workcenter_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+            </xpath>
+            <field name="resource_calendar_id" position="after">
+                <field name="available_hours" widget="float_time"/>
+                <field name="is_included"/>
+            </field>
+            <xpath expr="//label[@for='costs_hour']" position="attributes">
+                <attribute name="groups">base.group_system</attribute>
+            </xpath>
+            <xpath expr="//div[@id='costs_hour']" position="attributes">
+                <attribute name="groups">base.group_system</attribute>
+            </xpath>
+            <xpath expr="//field[@name='time_efficiency']" position="attributes">
+                 <attribute name="readonly">True</attribute>
+            </xpath>
+            <xpath expr="//label[@for='costs_hour']" position="before">
+                <field name="analytic_distribution" widget="analytic_distribution"
+                           groups="analytic.group_analytic_accounting"
+                           options="{'product_field': 'product_id'}"
+                    />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mrp_workcenter_form_view_inherit_aupl" model="ir.ui.view">
+        <field name="name">mrp.workcenter.form.view.inherit.aupl</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mrp_workorder.mrp_workcenter_form_view_inherit"/>
+        <field name="arch" type="xml">
+             <xpath expr="//label[@for='employee_costs_hour']" position="attributes">
+                <attribute name="groups">base.group_system</attribute>
+            </xpath>
+            <xpath expr="//div/field[@name='employee_costs_hour']" position="attributes">
+                 <attribute name="groups">base.group_system</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mrp_workcenter_view_inherit_aupl" model="ir.ui.view">
+            <field name="name">mrp.workcenter.form.inherit.aupl</field>
+            <field name="model">mrp.workcenter</field>
+            <field name="inherit_id" ref="mrp_account_enterprise.mrp_workcenter_view_inherit"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='analytic_distribution']" position="attributes">
+                    <attribute name="invisible">True</attribute>
+                </xpath>
+            </field>
+    </record>
+
+</odoo>

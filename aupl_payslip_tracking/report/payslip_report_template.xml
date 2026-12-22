@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_payslip_tracking_inherit" inherit_id="hr_payroll.report_payslip">
+        <xpath expr="//div[@id='to_pay']" position="inside">
+            <div class="text-start" style="font-size: 10px; color: #555;">
+                <strong>Tracking ID: </strong>
+                <span t-esc="o.download_log_ids[0].unique_number if o.download_log_ids else ''"/>
+                <br/>
+                <strong>Last Print: </strong>
+                <t t-if="o.download_log_ids">
+                    <span t-esc="context_timestamp(o.download_log_ids[0].download_date).strftime('%Y-%m-%d %H:%M:%S')"/>
+                </t>
+            </div>
+        </xpath>
+    </template>
+</odoo>

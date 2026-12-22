@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="ks_aupl_hr_report_paperformat" model="report.paperformat">
+            <field name="name">AUPL Letter</field>
+            <field name="format">A4</field>
+            <field name="page_height">0</field>
+            <field name="page_width">0</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">50</field>
+            <field name="margin_bottom">20</field>
+            <field name="margin_left">7</field>
+            <field name="margin_right">7</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">40</field>
+            <field name="dpi">90</field>
+        </record>
+<!--        <record id="action_report_aupl_appointment_letter" model="ir.actions.report">-->
+<!--            <field name="name">Appointment Letter</field>-->
+<!--            <field name="model">hr.employee</field>-->
+<!--            <field name="report_type">qweb-pdf</field>-->
+<!--            <field name="report_name">aupl_payroll.report_appointment_letter</field>-->
+<!--            <field name="report_file">aupl_payroll.report_appointment_letter</field>-->
+<!--            <field name="print_report_name">'Appointment Letter - %s' % object.name</field>-->
+<!--            <field name="binding_model_id">False</field>-->
+<!--&lt;!&ndash;            <field name="binding_type">report</field>&ndash;&gt;-->
+<!--            <field name="binding_view_types">form</field>-->
+<!--            <field name="paperformat_id" ref="aupl_payroll.ks_aupl_hr_report_paperformat"/>-->
+<!--        </record>-->
+<!--        <record id="action_report_aupl_confirmation_letter" model="ir.actions.report">-->
+<!--            <field name="name">Confirmation Letter</field>-->
+<!--            <field name="model">hr.employee</field>-->
+<!--            <field name="report_type">qweb-pdf</field>-->
+<!--            <field name="report_name">aupl_payroll.report_confirmation_letter</field>-->
+<!--            <field name="report_file">aupl_payroll.report_confirmation_letter</field>-->
+<!--            <field name="print_report_name">'Confirmation Letter - %s' % object.name</field>-->
+<!--            <field name="binding_model_id">False</field>-->
+<!--&lt;!&ndash;            <field name="binding_type">report</field>&ndash;&gt;-->
+<!--            <field name="paperformat_id" ref="aupl_payroll.ks_aupl_hr_report_paperformat"/>-->
+<!--        </record>-->
+<!--        <record id="action_report_aupl_relieving_letter" model="ir.actions.report">-->
+<!--            <field name="name">Relieving &amp; Experience Letter</field>-->
+<!--            <field name="model">hr.employee</field>-->
+<!--            <field name="report_type">qweb-pdf</field>-->
+<!--            <field name="report_name">aupl_payroll.report_relieving_letter</field>-->
+<!--            <field name="report_file">aupl_payroll.report_relieving_letter</field>-->
+<!--            <field name="print_report_name">'Experience Letter - %s' % object.name</field>-->
+<!--            <field name="binding_model_id">False</field>-->
+<!--&lt;!&ndash;            <field name="binding_type">report</field>&ndash;&gt;-->
+<!--            <field name="paperformat_id" ref="aupl_payroll.ks_aupl_hr_report_paperformat"/>-->
+<!--        </record>-->
+<!--        <record id="action_report_aupl_increment_letter" model="ir.actions.report">-->
+<!--            <field name="name">Increment Letter</field>-->
+<!--            <field name="model">hr.contract</field>-->
+<!--            <field name="report_type">qweb-pdf</field>-->
+<!--            <field name="report_name">aupl_payroll.report_increment_letter</field>-->
+<!--            <field name="report_file">aupl_payroll.report_increment_letter</field>-->
+<!--            <field name="print_report_name">'Increment Letter - %s' % object.employee_id.name</field>-->
+<!--           <field name="binding_model_id">False</field>-->
+<!--&lt;!&ndash;            <field name="binding_type">report</field>&ndash;&gt;-->
+<!--            <field name="paperformat_id" ref="aupl_payroll.ks_aupl_hr_report_paperformat"/>-->
+<!--        </record>-->
+<!--        <record id="action_report_aupl_letter_of_intent" model="ir.actions.report">-->
+<!--            <field name="name">Letter of Intent</field>-->
+<!--            <field name="model">hr.applicant</field>-->
+<!--            <field name="report_type">qweb-pdf</field>-->
+<!--            <field name="report_name">aupl_payroll.report_letter_of_intent</field>-->
+<!--            <field name="report_file">aupl_payroll.report_letter_of_intent</field>-->
+<!--            <field name="print_report_name">'Letter of Intent - %s' % object.partner_name</field>-->
+<!--            <field name="binding_model_id">False</field>-->
+<!--&lt;!&ndash;            <field name="binding_type">report</field>&ndash;&gt;-->
+<!--            <field name="paperformat_id" ref="aupl_payroll.ks_aupl_hr_report_paperformat"/>-->
+<!--        </record>-->
+        <record id="paperformat_employee_attendance_landscape" model="report.paperformat">
+            <field name="name">Employee Attendance A4 Landscape</field>
+            <field name="default" eval="True"/>
+            <field name="format">A4</field>
+            <field name="page_height">0</field>
+            <field name="page_width">0</field>
+            <field name="orientation">Landscape</field>
+            <field name="margin_top">40</field>
+            <field name="margin_bottom">20</field>
+            <field name="margin_left">7</field>
+            <field name="margin_right">7</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">40</field>
+            <field name="dpi">90</field>
+        </record>
+
+        <record id="action_report_employee_attendance" model="ir.actions.report">
+            <field name="name">Employee Attendance Report</field>
+            <field name="model">employee.attendance.report.wizard</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">aupl_payroll.report_employee_attendance_template</field>
+            <field name="report_file">aupl_payroll.report_employee_attendance</field>
+            <field name="print_report_name">'Attendance Report'</field>
+<!--            <field name="binding_model_id" ref="hr_recruitment.model_hr_applicant"/>-->
+<!--            <field name="binding_type">report</field>-->
+            <field name="paperformat_id" ref="aupl_payroll.paperformat_employee_attendance_landscape"/>
+        </record>
+
+        <record id="action_report_aupl_appointment_letter_print" model="ir.actions.report">
+            <field name="name">Appointment Letter</field>
+            <field name="model">hr.employee</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">aupl_payroll.report_appointment_template_print</field>
+            <field name="report_file">aupl_payroll.report_appointment_template_print</field>
+            <field name="print_report_name">'Appointment Letter - %s' % object.name</field>
+            <field name="binding_model_id" eval="False"/>
+            <field name="binding_type">report</field>
+            <field name="binding_view_types">form</field>
+            <field name="groups_id" eval="[(4, ref('aupl_payroll.show_employee_document'))]"/>
+            <field name="paperformat_id" ref="aupl_payroll.ks_aupl_hr_report_paperformat"/>
+        </record>
+        
+         <record id="action_report_aupl_relieving_letter_print" model="ir.actions.report">
+            <field name="name">Relieving &amp; Experience Letter</field>
+            <field name="model">hr.employee</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">aupl_payroll.report_relieving_template_print</field>
+            <field name="report_file">aupl_payroll.report_relieving_template_print</field>
+            <field name="print_report_name">'Experience Letter - %s' % object.name</field>
+            <field name="binding_model_id" eval="False"/>
+            <field name="binding_type">report</field>
+             <field name="groups_id" eval="[(4, ref('aupl_payroll.show_employee_document'))]"/>
+            <field name="paperformat_id" ref="aupl_payroll.ks_aupl_hr_report_paperformat"/>
+        </record>
+        <record id="action_report_aupl_confirmation_letter_print" model="ir.actions.report">
+            <field name="name">Confirmation Letter</field>
+            <field name="model">hr.employee</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">aupl_payroll.report_confirmation_template_print</field>
+            <field name="report_file">aupl_payroll.report_confirmation_template_print</field>
+            <field name="print_report_name">'Confirmation Letter - %s' % object.name</field>
+            <field name="binding_type">report</field>
+            <field name="binding_model_id" eval="False"/>
+            <field name="groups_id" eval="[(4, ref('aupl_payroll.show_employee_document'))]"/>
+
+            <field name="paperformat_id" ref="aupl_payroll.ks_aupl_hr_report_paperformat"/>
+        </record>
+        <record id="action_report_aupl_letter_of_intent_print" model="ir.actions.report">
+            <field name="name">Letter of Intent</field>
+            <field name="model">hr.applicant</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">aupl_payroll.report_intent_letter_template_print</field>
+            <field name="report_file">aupl_payroll.report_intent_letter_template_print</field>
+            <field name="print_report_name">'Letter of Intent - %s' % object.partner_name</field>
+            <field name="binding_model_id" eval="False"/>
+            <field name="binding_type">report</field>
+            <field name="groups_id" eval="[(4, ref('aupl_payroll.show_employee_document'))]"/>
+            <field name="paperformat_id" ref="aupl_payroll.ks_aupl_hr_report_paperformat"/>
+        </record>
+         <record id="action_report_aupl_increment_letter_print" model="ir.actions.report">
+            <field name="name">Increment Letter</field>
+            <field name="model">hr.contract</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">aupl_payroll.report_increment_template_print</field>
+            <field name="report_file">aupl_payroll.report_increment_letter</field>
+            <field name="print_report_name">'Increment Letter - %s' % object.employee_id.name</field>
+            <field name="binding_type">report</field>
+            <field name="binding_model_id" eval="False"/>
+            <field name="groups_id" eval="[(4, ref('aupl_payroll.show_employee_document'))]" />
+            <field name="paperformat_id" ref="aupl_payroll.ks_aupl_hr_report_paperformat"/>
+        </record>
+    </data>
+</odoo>

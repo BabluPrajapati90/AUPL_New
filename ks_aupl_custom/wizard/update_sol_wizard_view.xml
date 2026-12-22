@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_update_sol_wizard_form" model="ir.ui.view">
+        <field name="name">update.sol.wizard.form</field>
+        <field name="model">update.sol.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Update Fields">
+                <group>
+                    <field name="customer_product_name"/>
+                    <field name="customer_price_unit"/>
+                    <field name="hsn_code" widget="l10n_in_hsn_autocomplete"/>
+                    <field name="customer_item_code"/>
+                </group>
+                <footer>
+                    <button string="Update" type="object" name="action_update_sol_fields" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_update_sol_wizard" model="ir.actions.act_window">
+        <field name="name">Update Line</field>
+        <field name="res_model">update.sol.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

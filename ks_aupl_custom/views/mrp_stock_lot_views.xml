@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ks_stock_lot_view_form" model="ir.ui.view">
+        <field name="name">ks.stock.lot.view.form</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <field name="ref" position="before">
+                <field name="ok_produced_qty"  invisible="not mo_id"/>
+                <field name="rejected_qty"  invisible="not mo_id"/>
+                <field name="untraced_qty"  invisible="not mo_id"/>
+                <field name="total_mo_qty"  invisible="not mo_id"/>
+            </field>
+            <xpath expr="//group/group[2]" position="inside">
+                <field name="mo_id" readonly="1"  invisible="not mo_id"/>
+                <field name="sale_order_id" readonly="1" options="{'no_open':True}" invisible="not mo_id"/>
+                <field name="customer_id" readonly="1" options="{'no_open':True}"  invisible="not mo_id"/>
+                <field name="efficiency" readonly="1"  invisible="not mo_id"/>
+                <field name="quality_rate" readonly="1"  invisible="not mo_id"/>
+                <field name="rejected_qty_rate"  invisible="not mo_id"/>
+                <field name="utilization_index" readonly="1"  invisible="not mo_id"/>
+                <field name="oee_rate" readonly="1"  invisible="not mo_id"/>
+            </xpath>
+            <xpath expr="//page[@name='description']" position="before">
+                <page string="Manufacturing" invisible="not mo_id">
+                    <group>
+                        <group string="Shift Begin">
+                            <field name="mo_state" invisible="1"/>
+                            <field name="equipment_id" readonly="mo_state == 'done'" options="{'no_open': True, 'no_create': True}"/>
+                            <field name="shift_hours" readonly="mo_state == 'done'"/>
+                            <field name="shift_type" readonly="mo_state == 'done'"/>
+                        </group>
+                        <group string="Shift End">
+                            <field name="power_consumption" readonly="mo_state == 'done'"/>
+                            <field name="diesel_consumption" readonly="mo_state == 'done'"/>
+                            <field name="produced_per_lot" />
+                            <field name="total_produced_lots" readonly="mo_state == 'done'"/>
+                            <field name="lots_on_hold" readonly="mo_state == 'done'"/>
+                            <field name="casual_labour" readonly="mo_state == 'done'"/>
+<!--                            <field name="power_consumption_amount" readonly="1" />-->
+                        </group>
+                    </group>
+                    <group >
+                        <group >
+                            <field name="operator_ids" widget="many2many_tags" readonly="mo_state == 'done'"/>
+                            <field name="quality_checker_ids" widget="many2many_tags" readonly="mo_state == 'done'"/>
+                            <field name="supervisor_ids" widget="many2many_tags" readonly="mo_state == 'done'"/>
+                        </group>
+                        <group>
+                            <field name="aupl_product_type" invisible="1"/>
+                            <button string="Load Operators" name="load_operators_present" type="object" help="Load the employees present on maintenance day" invisible="aupl_product_type != 'maintenance'"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
