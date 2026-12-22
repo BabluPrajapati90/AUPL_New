@@ -1,3 +1,5 @@
+from collections import defaultdict
+
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command
@@ -105,17 +107,19 @@ class BulkSaleDelivery(models.Model):
     @api.onchange('partner_id', 'sale_order_ids')
     def _onchange_sale_order_ids(self):
         """Preview the product rows. They are rebuilt on the server when saving."""
-        edited = {detail.move_id._origin.id: detail for detail in self.line_ids.detail_ids}
+        edited = defaultdict(list)
+        for detail in self.line_ids.detail_ids:
+            edited[detail.move_id._origin.id].append({
+                'lot_id': detail.lot_id._origin.id, 'delivered_qty': detail.delivered_qty})
         moves_by_product = self._get_pending_moves(self.sale_order_ids._origin).grouped('product_id')
         commands = [Command.clear()]
         for product, moves in moves_by_product.items():
             details = []
             for move in moves:
-                vals = self._prepare_detail_vals(move)
-                if move.id in edited:
-                    vals['delivered_qty'] = min(edited[move.id].delivered_qty, vals['pending_qty'])
-                    vals['lot_ids'] = [Command.set(edited[move.id].lot_ids._origin.ids)]
-                details.append(Command.create(vals))
+                quantities = self._prepare_quantities_vals(move)
+                details += [
+                    Command.create({**quantities, **vals})
+                    for vals in edited.get(move.id) or self._prepare_lot_vals_list(move)]
             commands.append(Command.create({'product_id': product.id, 'detail_ids': details}))
         self.line_ids = commands
 
@@ -142,7 +146,9 @@ class BulkSaleDelivery(models.Model):
                 vals['name'] = self.env['ir.sequence'].with_company(company_id).next_by_code(
                     'bulk.sale.delivery') or _('New')
         deliveries = super().create(vals_list)
+        deliveries._restore_removed_moves(self.env['bulk.sale.delivery.line'])
         deliveries._sync_lines()
+        deliveries.detail_ids._check_moves()
         return deliveries
 
     def write(self, vals):
@@ -150,9 +156,13 @@ class BulkSaleDelivery(models.Model):
         if content_fields & vals.keys():
             if any(delivery.delivery_state != 'draft' for delivery in self):
                 raise UserError(_("Only draft documents can be changed."))
+        lines_before = self.line_ids
         res = super().write(vals)
+        if 'line_ids' in vals:
+            self._restore_removed_moves(lines_before.exists())
         if content_fields & vals.keys():
             self._sync_lines()
+            self.detail_ids._check_moves()
         return res
 
     @api.ondelete(at_uninstall=False)
@@ -190,41 +200,66 @@ class BulkSaleDelivery(models.Model):
         ).mapped('product_qty'))
 
     @api.model
-    def _prepare_detail_vals(self, move):
+    def _prepare_quantities_vals(self, move):
         return {
             'move_id': move.id,
             'order_qty': self._get_ordered_qty(move),
             'pending_qty': move.product_qty,
-            'delivered_qty': move.product_qty,
-            'lot_ids': [Command.set(move.move_line_ids.lot_id.ids)],
         }
 
+    @api.model
+    def _prepare_lot_vals_list(self, move):
+        """One entry per lot reserved on the transfer, or a single one when nothing is reserved."""
+        quantities = defaultdict(float)
+        for move_line in move.move_line_ids:
+            lot = move_line.lot_id if move.product_id.tracking != 'none' else self.env['stock.lot']
+            quantities[lot] += move_line.quantity_product_uom
+        return [
+            {'lot_id': lot.id, 'delivered_qty': quantity}
+            for lot, quantity in quantities.items()
+        ] or [{'lot_id': False, 'delivered_qty': 0}]
+
+    def _restore_removed_moves(self, lines_before):
+        """When the user removes all the rows of an order, keep an empty one instead of proposing
+        the reserved quantity again."""
+        for line in self.line_ids:
+            if not line.detail_ids and line not in lines_before:
+                continue
+            moves = self._get_pending_moves(line.delivery_id.sale_order_ids).filtered(
+                lambda m: m.product_id == line.product_id)
+            self.env['bulk.sale.delivery.detail'].create([
+                {**self._prepare_quantities_vals(move), 'line_id': line.id}
+                for move in moves - line.detail_ids.move_id])
+
     def _sync_lines(self):
-        """Align the rows with the pending stock moves of the selected orders. Quantities and
-        lots entered by the user are kept as long as the pending quantity did not change."""
+        """Align the rows with the pending stock moves of the selected orders. The rows entered by
+        the user are kept as long as the pending quantity did not change."""
         Line = self.env['bulk.sale.delivery.line']
         Detail = self.env['bulk.sale.delivery.detail']
         for delivery in self.filtered(lambda d: d.delivery_state == 'draft'):
             moves = delivery._get_pending_moves(delivery.sale_order_ids)
             delivery.detail_ids.filtered(lambda d: d.move_id not in moves).unlink()
-            detail_by_move = {detail.move_id: detail for detail in delivery.detail_ids}
+            details_by_move = delivery.detail_ids.grouped('move_id')
             line_by_product = {line.product_id: line for line in delivery.line_ids}
             for move in moves:
                 product = move.product_id
-                vals = self._prepare_detail_vals(move)
-                detail = detail_by_move.get(move)
-                if detail:
-                    rounding = product.uom_id.rounding
-                    if float_compare(detail.pending_qty, vals['pending_qty'], precision_rounding=rounding) == 0 \
-                            or float_compare(detail.delivered_qty, vals['pending_qty'], precision_rounding=rounding) < 0:
-                        del vals['delivered_qty']
-                    del vals['lot_ids']
-                    detail.write(vals)
-                else:
-                    if product not in line_by_product:
-                        line_by_product[product] = Line.create({
-                            'delivery_id': delivery.id, 'product_id': product.id})
-                    Detail.create({**vals, 'line_id': line_by_product[product].id})
+                quantities = self._prepare_quantities_vals(move)
+                details = details_by_move.get(move)
+                if details and all(
+                        # The pending quantity is not set yet on the rows added by hand.
+                        not detail.pending_qty or float_compare(
+                            detail.pending_qty, move.product_qty, precision_rounding=product.uom_id.rounding) == 0
+                        for detail in details):
+                    details.write(quantities)
+                    continue
+                if details:
+                    details.unlink()
+                if product not in line_by_product:
+                    line_by_product[product] = Line.create({
+                        'delivery_id': delivery.id, 'product_id': product.id})
+                Detail.create([
+                    {**quantities, **vals, 'line_id': line_by_product[product].id}
+                    for vals in self._prepare_lot_vals_list(move)])
             delivery.line_ids.filtered(lambda line: not line.detail_ids).unlink()
 
     def _is_outdated(self):
@@ -249,10 +284,13 @@ class BulkSaleDelivery(models.Model):
     # -------------------------------------------------------------------------
 
     def action_refresh(self):
-        """Reload the pending quantities from the transfers."""
+        """Check the availability on the transfers, like their own button does, then fill the rows
+        with the reserved lots and quantities."""
         for delivery in self.filtered(lambda d: d.delivery_state == 'draft'):
-            pending = delivery._get_pending_moves(delivery.sale_order_ids).sale_line_id.order_id
-            delivery.sale_order_ids = [Command.set((delivery.sale_order_ids & pending).ids)]
+            moves = delivery._get_pending_moves(delivery.sale_order_ids)
+            moves.filtered(lambda m: m.state != 'assigned')._action_assign()
+            delivery.line_ids.unlink()
+            delivery.sale_order_ids = [Command.set((delivery.sale_order_ids & moves.sale_line_id.order_id).ids)]
 
     def action_deliver(self):
         for delivery in self:
@@ -269,6 +307,7 @@ class BulkSaleDelivery(models.Model):
             raise UserError(_(
                 "The pending quantities changed since this document was saved. "
                 "Click on Refresh, check the quantities and deliver again."))
+        self.detail_ids._check_moves()
         details = self._get_delivered_details()
         if not details:
             raise UserError(_("Please enter a delivered quantity for at least one product."))
@@ -287,12 +326,6 @@ class BulkSaleDelivery(models.Model):
                     "Transfer %s could not be validated automatically. "
                     "Open the transfer and validate it there.", picking.name))
 
-        for detail in details:
-            move = detail.move_id
-            detail.write({
-                'delivered_qty': move.product_uom._compute_quantity(move.quantity, detail.product_uom_id),
-                'lot_ids': [Command.set(move.move_line_ids.lot_id.ids)],
-            })
         self.write({
             'delivery_state': 'delivered',
             'delivered_by_id': self.env.user.id,
