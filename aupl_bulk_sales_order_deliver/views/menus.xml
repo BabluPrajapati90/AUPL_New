@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_bulk_sale_delivery_sale"
+        name="Bulk Sales Order Deliver"
+        parent="sale.sale_order_menu"
+        action="action_bulk_sale_delivery"
+        groups="group_bulk_delivery_user,account.group_account_invoice"
+        sequence="25"/>
+    <menuitem id="menu_bulk_sale_delivery_stock"
+        name="Bulk Sales Order Deliver"
+        parent="stock.menu_stock_warehouse_mgmt"
+        action="action_bulk_sale_delivery"
+        groups="group_bulk_delivery_user"
+        sequence="50"/>
+</odoo>
