@@ -21,8 +21,9 @@ Menus: **Sales > Orders > Bulk Sales Order Deliver** and **Inventory > Operation
 - **Deliver** validates the existing transfers with the standard process. The remainder goes to a backorder,
   unless the operation type is set to never create one.
 - When a transfer already has the same quantity and lots, it is not touched, so its packages and boxes are kept.
-- **Create Invoice** runs the standard invoicing of the delivered orders. It invoices everything that is ready to
-  invoice on them, including services and earlier deliveries that were not invoiced yet.
+- **Create Invoice** invoices only the products delivered with this document, per sales order and product, with the
+  delivered quantity. Products with a delivered quantity of 0 are left out, and so are services, packing charges and
+  advance payments: invoice those from the sales order. Quantities already invoiced are not invoiced again.
 - The document is *Done* when all its invoices are posted, and moves back if they are reset, cancelled or deleted.
 
 ## Test scenarios
@@ -44,3 +45,4 @@ To check by hand on a staging database with `ks_aupl_custom`:
 | 9 | Print the e-invoice and COA | Delivered lots are printed |
 | 10 | Post the invoice, then reset it to draft | Document goes to Done, then back to Invoice Created |
 | 11 | Receive stock for an unavailable order, then click Refresh | Lots and quantities are filled automatically |
+| 12 | Deliver one product of an order and set the other to 0, then create the invoice | Only the delivered product, with the delivered quantity |

@@ -347,6 +347,71 @@ class TestBulkSaleDelivery(AccountTestInvoicingCommon):
         delivery.action_create_invoice()
         self.assertEqual(delivery.state, 'invoiced')
 
+    def test_invoice_only_delivered_products(self):
+        """Products invoiced on ordered quantities must also follow the delivered quantity."""
+        (self.product_1 | self.product_2 | self.product_lot).invoice_policy = 'order'
+        service = self.env['product.product'].create({
+            'name': 'Packing', 'type': 'service', 'invoice_policy': 'order', 'taxes_id': False})
+        order_1 = self._create_order([(self.product_1, 10), (self.product_2, 4), (service, 1)])
+        order_2 = self._create_order([(self.product_1, 15), (self.product_lot, 40)])
+        order_3 = self._create_order([(self.product_1, 5)])
+        delivery = self._create_delivery(order_1 | order_2 | order_3)
+        self._detail(delivery, order_1, self.product_1).delivered_qty = 6
+        self._detail(delivery, order_1, self.product_2).delivered_qty = 0
+        self._detail(delivery, order_3).delivered_qty = 0
+        delivery.action_deliver()
+        delivery.action_create_invoice()
+        invoiced = {
+            (line.sale_line_ids.order_id, line.product_id): line.quantity
+            for line in delivery.invoice_ids.invoice_line_ids}
+        self.assertEqual(invoiced, {
+            (order_1, self.product_1): 6,
+            (order_2, self.product_1): 15,
+            (order_2, self.product_lot): 40,  # delivered from two lots, invoiced on one line
+        })
+
+        second = self._create_delivery(order_1)
+        second.action_refresh()
+        second.action_deliver()
+        second.action_create_invoice()
+        self.assertEqual(
+            {line.product_id: line.quantity for line in second.invoice_ids.invoice_line_ids},
+            {self.product_1: 4, self.product_2: 4})
+
+    def test_earlier_deliveries_are_not_invoiced(self):
+        order = self._create_order([(self.product_1, 10)])
+        first = self._create_delivery(order)
+        first.detail_ids.delivered_qty = 3
+        first.action_deliver()
+        second = self._create_delivery(order)
+        second.action_refresh()
+        second.action_deliver()
+        second.action_create_invoice()
+        self.assertEqual(second.invoice_ids.invoice_line_ids.quantity, 7)
+        first.action_create_invoice()
+        self.assertEqual(first.invoice_ids.invoice_line_ids.quantity, 3)
+
+    def test_quantity_invoiced_in_advance(self):
+        self.product_1.invoice_policy = 'order'
+        order = self._create_order([(self.product_1, 10)])
+        order._create_invoices()
+        delivery = self._create_delivery(order)
+        delivery.action_deliver()
+        with self.assertRaisesRegex(UserError, 'already invoiced'):
+            delivery.action_create_invoice()
+        delivery.action_close()
+        self.assertEqual(delivery.state, 'done')
+
+    def test_invoice_in_unit_of_the_order(self):
+        order = self._create_order([(self.product_1, 2)], confirm=False)
+        order.order_line.product_uom = self.env.ref('uom.product_uom_dozen')
+        order.action_confirm()
+        delivery = self._create_delivery(order)
+        delivery.detail_ids.delivered_qty = 12
+        delivery.action_deliver()
+        delivery.action_create_invoice()
+        self.assertEqual(delivery.invoice_ids.invoice_line_ids.quantity, 1)
+
     def test_invoice_per_order_and_deleted_invoices(self):
         orders = self._create_order([(self.product_1, 10)]) | self._create_order([(self.product_1, 15)])
         delivery = self._create_delivery(orders, single_invoice=False)

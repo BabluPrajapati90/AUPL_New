@@ -340,17 +340,36 @@ class BulkSaleDelivery(models.Model):
             raise AccessError(_("Only sales or billing users can create invoices."))
         if self.state != 'delivered':
             raise UserError(_("Invoices can only be created for delivered documents."))
-        details = self._get_delivered_details()
-        orders = details.sale_order_id
+        quantities = self._get_quantities_to_invoice()
+        if not quantities:
+            raise UserError(_("The quantities delivered with this document are already invoiced."))
+        orders = self.env['sale.order.line'].browse(quantities).order_id
         # Job work checks of ks_aupl_custom (SFG item code, HSN and cost); the returned action is not needed.
         if hasattr(orders, 'action_create_invoice_custom'):
             orders.action_create_invoice_custom()
-        invoices = orders._create_invoices(grouped=not self.single_invoice, final=True)
+        invoices = orders.with_context(bulk_delivery_quantities=quantities)._create_invoices(
+            grouped=not self.single_invoice)
         if not invoices:
             raise UserError(_("No invoice could be created for these sales orders."))
         self.sudo().invoice_ids = [Command.link(invoice.id) for invoice in invoices]
         self.sudo()._link_invoices_to_transfers(invoices.sudo())
         return self.action_view_invoices()
+
+    def _get_quantities_to_invoice(self):
+        """Quantity delivered with this document per sales order line, in the unit of the line.
+        What was already invoiced on the order, e.g. in advance, is not invoiced again."""
+        self.ensure_one()
+        quantities = {}
+        for line, details in self._get_delivered_details().grouped('sale_line_id').items():
+            if details.product_id == line.product_id:
+                quantity = line.product_id.uom_id._compute_quantity(
+                    sum(details.mapped('delivered_qty')), line.product_uom, rounding_method='HALF-UP')
+            else:  # kit: its components were delivered, but the kit is invoiced
+                quantity = line.qty_delivered - line.qty_invoiced
+            quantity = min(quantity, line.qty_to_invoice)
+            if float_compare(quantity, 0, precision_rounding=line.product_uom.rounding) > 0:
+                quantities[line.id] = quantity
+        return quantities
 
     def _link_invoices_to_transfers(self, invoices):
         """Fill the delivery information that ks_aupl_custom prints on the e-invoice and COA."""
@@ -384,8 +403,7 @@ class BulkSaleDelivery(models.Model):
         for delivery in self:
             if delivery.state != 'delivered':
                 raise UserError(_("Only delivered documents can be closed."))
-            to_invoice = delivery._get_delivered_details().sale_order_id.filtered(
-                lambda order: order.invoice_status == 'to invoice')
+            to_invoice = self.env['sale.order.line'].browse(delivery._get_quantities_to_invoice()).order_id
             if to_invoice:
                 raise UserError(_(
                     "These sales orders still have to be invoiced: %s", ', '.join(to_invoice.mapped('name'))))
