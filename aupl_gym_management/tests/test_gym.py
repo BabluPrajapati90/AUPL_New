@@ -84,6 +84,21 @@ class TestGym(AccountTestInvoicingCommon):
             with self.assertRaises(UserError):
                 self._pay(membership, amount)
 
+    def test_bank_payment(self):
+        member = self._member()
+        membership = self._membership(member)
+        bank = self.company_data['default_journal_bank']
+        for amount, state, due in ((600, 'partial', 900), (900, 'paid', 0)):
+            self.env['gym.fee.payment'].create({
+                'membership_id': membership.id, 'amount': amount, 'journal_id': bank.id}).action_pay()
+            self.assertEqual((membership.payment_state, member.amount_due), (state, due))
+        self.assertEqual(member.next_payment_date, self._date('2026-07-15'))
+
+    def test_member_search(self):
+        member = self._member(phone='98000 12345')
+        for text in ('Asha', member.member_no, '12345'):
+            self.assertIn(member.id, [res[0] for res in self.env['gym.member'].name_search(text)])
+
     def test_renewal(self):
         member = self._member()
         self._pay(self._membership(member))
@@ -201,6 +216,7 @@ class TestGym(AccountTestInvoicingCommon):
         action = member.action_collect_fee()
         with Form(self.env['gym.fee.payment'].with_user(self.staff_a).with_context(**action['context'])) as form:
             self.assertEqual(form.amount, 1500)
+            self.assertEqual(form.journal_id.type, 'cash')
         form.record.action_pay()
         self.assertEqual(member.payment_status, 'paid')
         with self.assertRaises(UserError):

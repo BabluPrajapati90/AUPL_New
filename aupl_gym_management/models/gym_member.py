@@ -13,6 +13,7 @@ class GymMember(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _inherits = {'res.partner': 'partner_id'}
     _order = 'next_payment_date, id'
+    _rec_names_search = ['name', 'member_no', 'phone', 'mobile']
 
     partner_id = fields.Many2one('res.partner', string='Related Contact', required=True, ondelete='restrict', index=True)
     active = fields.Boolean(default=True, tracking=True)
@@ -83,15 +84,6 @@ class GymMember(models.Model):
     def _compute_display_name(self):
         for member in self:
             member.display_name = f'[{member.member_no}] {member.name}' if member.member_no else member.name
-
-    @api.model
-    def _name_search(self, name, domain=None, operator='ilike', limit=None, order=None):
-        if name and operator in ('ilike', 'like', '=', '=ilike', '=like'):
-            domain = expression.AND([domain or [], [
-                '|', '|', '|', ('name', operator, name), ('member_no', operator, name),
-                ('phone', operator, name), ('mobile', operator, name)]])
-            return self._search(domain, limit=limit, order=order)
-        return super()._name_search(name, domain, operator, limit, order)
 
     @api.depends('birth_date')
     def _compute_age(self):

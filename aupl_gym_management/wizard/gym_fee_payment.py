@@ -27,10 +27,11 @@ class GymFeePayment(models.TransientModel):
     def _compute_journal_id(self):
         Journal = self.env['account.journal']
         for payment in self:
-            payment.journal_id = Journal.search([
+            journals = Journal.search([
                 *Journal._check_company_domain(payment.company_id),
                 ('type', 'in', ('cash', 'bank')),
-            ], order='type desc, sequence', limit=1)
+            ])
+            payment.journal_id = (journals.filtered(lambda j: j.type == 'cash') or journals)[:1]
 
     def action_pay(self):
         self.ensure_one()
@@ -51,6 +52,7 @@ class GymFeePayment(models.TransientModel):
             active_model='account.move', active_ids=invoice.ids,
         ).create({
             'amount': self.amount,
+            'currency_id': self.currency_id.id,
             'payment_date': self.payment_date,
             'journal_id': self.journal_id.id,
         })._create_payments()

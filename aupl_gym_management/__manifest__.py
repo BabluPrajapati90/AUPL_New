@@ -21,6 +21,7 @@
         'views/gym_branch_views.xml',
         'views/menus.xml',
     ],
+    'images': ['static/description/banner.png'],
     'installable': True,
     'application': True,
 }

@@ -110,7 +110,6 @@
             <pivot string="Fees by Branch" sample="1">
                 <field name="branch_id" type="row"/>
                 <field name="date_start" interval="month" type="col"/>
-                <field name="amount_total" type="measure"/>
                 <field name="amount_paid" type="measure"/>
                 <field name="amount_due" type="measure"/>
                 <field name="anchor_day" invisible="1"/>

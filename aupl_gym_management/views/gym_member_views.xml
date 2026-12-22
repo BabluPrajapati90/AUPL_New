@@ -10,14 +10,14 @@
                 <field name="phone"/>
                 <field name="branch_id"/>
                 <field name="joining_date"/>
-                <field name="weight"/>
+                <field name="weight" string="Weight (kg)"/>
                 <field name="plan_id"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="fee"/>
-                <field name="next_payment_date" decoration-danger="payment_status == 'overdue'"
+                <field name="next_payment_date" width="150px" decoration-danger="payment_status == 'overdue'"
                        decoration-warning="payment_status == 'due'"/>
-                <field name="amount_due" sum="Total Unpaid"/>
-                <field name="payment_status" widget="badge" decoration-success="payment_status == 'paid'"
+                <field name="amount_due" string="Unpaid" sum="Total Unpaid"/>
+                <field name="payment_status" string="Status" widget="badge" decoration-success="payment_status == 'paid'"
                        decoration-warning="payment_status == 'due'" decoration-danger="payment_status == 'overdue'"/>
                 <field name="trainer_id" optional="hide" widget="many2one_avatar_user"/>
                 <field name="weight_change" optional="hide"/>
