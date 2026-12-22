@@ -1,0 +1,14 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_branch_user,gym.branch user,model_gym_branch,group_gym_user,1,0,0,0
+access_branch_manager,gym.branch manager,model_gym_branch,group_gym_manager,1,1,1,1
+access_plan_user,gym.plan user,model_gym_plan,group_gym_user,1,0,0,0
+access_plan_manager,gym.plan manager,model_gym_plan,group_gym_manager,1,1,1,1
+access_member_user,gym.member user,model_gym_member,group_gym_user,1,1,1,0
+access_member_manager,gym.member manager,model_gym_member,group_gym_manager,1,1,1,1
+access_weight_user,gym.member.weight user,model_gym_member_weight,group_gym_user,1,1,1,1
+access_membership_user,gym.membership user,model_gym_membership,group_gym_user,1,1,1,0
+access_membership_manager,gym.membership manager,model_gym_membership,group_gym_manager,1,1,1,1
+access_transfer_user,gym.branch.transfer user,model_gym_branch_transfer,group_gym_user,1,1,1,0
+access_transfer_manager,gym.branch.transfer manager,model_gym_branch_transfer,group_gym_manager,1,1,1,1
+access_fee_payment_user,gym.fee.payment user,model_gym_fee_payment,group_gym_user,1,1,1,1
+access_journal_gym_user,account.journal gym user,account.model_account_journal,group_gym_user,1,0,0,0

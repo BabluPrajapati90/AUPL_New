@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="gym_branch_view_kanban" model="ir.ui.view">
+        <field name="name">gym.branch.kanban</field>
+        <field name="model">gym.branch</field>
+        <field name="arch" type="xml">
+            <kanban create="0">
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="d-flex justify-content-between">
+                                <strong class="fs-4"><field name="name"/></strong>
+                                <field name="manager_id" widget="many2one_avatar_user"/>
+                            </div>
+                            <div class="mt-3 d-flex justify-content-between">
+                                <a type="object" name="action_view_members"><field name="member_count"/> members</a>
+                                <a type="object" name="action_view_members" context="{'gym_filter': 'due'}" class="text-warning"><field name="due_soon_count"/> due soon</a>
+                                <a type="object" name="action_view_members" context="{'gym_filter': 'overdue'}" class="text-danger"><field name="overdue_count"/> overdue</a>
+                            </div>
+                            <div class="mt-2">Unpaid invoices: <strong><field name="amount_due" widget="monetary"/></strong></div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="gym_branch_view_tree" model="ir.ui.view">
+        <field name="name">gym.branch.tree</field>
+        <field name="model">gym.branch</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="manager_id"/>
+                <field name="phone"/>
+                <field name="user_ids" widget="many2many_tags"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </tree>
+        </field>
+    </record>
+    <record id="gym_branch_view_form" model="ir.ui.view">
+        <field name="name">gym.branch.form</field>
+        <field name="model">gym.branch</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_members" type="object" class="oe_stat_button" icon="fa-users">
+                            <field name="member_count" widget="statinfo" string="Members"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="City Branch"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="active" invisible="1"/>
+                            <field name="code" placeholder="CITY"/>
+                            <field name="manager_id"/>
+                            <field name="phone" widget="phone"/>
+                            <field name="email" widget="email"/>
+                            <field name="address"/>
+                        </group>
+                        <group>
+                            <field name="user_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="reminder_days"/>
+                            <field name="grace_days"/>
+                            <field name="send_reminder"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="gym_branch_view_search" model="ir.ui.view">
+        <field name="name">gym.branch.search</field>
+        <field name="model">gym.branch</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="gym_branch_overview_action" model="ir.actions.act_window">
+        <field name="name">Branch Overview</field>
+        <field name="res_model">gym.branch</field>
+        <field name="view_mode">kanban,form</field>
+    </record>
+    <record id="gym_branch_action" model="ir.actions.act_window">
+        <field name="name">Branches</field>
+        <field name="res_model">gym.branch</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

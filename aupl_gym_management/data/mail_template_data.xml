@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="mail_template_payment_reminder" model="mail.template">
+        <field name="name">Gym: Payment Reminder</field>
+        <field name="model_id" ref="model_gym_member"/>
+        <field name="subject">Your gym fee is due on {{ format_date(object.next_payment_date) }}</field>
+        <field name="email_from">{{ (object.branch_id.email or object.company_id.email_formatted or user.email_formatted) }}</field>
+        <field name="email_to">{{ object.email_formatted }}</field>
+        <field name="lang">{{ object.lang }}</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.name or ''">Asha</t>,</p>
+    <p>
+        The fee for your <t t-out="object.plan_id.name or 'gym'">Monthly</t> membership at
+        <t t-out="object.branch_id.name or ''">City Branch</t> is due on
+        <strong t-out="format_date(object.next_payment_date) or ''">01/01/2027</strong>.
+    </p>
+    <p>
+        Amount:
+        <strong t-out="format_amount(object.amount_due or object.fee, object.currency_id) or ''">1,000.00</strong>
+    </p>
+    <p>Please ignore this message if you have already paid.</p>
+</div>
+        </field>
+    </record>
+</odoo>

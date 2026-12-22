@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="gym_fee_payment_view_form" model="ir.ui.view">
+        <field name="name">gym.fee.payment.form</field>
+        <field name="model">gym.fee.payment</field>
+        <field name="arch" type="xml">
+            <form string="Collect Fee">
+                <group>
+                    <group>
+                        <field name="membership_id" invisible="1"/>
+                        <field name="company_id" invisible="1"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="member_id"/>
+                        <field name="amount_due"/>
+                        <field name="amount"/>
+                    </group>
+                    <group>
+                        <field name="journal_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="payment_date"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_pay" type="object" string="Collect" class="btn-primary" data-hotkey="q"/>
+                    <button string="Discard" special="cancel" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

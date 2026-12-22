@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_gym_member" model="ir.sequence">
+        <field name="name">Gym Member</field>
+        <field name="code">gym.member</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_gym_membership" model="ir.sequence">
+        <field name="name">Gym Membership</field>
+        <field name="code">gym.membership</field>
+        <field name="prefix">GYM/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="product_gym_membership" model="product.product">
+        <field name="name">Gym Membership</field>
+        <field name="type">service</field>
+        <field name="list_price">0</field>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="purchase_ok" eval="False"/>
+    </record>
+</odoo>
