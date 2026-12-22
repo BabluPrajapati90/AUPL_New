@@ -166,9 +166,11 @@ class TestBulkSaleDelivery(AccountTestInvoicingCommon):
     def test_quantity_limits(self):
         order = self._create_order([(self.product_1, 10)])
         delivery = self._create_delivery(order)
-        for quantity in (11, -1):
-            with self.assertRaises(ValidationError):
-                delivery.detail_ids.delivered_qty = quantity
+        with self.assertRaises(ValidationError):
+            delivery.detail_ids.delivered_qty = -1
+        delivery.detail_ids.delivered_qty = 11
+        with self.assertRaisesRegex(ValidationError, 'only 10'):
+            delivery.action_deliver()
         delivery.detail_ids.delivered_qty = 0
         with self.assertRaises(UserError):
             delivery.action_deliver()
@@ -177,6 +179,8 @@ class TestBulkSaleDelivery(AccountTestInvoicingCommon):
         order_1 = self._create_order([(self.product_2, 5)])
         order_2 = self._create_order([(self.product_1, 101)])
         delivery = self._create_delivery(order_1 | order_2)
+        self.assertEqual(self._detail(delivery, order_2).delivered_qty, 100, "Only the reserved quantity is proposed")
+        self._detail(delivery, order_2).delivered_qty = 101
         with self.assertRaisesRegex(UserError, 'not enough stock'), self.cr.savepoint():
             delivery.action_deliver()
         self.assertEqual(delivery.state, 'draft')
@@ -194,31 +198,122 @@ class TestBulkSaleDelivery(AccountTestInvoicingCommon):
         delivery.action_deliver()
         self.assertEqual(delivery.state, 'delivered')
 
-    def test_chosen_lots(self):
+    def _lots(self, delivery, order):
+        return {d.lot_id: d.delivered_qty for d in self._detail(delivery, order)}
+
+    def _save_rows(self, delivery, commands):
+        """Save like the form does, through the document."""
+        delivery.line_ids = [Command.update(delivery.line_ids.id, {'detail_ids': commands})]
+
+    def test_one_row_per_lot(self):
+        order = self._create_order([(self.product_lot, 40)])
+        delivery = self._create_delivery(order)
+        self.assertEqual(self._lots(delivery, order), {self.lot_1: 30, self.lot_2: 10})
+        self.assertRecordValues(delivery.line_ids, [{'order_qty': 40, 'pending_qty': 40, 'delivered_qty': 40}])
+        row_1, row_2 = delivery.detail_ids
+        # The first row to be saved exceeds the pending quantity until the second one is saved.
+        self._save_rows(delivery, [
+            Command.update(row_2.id, {'delivered_qty': 25}), Command.update(row_1.id, {'delivered_qty': 15})])
+        delivery.action_deliver()
+        self.assertEqual(
+            {ml.lot_id: ml.quantity for ml in order.picking_ids.move_line_ids}, {self.lot_1: 15, self.lot_2: 25})
+        self.assertEqual(order.order_line.qty_delivered, 40)
+
+    def test_exchange_lots_between_orders(self):
         order_1 = self._create_order([(self.product_lot, 10)])
-        order_2 = self._create_order([(self.product_lot, 25)])
+        order_2 = self._create_order([(self.product_lot, 20)])
         delivery = self._create_delivery(order_1 | order_2)
-        self.assertEqual(self._detail(delivery, order_1).lot_ids, self.lot_1, "Lots come from the transfer")
-        self._detail(delivery, order_1).lot_ids = self.lot_2
-        self._detail(delivery, order_2).lot_ids = self.lot_1
+        self._detail(delivery, order_1).lot_id = self.lot_2
         delivery.action_deliver()
         self.assertEqual(order_1.picking_ids.move_line_ids.lot_id, self.lot_2)
         self.assertEqual(order_2.picking_ids.move_line_ids.lot_id, self.lot_1)
 
-    def test_lot_shortage_and_wrong_lot(self):
-        order = self._create_order([(self.product_lot, 40)])
+    def test_add_a_lot_in_the_form(self):
+        order = self._create_order([(self.product_lot, 20)])
         delivery = self._create_delivery(order)
-        delivery.detail_ids.lot_ids = self.lot_1
-        with self.assertRaisesRegex(UserError, 'not enough stock'), self.cr.savepoint():
-            delivery.action_deliver()
-        delivery.detail_ids.lot_ids = False
+        with Form(delivery) as form, form.line_ids.edit(0) as line:
+            with line.detail_ids.edit(0) as detail:
+                detail.delivered_qty = 5
+            with line.detail_ids.new() as detail:
+                detail.sale_order_id = order
+                self.assertEqual(detail.pending_qty, 20)
+                detail.lot_id = self.lot_2
+                detail.delivered_qty = 8
+        self.assertEqual(self._lots(delivery, order), {self.lot_1: 5, self.lot_2: 8})
+        self.assertRecordValues(delivery.line_ids, [{'order_qty': 20, 'pending_qty': 20, 'delivered_qty': 13}])
         delivery.action_deliver()
-        self.assertEqual(delivery.detail_ids.lot_ids, self.lot_1 | self.lot_2)
+        self.assertEqual(order.order_line.qty_delivered, 13)
+        self.assertEqual(self._get_backorder(order).move_ids.product_uom_qty, 7)
+
+    def _get_backorder(self, order):
+        return order.picking_ids.filtered(lambda p: p.state not in ('done', 'cancel'))
+
+    def test_row_checks(self):
+        order = self._create_order([(self.product_lot, 20)])
+        delivery = self._create_delivery(order)
+        row = {'move_id': order.picking_ids.move_ids.id, 'delivered_qty': 1}
+        for lot in (self.lot_1, self.lot_2):  # same lot twice, then more than the pending quantity
+            with self.assertRaises(ValidationError), self.cr.savepoint():
+                self._save_rows(delivery, [Command.create({**row, 'lot_id': lot.id})])
         other_lot = self.env['stock.lot'].create({
             'name': 'X', 'product_id': self.product_1.id, 'company_id': self.env.company.id})
-        order = self._create_order([(self.product_lot, 1)])
         with self.assertRaises(ValidationError):
-            self._create_delivery(order).detail_ids.lot_ids = other_lot
+            delivery.detail_ids.lot_id = other_lot
+        delivery.detail_ids.lot_id = False
+        with self.assertRaisesRegex(UserError, 'select the lot'):
+            delivery.action_deliver()
+
+    def test_lot_shortage(self):
+        order = self._create_order([(self.product_lot, 40)])
+        delivery = self._create_delivery(order)
+        self._save_rows(delivery, [
+            Command.delete(delivery.detail_ids[1].id), Command.update(delivery.detail_ids[0].id, {'delivered_qty': 40})])
+        with self.assertRaisesRegex(UserError, 'lot L1'), self.cr.savepoint():
+            delivery.action_deliver()
+
+    def test_removed_order_rows_stay_empty(self):
+        order_1 = self._create_order([(self.product_lot, 10)])
+        order_2 = self._create_order([(self.product_lot, 10)])
+        delivery = self._create_delivery(order_1 | order_2)
+        self._save_rows(delivery, [Command.delete(self._detail(delivery, order_1).id)])
+        self.assertEqual(self._detail(delivery, order_1).delivered_qty, 0)
+        delivery.action_deliver()
+        self.assertEqual(order_1.picking_ids.state, 'assigned')
+        self.assertEqual(order_2.picking_ids.state, 'done')
+
+    def test_refresh_checks_availability(self):
+        order = self._create_order([(self.product_lot, 100), (self.product_1, 120)])
+        order.picking_ids.do_unreserve()
+        delivery = self._create_delivery(order)
+        self.assertEqual(self._lots(delivery, order), {self.env['stock.lot']: 0})
+        self.assertEqual(sum(delivery.line_ids.mapped('delivered_qty')), 0)
+        delivery.action_refresh()
+        self.assertEqual({d.lot_id: d.delivered_qty for d in self._detail(delivery, order, self.product_lot)},
+                         {self.lot_1: 30, self.lot_2: 30})
+        self.assertEqual(self._detail(delivery, order, self.product_1).delivered_qty, 100)
+        lot_3 = self.env['stock.lot'].create({
+            'name': 'L3', 'product_id': self.product_lot.id, 'company_id': self.env.company.id})
+        self._add_stock(self.product_lot, 50, lot_3)
+        delivery.action_refresh()
+        self.assertEqual({d.lot_id: d.delivered_qty for d in self._detail(delivery, order, self.product_lot)},
+                         {self.lot_1: 30, self.lot_2: 30, lot_3: 40})
+        delivery.action_deliver()
+        self.assertEqual(sum(order.order_line.mapped('qty_delivered')), 200)
+
+    def test_serial_numbers(self):
+        product = self.env["product.product"].create({"name": "Serial", "type": "product", "tracking": "serial"})
+        serials = self.env['stock.lot'].create([
+            {'name': f'SN{i}', 'product_id': product.id, 'company_id': self.env.company.id} for i in range(3)])
+        for serial in serials:
+            self._add_stock(product, 1, serial)
+        order = self._create_order([(product, 3)])
+        delivery = self._create_delivery(order)
+        self.assertEqual(self._lots(delivery, order), dict.fromkeys(serials, 1))
+        self._save_rows(delivery, [Command.update(delivery.detail_ids[0].id, {'delivered_qty': 0})])
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            self._save_rows(delivery, [Command.update(delivery.detail_ids[1].id, {'delivered_qty': 2})])
+        delivery.action_deliver()
+        self.assertEqual(order.picking_ids.filtered(lambda p: p.state == 'done').move_line_ids.lot_id, serials[1:])
 
     def test_prepared_transfer_is_kept(self):
         order = self._create_order([(self.product_1, 10)])

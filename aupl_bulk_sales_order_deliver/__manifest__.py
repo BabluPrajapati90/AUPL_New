@@ -1,6 +1,6 @@
 {
     'name': 'Bulk Sales Order Deliver',
-    'version': '17.0.1.0.0',
+    'version': '17.0.1.1.0',
     'category': 'Sales/Sales',
     'summary': 'Deliver and invoice several sales orders of one customer in one step',
     'description': 'Select the pending sales orders of a customer, deliver them together and create the invoices.',
