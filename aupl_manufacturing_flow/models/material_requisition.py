@@ -1,4 +1,4 @@
-from odoo import models, fields, api,_,Command
+from odoo import models, fields, api,_,Command, SUPERUSER_ID
 from odoo.exceptions import ValidationError, UserError
 from datetime import datetime, date, timedelta
 from collections import defaultdict
@@ -6,6 +6,7 @@ from odoo.tools.float_utils import float_compare, float_is_zero
 
 import base64
 import xlwt
+from markupsafe import Markup
 from xlwt import easyxf
 
 class Materialrequisition(models.Model): 
@@ -227,7 +228,49 @@ class Materialrequisition(models.Model):
         # no = str(self.env['ir.sequence'].next_by_code('mrp.material.requisition'))
         res.name = res.manufacturing_order.picking_type_id.mr_request_seq_id.next_by_id()
         # vals['name'] = no
+        res._notify_new_requisition_in_discuss()
         return res
+
+    def _notify_new_requisition_in_discuss(self):
+        # Send a direct Discuss message from OdooBot to every user of the
+        # "New Material Requisition Notification" group.
+        group = self.env.ref(
+            'aupl_manufacturing_flow.group_new_material_requisition_notification',
+            raise_if_not_found=False
+        )
+        if not group:
+            return
+
+        odoobot = self.env.ref('base.partner_root')
+        channel_obj = self.env['discuss.channel'].with_user(SUPERUSER_ID)
+        for rec in self.sudo():
+            # Only users who are allowed to open the requisition in its company
+            users = group.sudo().users.filtered(
+                lambda u: not u.share and (not rec.company_id or rec.company_id in u.company_ids)
+            )
+            if not users:
+                continue
+
+            details = [
+                (_('Manufacturing Order'), rec.manufacturing_order.name),
+                (_('Product'), rec.manufacturing_order.product_id.display_name),
+                (_('Batch No'), rec.manufacturing_order.lot_producing_id.name),
+                (_('Requested By'), rec.requested_by.name),
+            ]
+            title = _('New Extra Material Requisition') if rec.is_extra_requisition else _('New Material Requisition')
+            body = Markup('<b>%s:</b> %s') % (title, rec._get_html_link())
+            for label, value in details:
+                if value:
+                    body += Markup('<br/>%s: %s') % (label, value)
+
+            for partner in users.partner_id:
+                channel = channel_obj.channel_get([odoobot.id, partner.id])
+                channel.message_post(
+                    body=body,
+                    author_id=odoobot.id,
+                    message_type='comment',
+                    subtype_xmlid='mail.mt_comment',
+                )
 
     def action_submit(self):
         if self.draft_process:
