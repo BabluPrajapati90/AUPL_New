@@ -55,6 +55,10 @@
         <field name="name">Material Requisition Delay Notification</field>
     </record>
 
+    <record id="group_new_material_requisition_notification" model="res.groups">
+        <field name="name">New Material Requisition Notification</field>
+    </record>
+
     <record id="group_material_return_delay_notification" model="res.groups">
         <field name="name">Material Return Delay Notification</field>
     </record>
