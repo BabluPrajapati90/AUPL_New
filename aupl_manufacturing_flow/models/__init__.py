@@ -1,3 +1,4 @@
+from . import res_groups
 from . import company
 from . import master_dt
 from . import manufacturing

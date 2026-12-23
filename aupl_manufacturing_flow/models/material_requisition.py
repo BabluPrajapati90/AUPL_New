@@ -1,4 +1,4 @@
-from odoo import models, fields, api,_,Command, SUPERUSER_ID
+from odoo import models, fields, api,_,Command
 from odoo.exceptions import ValidationError, UserError
 from datetime import datetime, date, timedelta
 from collections import defaultdict
@@ -6,7 +6,6 @@ from odoo.tools.float_utils import float_compare, float_is_zero
 
 import base64
 import xlwt
-from markupsafe import Markup
 from xlwt import easyxf
 
 class Materialrequisition(models.Model): 
@@ -75,6 +74,7 @@ class Materialrequisition(models.Model):
 
     draft_process = fields.Boolean(copy=False)
     awt_process = fields.Boolean(copy=False)
+    store_notified = fields.Boolean(string='Store Notified', copy=False, readonly=True)
 
     def cron_notify_long_running_material_requisition(self):
         company_id = self.env.company
@@ -231,9 +231,19 @@ class Materialrequisition(models.Model):
         res._notify_new_requisition_in_discuss()
         return res
 
+    def write(self, vals):
+        newly_store = self.browse()
+        if vals.get('pick_from') == 'Store':
+            newly_store = self.filtered(lambda r: r.pick_from != 'Store')
+        res = super().write(vals)
+        newly_store._notify_new_requisition_in_discuss()
+        return res
+
     def _notify_new_requisition_in_discuss(self):
-        # Send a direct Discuss message from OdooBot to every user of the
-        # "New Material Requisition Notification" group.
+        # Tell the "New Material Requisition Notification" group, once per
+        # requisition, that material has to be picked from the Store.
+        # A normal requisition is created without "Pick From", so this is
+        # called on create and again when "Pick From" is set to Store.
         group = self.env.ref(
             'aupl_manufacturing_flow.group_new_material_requisition_notification',
             raise_if_not_found=False
@@ -241,36 +251,15 @@ class Materialrequisition(models.Model):
         if not group:
             return
 
-        odoobot = self.env.ref('base.partner_root')
-        channel_obj = self.env['discuss.channel'].with_user(SUPERUSER_ID)
-        for rec in self.sudo():
-            # Only users who are allowed to open the requisition in its company
-            users = group.sudo().users.filtered(
-                lambda u: not u.share and (not rec.company_id or rec.company_id in u.company_ids)
-            )
-            if not users:
-                continue
-
-            details = [
+        for rec in self.sudo().filtered(lambda r: r.pick_from == 'Store' and not r.store_notified):
+            title = _('New Extra Material Requisition') if rec.is_extra_requisition else _('New Material Requisition')
+            rec.store_notified = group._send_discuss_message(title, rec._get_html_link(), [
                 (_('Manufacturing Order'), rec.manufacturing_order.name),
                 (_('Product'), rec.manufacturing_order.product_id.display_name),
                 (_('Batch No'), rec.manufacturing_order.lot_producing_id.name),
+                (_('Pick From'), rec.pick_from),
                 (_('Requested By'), rec.requested_by.name),
-            ]
-            title = _('New Extra Material Requisition') if rec.is_extra_requisition else _('New Material Requisition')
-            body = Markup('<b>%s:</b> %s') % (title, rec._get_html_link())
-            for label, value in details:
-                if value:
-                    body += Markup('<br/>%s: %s') % (label, value)
-
-            for partner in users.partner_id:
-                channel = channel_obj.channel_get([odoobot.id, partner.id])
-                channel.message_post(
-                    body=body,
-                    author_id=odoobot.id,
-                    message_type='comment',
-                    subtype_xmlid='mail.mt_comment',
-                )
+            ], rec.company_id)
 
     def action_submit(self):
         if self.draft_process:
