@@ -585,7 +585,27 @@ class MRPReleaseStock(models.Model):
                 # 'date_finished' : res.date_finished,
             }
             self.env['stock.move'].sudo().create(vals)
+        res._notify_new_release_in_discuss()
         return res
+
+    def _notify_new_release_in_discuss(self):
+        # Tell the "New Production Release Notification" group about the release
+        group = self.env.ref(
+            'aupl_manufacturing_flow.group_new_production_release_notification',
+            raise_if_not_found=False
+        )
+        if not group:
+            return
+
+        for rec in self.sudo():
+            # The release number is only assigned on Confirm
+            link = rec._get_html_link(title=_('Open Release') if rec.name == 'New' else rec.name)
+            group._send_discuss_message(_('New Production Release'), link, [
+                (_('Manufacturing Order'), rec.mo_id.name),
+                (_('Product'), rec.mo_id.product_id.display_name),
+                (_('Batch No'), rec.mo_id.lot_producing_id.name),
+                (_('Created By'), rec.create_uid.name),
+            ], rec.company_id)
 
 class MRPReleaseStockLine(models.Model):
     _name = 'mrp.release.production.line'
