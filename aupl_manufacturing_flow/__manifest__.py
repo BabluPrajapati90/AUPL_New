@@ -29,6 +29,8 @@
         'report/return_label_report.xml',
         'report/shift_label_report.xml',
         'wizard/extra_material_requisition_request_view.xml',
+        'report/product_consumption_report.xml',
+        'wizard/product_consumption_report_view.xml',
     ],
     'installable': True,
     'application': True,

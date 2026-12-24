@@ -1,0 +1,235 @@
+import base64
+import io
+from datetime import datetime, time
+
+import pytz
+import xlsxwriter
+
+from odoo import api, fields, models, _
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools import format_date
+
+
+class ProductConsumptionReport(models.TransientModel):
+    _name = 'product.consumption.report'
+    _description = 'Product-Wise Consumption Report'
+
+    print_pdf = fields.Boolean(string='PDF', default=True)
+    print_excel = fields.Boolean(string='Excel')
+    date_from = fields.Date(string='From Date', required=True,
+                            default=lambda self: fields.Date.context_today(self).replace(day=1))
+    date_to = fields.Date(string='To Date', required=True, default=fields.Date.context_today)
+    product_ids = fields.Many2many('product.product', string='Products',
+                                   help='Finished products of the manufacturing orders. Leave blank for all.')
+    production_ids = fields.Many2many('mrp.production', string='Manufacturing Orders',
+                                      help='Leave blank to print every order of the date range and products.')
+    product_domain = fields.Binary(compute='_compute_domains')
+    production_domain = fields.Binary(compute='_compute_domains')
+    excel_file = fields.Binary(string='Excel File', readonly=True)
+
+    @api.constrains('date_from', 'date_to')
+    def _check_date_range(self):
+        for wizard in self:
+            if wizard.date_from > wizard.date_to:
+                raise ValidationError(_('From Date must be before To Date.'))
+
+    @api.depends('date_from', 'date_to', 'product_ids')
+    @api.depends_context('allowed_company_ids', 'tz')
+    def _compute_domains(self):
+        for wizard in self:
+            domain = wizard._get_date_domain()
+            products = self.env['mrp.production']._read_group(domain, ['product_id'])
+            wizard.product_domain = [('id', 'in', [product.id for product, in products])]
+            wizard.production_domain = domain + wizard._get_product_domain()
+
+    @api.onchange('print_pdf')
+    def _onchange_print_pdf(self):
+        self.print_excel = not self.print_pdf
+
+    @api.onchange('print_excel')
+    def _onchange_print_excel(self):
+        self.print_pdf = not self.print_excel
+
+    @api.onchange('date_from', 'date_to', 'product_ids')
+    def _onchange_filters(self):
+        """ Drop the selected products and orders that the other filters now exclude. """
+        self.product_ids = self.product_ids.filtered_domain(self.product_domain)
+        self.production_ids = self.production_ids.filtered_domain(
+            self._get_date_domain() + self._get_product_domain())
+
+    def _get_date_domain(self):
+        """ Orders scheduled in the date range, taken in the user's timezone. """
+        self.ensure_one()
+        domain = [('state', '!=', 'cancel'), ('company_id', 'in', self.env.companies.ids)]
+        if self.date_from:
+            domain.append(('date_start', '>=', self._to_utc(self.date_from, time.min)))
+        if self.date_to:
+            domain.append(('date_start', '<=', self._to_utc(self.date_to, time.max)))
+        return domain
+
+    def _get_product_domain(self):
+        return [('product_id', 'in', self.product_ids.ids)] if self.product_ids else []
+
+    def _to_utc(self, day, day_time):
+        timezone = pytz.timezone(self.env.user.tz or 'UTC')
+        local = timezone.localize(datetime.combine(day, day_time))
+        return fields.Datetime.to_string(local.astimezone(pytz.utc))
+
+    def _get_productions(self):
+        self.ensure_one()
+        domain = self._get_date_domain() + self._get_product_domain()
+        if self.production_ids:
+            domain.append(('id', 'in', self.production_ids.ids))
+        return self.env['mrp.production'].search(domain).sorted(
+            lambda mo: (mo.product_id.display_name or '', mo.date_start, mo.name))
+
+    def _show_cost(self):
+        """ The cost on the component lines is restricted to the costing group. """
+        return self.env.user.has_group('ks_aupl_custom.group_costing')
+
+    def _get_report_data(self):
+        """ Data shared by the PDF and the Excel report: one entry per manufacturing order. """
+        self.ensure_one()
+        show_cost = self._show_cost()
+        states = dict(self.env['mrp.production']._fields['state']._description_selection(self.env))
+        orders = []
+        for production in self._get_productions():
+            # Manufacturing users may have no access to sales orders and only need their names.
+            production_sudo = production.sudo()
+            sale_orders = production_sudo.sale_order_id | production_sudo.sale_order_ids
+            customers = production_sudo.customer_id | production_sudo.partner_ids
+            lines = [{
+                'component': move.product_id.display_name,
+                'uom': move.product_uom.name,
+                'demand_qty': move.product_uom_qty,
+                'bom_consume_qty': move.bom_consume_qty,
+                'issued_qty': move.issued_qty,
+                'return_qty': move.return_qty,
+                # Same formula as stock.move.act_consume_qty, whose stored value is not
+                # refreshed when only the issued quantity changes.
+                'act_consume_qty': move.issued_qty - move.return_qty,
+                'quantity': move.quantity,
+                'cost': move.cost if show_cost else 0.0,
+            } for move in production.move_raw_ids if move.state != 'cancel']
+            orders.append({
+                'name': production.name,
+                'date': fields.Datetime.context_timestamp(self, production.date_start).date(),
+                'product': production.product_id.display_name,
+                'uom': production.product_uom_id.name,
+                'product_qty': production.product_qty,
+                'produced_qty': production.custom_qty_produced,
+                'state': states.get(production.state, ''),
+                'sale_orders': ', '.join(sale_orders.mapped('name')),
+                'customers': ', '.join(customers.mapped('display_name')),
+                'currency': production.company_id.currency_id,
+                'lines': lines,
+                'cost': sum(line['cost'] for line in lines),
+            })
+        return orders
+
+    def _get_total_cost(self, orders):
+        """ Grand total, or None when the orders are not all in the same currency. """
+        if len({order['currency'] for order in orders}) != 1:
+            return None
+        return sum(order['cost'] for order in orders)
+
+    def _get_date_range(self):
+        return _('%s to %s', format_date(self.env, self.date_from), format_date(self.env, self.date_to))
+
+    def action_print(self):
+        self.ensure_one()
+        if self.print_pdf == self.print_excel:
+            raise UserError(_('Please select either PDF or Excel.'))
+        if not self._get_productions():
+            raise UserError(_('No manufacturing order found for the selected filters.'))
+        if self.print_pdf:
+            return self.env.ref('aupl_manufacturing_flow.action_report_product_consumption').report_action(self)
+        self.excel_file = base64.b64encode(self._generate_excel())
+        return {
+            'type': 'ir.actions.act_url',
+            'url': '/web/content/%s/%s/excel_file/Product_Wise_Consumption_Report.xlsx?download=true' % (
+                self._name, self.id),
+            'target': 'download',
+        }
+
+    def _generate_excel(self):
+        orders = self._get_report_data()
+        show_cost = self._show_cost()
+        output = io.BytesIO()
+        workbook = xlsxwriter.Workbook(output, {'in_memory': True})
+        sheet = workbook.add_worksheet('Consumption')
+
+        digits = self.env['decimal.precision'].precision_get('Product Unit of Measure')
+        qty_format = '#,##0.' + '0' * digits if digits else '#,##0'
+        title = workbook.add_format({'bold': True, 'font_size': 14})
+        bold = workbook.add_format({'bold': True})
+        header = workbook.add_format({
+            'bold': True, 'border': 1, 'bg_color': '#D9E1F2', 'align': 'center', 'valign': 'vcenter', 'text_wrap': True})
+        text = workbook.add_format({'border': 1, 'valign': 'top'})
+        quantity = workbook.add_format({'border': 1, 'valign': 'top', 'num_format': qty_format})
+        date = workbook.add_format({'border': 1, 'valign': 'top', 'num_format': 'dd-mm-yyyy', 'align': 'left'})
+        money = workbook.add_format({'border': 1, 'valign': 'top', 'num_format': '#,##0.00'})
+        total = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#F2F2F2', 'num_format': '#,##0.00'})
+
+        # (label, width, key, format): order columns are repeated on each line so that
+        # the sheet can be filtered and pivoted.
+        order_columns = [
+            (_('MO Number'), 18, 'name', text),
+            (_('MO Date'), 12, 'date', date),
+            (_('FG Product'), 36, 'product', text),
+            (_('Sale Order'), 18, 'sale_orders', text),
+            (_('Customer'), 28, 'customers', text),
+            (_('Status'), 14, 'state', text),
+            (_('MO Qty'), 12, 'product_qty', quantity),
+            (_('Produced Qty'), 12, 'produced_qty', quantity),
+        ]
+        line_columns = [
+            (_('Component'), 36, 'component', text),
+            (_('UoM'), 8, 'uom', text),
+            (_('To Consume'), 13, 'demand_qty', quantity),
+            (_('BOM Cons. Qty'), 13, 'bom_consume_qty', quantity),
+            (_('MR Issued Qty'), 13, 'issued_qty', quantity),
+            (_('Returned Qty'), 13, 'return_qty', quantity),
+            (_('Act. Cons. Qty'), 13, 'act_consume_qty', quantity),
+            (_('Consumed Qty'), 13, 'quantity', quantity),
+        ]
+        if show_cost:
+            line_columns.append((_('Cost'), 14, 'cost', money))
+        columns = order_columns + line_columns
+
+        sheet.write_string(0, 0, _('Product-Wise Consumption Report'), title)
+        sheet.write_string(1, 0, _('Date Range'), bold)
+        sheet.write_string(1, 1, self._get_date_range())
+        header_row = 3
+        for col, (label, width, _key, _format) in enumerate(columns):
+            sheet.set_column(col, col, width)
+            sheet.write_string(header_row, col, label, header)
+        sheet.set_row(header_row, 30)
+        sheet.freeze_panes(header_row + 1, 1)
+
+        row = header_row + 1
+        for order in orders:
+            for line in order['lines'] or [{}]:
+                values = {**order, **{key: '' for _label, _width, key, _format in line_columns}, **line}
+                for col, (_label, _width, key, _format) in enumerate(columns):
+                    value = values[key]
+                    # Never let a name that starts with "=" become a formula.
+                    if isinstance(value, str):
+                        sheet.write_string(row, col, value, text)
+                    elif key == 'date':
+                        sheet.write_datetime(row, col, value, _format)
+                    else:
+                        sheet.write_number(row, col, value, _format)
+                row += 1
+        sheet.autofilter(header_row, 0, row - 1, len(columns) - 1)
+
+        total_cost = self._get_total_cost(orders) if show_cost else None
+        if total_cost is not None:
+            last_col = len(columns) - 1
+            for col in range(last_col):
+                sheet.write_blank(row, col, None, total)
+            sheet.write_string(row, 0, _('Total Cost'), total)
+            sheet.write_number(row, last_col, total_cost, total)
+
+        workbook.close()
+        return output.getvalue()
