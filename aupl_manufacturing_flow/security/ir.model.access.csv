@@ -27,3 +27,4 @@ access_mr_req,access_mr_req,aupl_manufacturing_flow.model_mr_req,,1,1,1,1
 access_quality_grade,access_quality_grade,aupl_manufacturing_flow.model_quality_grade,,1,1,1,1
 access_quality_grade_mark_line,access_quality_grade_mark_line,aupl_manufacturing_flow.model_quality_grade_mark_line,,1,1,1,1
 access_mreq_demand,access_mreq_demand,aupl_manufacturing_flow.model_mreq_demand,,1,1,1,1
+access_product_consumption_report,access_product_consumption_report,aupl_manufacturing_flow.model_product_consumption_report,mrp.group_mrp_user,1,1,1,1

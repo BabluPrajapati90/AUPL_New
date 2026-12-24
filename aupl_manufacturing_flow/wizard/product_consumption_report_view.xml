@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_product_consumption_report_form" model="ir.ui.view">
+        <field name="name">product.consumption.report.form</field>
+        <field name="model">product.consumption.report</field>
+        <field name="arch" type="xml">
+            <form string="Product-Wise Consumption Report">
+                <field name="product_domain" invisible="1"/>
+                <field name="production_domain" invisible="1"/>
+                <group>
+                    <group>
+                        <label for="date_from" string="Date Range"/>
+                        <div class="o_row">
+                            <field name="date_from" class="oe_inline"/>
+                            <span class="mx-2">to</span>
+                            <field name="date_to" class="oe_inline"/>
+                        </div>
+                    </group>
+                    <group>
+                        <field name="print_pdf"/>
+                        <field name="print_excel"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="product_ids" widget="many2many_tags" domain="product_domain"
+                           options="{'no_create': True}" placeholder="All products"/>
+                    <field name="production_ids" widget="many2many_tags" domain="production_domain"
+                           options="{'no_create': True}" placeholder="All manufacturing orders"/>
+                </group>
+                <footer>
+                    <button name="action_print" string="Print" type="object" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_product_consumption_report" model="ir.actions.act_window">
+        <field name="name">Product-Wise Consumption Report</field>
+        <field name="res_model">product.consumption.report</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="menu_product_consumption_report"
+        name="Product-Wise Consumption"
+        parent="mrp.menu_mrp_reporting"
+        action="action_product_consumption_report"
+        sequence="50"/>
+</odoo>

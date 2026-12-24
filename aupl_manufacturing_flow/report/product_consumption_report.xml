@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_product_consumption" model="report.paperformat">
+        <field name="name">Product-Wise Consumption (A4 Landscape)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">20</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">15</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_product_consumption" model="ir.actions.report">
+        <field name="name">Product-Wise Consumption Report</field>
+        <field name="model">product.consumption.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">aupl_manufacturing_flow.report_product_consumption</field>
+        <field name="report_file">aupl_manufacturing_flow.report_product_consumption</field>
+        <field name="print_report_name">'Product_Wise_Consumption_Report'</field>
+        <field name="paperformat_id" ref="paperformat_product_consumption"/>
+    </record>
+
+    <template id="report_product_consumption">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.internal_layout">
+                    <t t-set="orders" t-value="o._get_report_data()"/>
+                    <t t-set="show_cost" t-value="o._show_cost()"/>
+                    <t t-set="total_cost" t-value="o._get_total_cost(orders) if show_cost else None"/>
+                    <t t-set="qty_options" t-value="{'widget': 'float', 'decimal_precision': 'Product Unit of Measure'}"/>
+                    <div class="page" style="font-size: 11px;">
+                        <h3 class="text-center mb-1">Product-Wise Consumption Report</h3>
+                        <p class="text-center"><strong>Date Range: </strong><span t-out="o._get_date_range()"/></p>
+
+                        <div t-foreach="orders" t-as="order" class="mb-4">
+                            <table class="table table-sm table-bordered mb-0" style="page-break-inside: avoid;">
+                                <tr style="background-color: #D9E1F2;">
+                                    <td style="width: 34%;"><strong>MO Number: </strong><span t-out="order['name']"/></td>
+                                    <td style="width: 33%;"><strong>MO Date: </strong><span t-out="order['date']" t-options="{'widget': 'date'}"/></td>
+                                    <td style="width: 33%;"><strong>Status: </strong><span t-out="order['state']"/></td>
+                                </tr>
+                                <tr style="background-color: #D9E1F2;">
+                                    <td><strong>FG Product: </strong><span t-out="order['product']"/></td>
+                                    <td><strong>Sale Order: </strong><span t-out="order['sale_orders'] or '-'"/></td>
+                                    <td><strong>Customer: </strong><span t-out="order['customers'] or '-'"/></td>
+                                </tr>
+                                <tr style="background-color: #D9E1F2;">
+                                    <td><strong>MO Qty: </strong><span t-out="order['product_qty']" t-options="qty_options"/> <span t-out="order['uom']"/></td>
+                                    <td colspan="2"><strong>Produced Qty: </strong><span t-out="order['produced_qty']" t-options="qty_options"/> <span t-out="order['uom']"/></td>
+                                </tr>
+                            </table>
+                            <table class="table table-sm table-bordered mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Component</th>
+                                        <th style="width: 6%;">UoM</th>
+                                        <th class="text-end" style="width: 9%;">To Consume</th>
+                                        <th class="text-end" style="width: 9%;">BOM Cons. Qty</th>
+                                        <th class="text-end" style="width: 9%;">MR Issued Qty</th>
+                                        <th class="text-end" style="width: 9%;">Returned Qty</th>
+                                        <th class="text-end" style="width: 9%;">Act. Cons. Qty</th>
+                                        <th class="text-end" style="width: 9%;">Consumed Qty</th>
+                                        <th t-if="show_cost" class="text-end" style="width: 11%;">Cost</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="order['lines']" t-as="line" style="page-break-inside: avoid;">
+                                        <td t-out="line['component']"/>
+                                        <td t-out="line['uom']"/>
+                                        <td class="text-end"><span t-out="line['demand_qty']" t-options="qty_options"/></td>
+                                        <td class="text-end"><span t-out="line['bom_consume_qty']" t-options="qty_options"/></td>
+                                        <td class="text-end"><span t-out="line['issued_qty']" t-options="qty_options"/></td>
+                                        <td class="text-end"><span t-out="line['return_qty']" t-options="qty_options"/></td>
+                                        <td class="text-end"><span t-out="line['act_consume_qty']" t-options="qty_options"/></td>
+                                        <td class="text-end"><span t-out="line['quantity']" t-options="qty_options"/></td>
+                                        <td t-if="show_cost" class="text-end"><span t-out="line['cost']" t-options="{'widget': 'monetary', 'display_currency': order['currency']}"/></td>
+                                    </tr>
+                                    <tr t-if="not order['lines']">
+                                        <td t-att-colspan="9 if show_cost else 8" class="text-center">No components</td>
+                                    </tr>
+                                    <tr t-if="show_cost and order['lines']">
+                                        <td colspan="8" class="text-end"><strong>MO Cost</strong></td>
+                                        <td class="text-end"><strong t-out="order['cost']" t-options="{'widget': 'monetary', 'display_currency': order['currency']}"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p t-if="total_cost is not None" class="text-end" style="font-size: 13px;">
+                            <strong>Total Cost: </strong>
+                            <strong t-out="total_cost" t-options="{'widget': 'monetary', 'display_currency': orders[0]['currency']}"/>
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
