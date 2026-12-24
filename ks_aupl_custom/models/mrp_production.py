@@ -738,6 +738,10 @@ class ChangeProductionQty(models.TransientModel):
     _inherit = "change.production.qty"
 
     def change_prod_qty(self):
+        mo_checks = self.env['mrp.production'].search([
+            ('id','=',self._context.get('default_mo_id'))
+        ])
+        mo_checks.do_unreserve()
         super(ChangeProductionQty, self).change_prod_qty()
         done_checks = self.env['mrp.production'].search([
             ('id','=',self._context.get('default_mo_id'))
@@ -749,7 +753,8 @@ class ChangeProductionQty(models.TransientModel):
             elif (self.product_qty / done_checks.bom_id.production_per_hour) >= 12.0:
                 done_checks.lot_producing_id.shift_hours = 12.0
                 done_checks.qty_producing = done_checks.lot_producing_id.shift_hours * done_checks.bom_id.production_per_hour
-
+        done_checks.action_set_request_serial_no()  
+          
 class MrpProductionBackorder(models.TransientModel):
     _inherit = 'mrp.production.backorder'
 
