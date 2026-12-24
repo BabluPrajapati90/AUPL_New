@@ -23,6 +23,12 @@ class ProductConsumptionReport(models.TransientModel):
         ('done', 'Completed Only'),
         ('done_progress', 'Completed and In Progress'),
     ], string='MO Status', required=True, default='done')
+    component_mode = fields.Selection([
+        ('separate', 'Separate'),
+        ('combine', 'Combine'),
+    ], string='Components', required=True, default='separate',
+        help='Separate: components are printed for each manufacturing order.\n'
+             'Combine: one line per component with its total over all the selected orders.')
     product_ids = fields.Many2many('product.product', string='Products',
                                    help='Finished products of the manufacturing orders. Leave blank for all.')
     production_ids = fields.Many2many('mrp.production', string='Manufacturing Orders',
@@ -97,7 +103,6 @@ class ProductConsumptionReport(models.TransientModel):
         """ Data shared by the PDF and the Excel report: one entry per manufacturing order. """
         self.ensure_one()
         show_cost = self._show_cost()
-        digits = self.env['decimal.precision'].precision_get('Product Unit of Measure')
         states = dict(self.env['mrp.production']._fields['state']._description_selection(self.env))
         orders = []
         for production in self._get_productions():
@@ -106,6 +111,7 @@ class ProductConsumptionReport(models.TransientModel):
             sale_orders = production_sudo.sale_order_id | production_sudo.sale_order_ids
             customers = production_sudo.customer_id | production_sudo.partner_ids
             lines = [{
+                'move': move,
                 'component': move.product_id.display_name,
                 'uom': move.product_uom.name,
                 'bom_consume_qty': move.bom_consume_qty,
@@ -115,8 +121,7 @@ class ProductConsumptionReport(models.TransientModel):
                 # refreshed when only the issued quantity changes.
                 'act_consume_qty': move.issued_qty - move.return_qty,
                 # More consumed than the BOM requires for the produced quantity.
-                'excess': float_compare(
-                    move.issued_qty - move.return_qty, move.bom_consume_qty, precision_digits=digits) > 0,
+                'excess': self._is_excess(move.issued_qty - move.return_qty, move.bom_consume_qty),
                 'quantity': move.quantity,
                 'cost': move.cost if show_cost else 0.0,
             } for move in production.move_raw_ids if move.state != 'cancel']
@@ -135,6 +140,57 @@ class ProductConsumptionReport(models.TransientModel):
                 'cost': sum(line['cost'] for line in lines),
             })
         return orders
+
+    def _is_excess(self, consumed_qty, bom_qty):
+        digits = self.env['decimal.precision'].precision_get('Product Unit of Measure')
+        return float_compare(consumed_qty, bom_qty, precision_digits=digits) > 0
+
+    def _get_combined_data(self, orders):
+        """ Merge the lines of all the orders into one line per component, in the unit of measure
+        of the component. Costs in different currencies cannot be added: one entry per currency.
+        """
+        quantity_keys = ('bom_consume_qty', 'issued_qty', 'return_qty', 'act_consume_qty', 'quantity')
+        combined = {}
+        for order in orders:
+            components = combined.setdefault(order['currency'], {})
+            for line in order['lines']:
+                product = line['move'].product_id
+                total = components.setdefault(product, {
+                    'component': line['component'],
+                    'uom': product.uom_id.name,
+                    'cost': 0.0,
+                    **dict.fromkeys(quantity_keys, 0.0),
+                })
+                for key in quantity_keys:
+                    total[key] += line['move'].product_uom._compute_quantity(
+                        line[key], product.uom_id, round=False)
+                total['cost'] += line['cost']
+        groups = []
+        for currency, components in combined.items():
+            lines = sorted(components.values(), key=lambda line: line['component'] or '')
+            for line in lines:
+                line['excess'] = self._is_excess(line['act_consume_qty'], line['bom_consume_qty'])
+            groups.append({'currency': currency, 'lines': lines, 'cost': sum(line['cost'] for line in lines)})
+        return groups
+
+    def _get_print_data(self):
+        orders = self._get_report_data()
+        return self._get_combined_data(orders) if self.component_mode == 'combine' else orders
+
+    def _get_filter_labels(self):
+        """ Filters printed on top of the report, as (label, value). """
+        filters = [
+            (_('Date Range'), self._get_date_range()),
+            (_('MO Status'), self._get_mo_status_label()),
+        ]
+        if self.component_mode == 'combine':
+            # The combined lines do not tell which products and orders they come from.
+            filters.append((_('Components'), _('Combined')))
+            if self.product_ids:
+                filters.append((_('FG Products'), ', '.join(self.product_ids.mapped('display_name'))))
+            if self.production_ids:
+                filters.append((_('MO Numbers'), ', '.join(self.production_ids.mapped('name'))))
+        return filters
 
     def _get_total_cost(self, orders):
         """ Grand total, or None when the orders are not all in the same currency. """
@@ -165,7 +221,7 @@ class ProductConsumptionReport(models.TransientModel):
         }
 
     def _generate_excel(self):
-        orders = self._get_report_data()
+        orders = self._get_print_data()
         show_cost = self._show_cost()
         output = io.BytesIO()
         workbook = xlsxwriter.Workbook(output, {'in_memory': True})
@@ -214,14 +270,17 @@ class ProductConsumptionReport(models.TransientModel):
         ]
         if show_cost:
             line_columns.append((_('Cost'), 14, 'cost', money))
+        if self.component_mode == 'combine':
+            frozen_columns = [(_('Component'), 36, 'component', text)]
+            order_columns = []
         columns = frozen_columns + order_columns + line_columns
 
         sheet.write_string(0, 0, _('Product-Wise Consumption Report'), title)
-        sheet.write_string(1, 0, _('Date Range'), bold)
-        sheet.write_string(1, 1, self._get_date_range())
-        sheet.write_string(2, 0, _('MO Status'), bold)
-        sheet.write_string(2, 1, self._get_mo_status_label())
-        header_row = 4
+        filters = self._get_filter_labels()
+        for filter_row, (label, value) in enumerate(filters, start=1):
+            sheet.write_string(filter_row, 0, label, bold)
+            sheet.write_string(filter_row, 1, value)
+        header_row = len(filters) + 2
         for col, (label, width, _key, _format) in enumerate(columns):
             sheet.set_column(col, col, width)
             sheet.write_string(header_row, col, label, header)

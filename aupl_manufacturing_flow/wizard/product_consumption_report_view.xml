@@ -20,6 +20,7 @@
                     <group>
                         <field name="print_pdf"/>
                         <field name="print_excel"/>
+                        <field name="component_mode" widget="radio" options="{'horizontal': true}"/>
                     </group>
                 </group>
                 <group>
