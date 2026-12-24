@@ -253,12 +253,12 @@ class SalarySheetController(http.Controller):
             ("D2", "FATHER's NAME"), ("E2", "DEPARTMENT"),
             ("F2", "DESIGNATION"), ("G2", "ESIC NO."),
             ("H2", "EPF NO."), ("I2", "UAN"), ("J2", "BASIC"), ("K2", "HRA"),
-            ("L2", "T.A."), ("M2", "OTHER"), ("N2", "TOTAL RATE"), ("O2", "Day"),
+            ("L2", "CONV."), ("M2", "OTHER"), ("N2", "TOTAL RATE"), ("O2", "Day"),
             ("P2", "BASIC"), ("Q2", "HRA"),
-            ("R2", "T.A."), ("S2", "OTHER"), 
-            ("T2", "TOTAL SALARY"), ("U2", "OT INCOME"), ("V2", "TOTAL EARN"), ("W2", "Employer ESIC"),
+            ("R2", "CONV."), ("S2", "OTHER"), 
+            ("T2", "TOTAL SALARY"), ("U2", "INCENTIVE"), ("V2", "TOTAL EARN"), ("W2", "Employer ESIC"),
             ("X2", "Employer PF"), ("Y2", "ESIC"), ("Z2", "PF"), ("AA2", "LWF"),
-            ("AB2", "ADVANCE"), ("AC2", "Other Ded."), ("AD2", "NET PAY"),("AE2", "LWFE"), ("AF2", "REIMBURSEMENT")
+            ("AB2", "ADVANCE"), ("AC2", "Other Ded."), ("AD2", "NET PAY"),("AE2", "LWFE")
            ]
 
         for col, text in col_headers:
@@ -271,8 +271,8 @@ class SalarySheetController(http.Controller):
         serial_number = 1
         start_row = 2
         for payslip in payslips:
-            # if not payslip.contract_id.l10n_in_esic_amount:
-            #     continue
+            if not payslip.contract_id.l10n_in_esic_amount:
+                continue
             payslip.ensure_one()
             contract_id = payslip.contract_id
 
@@ -283,8 +283,7 @@ class SalarySheetController(http.Controller):
             contract_total = contract_basic + contract_hra + contract_conv + contract_other
 
             gross_salary_rule = payslip.line_ids.filtered(lambda line: line.code == 'GROSS')
-            # worked_day = payslip.adjusted_days
-            worked_day = payslip.total_days
+            worked_day = payslip.adjusted_days
 
             month_basic = round(contract_id.wage/payslip.days_in_month*worked_day)
             month_hra = round(contract_id.house_rent_allowance/payslip.days_in_month*worked_day)
@@ -294,10 +293,10 @@ class SalarySheetController(http.Controller):
 
             gross_amount = sum(gross_salary_rule.mapped('amount')) if gross_salary_rule else 0.0
 
-            # esicf_percent = payslip._rule_parameter('l10n_in_esicf_percent')
-            # pf_percent_company = payslip._rule_parameter('l10n_in_pf_percent_company')
-            # esic_percent = contract_id.l10n_in_esic_amount
-            # pf_ctb_percent = payslip._rule_parameter('l10n_in_pf_percent')
+            esicf_percent = payslip._rule_parameter('l10n_in_esicf_percent')
+            pf_percent_company = payslip._rule_parameter('l10n_in_pf_percent_company')
+            esic_percent = contract_id.l10n_in_esic_amount
+            pf_ctb_percent = payslip._rule_parameter('l10n_in_pf_percent')
 
             salary_adv_bank_salary_rule = payslip.line_ids.filtered(lambda line: line.code == 'SALARY_ADV_BNK')
             salary_adv_cash_salary_rule = payslip.line_ids.filtered(lambda line: line.code == 'SALARY_ADV_CSH')
@@ -309,33 +308,25 @@ class SalarySheetController(http.Controller):
             lwfe_line = payslip.line_ids.filtered(lambda line: line.code == 'LWFE')
             other_ded_salary_rule = payslip.line_ids.filtered(lambda line: line.code == 'OTHR_DED')
             security_ded_salary_rule = payslip.line_ids.filtered(lambda line: line.code == 'SECURITY')
-            reimbursement_ded_salary_rule = payslip.line_ids.filtered(lambda line: line.code == 'REIMBURSEMENT')
-            serpt_ded_salary_rule = payslip.line_ids.filtered(lambda line: line.code == 'SERPT')
-
 
             # Cache frequently used amounts
             advance = sum(salary_adv_bank_salary_rule.mapped('amount')) + sum(salary_adv_cash_salary_rule.mapped('amount'))
             employer_pf = sum(employer_pf_line.mapped('amount')) if employer_pf_line else 0
-            if employer_pf > 3250:
-                employer_pf = 3250
+            if employer_pf > 1950:
+                employer_pf = 1950
             pf = sum(employee_pf_line.mapped('amount')) if employee_pf_line else 0
-            if pf > 3000:
-                pf = 3000
+            if pf > 1800:
+                pf = 1800
             lwf_amount = sum(lwf_line.mapped('amount')) if lwf_line else 0.0
             other_ded_amount = sum(other_ded_salary_rule.mapped('amount')) if other_ded_salary_rule else 0.0
             security_amount = sum(security_ded_salary_rule.mapped('amount')) if security_ded_salary_rule else 0.0
-            serpt_amount = sum(serpt_ded_salary_rule.mapped('amount')) if serpt_ded_salary_rule else 0.0
-            reimbursement_amount = sum(reimbursement_ded_salary_rule.mapped('amount')) if reimbursement_ded_salary_rule else 0.0
             lwfe_amount = sum(lwfe_line.mapped('amount')) if lwfe_line else 0.0
 
-            incentive = max(gross_amount - total_salary - reimbursement_amount - serpt_amount,0)        
-            remb_amt = serpt_amount + reimbursement_amount
-            # employer_esic_amount = ceil(total_salary * esicf_percent) if employer_esic else 0
-            # esic = ceil((total_salary * esic_percent)/100) if employee_esic else 0
-            employer_esic_amount = sum(employer_esic.mapped('amount')) if employer_esic else 0.0
-            esic = sum(employee_esic.mapped('amount')) if employee_esic else 0.0
+            incentive = gross_amount - total_salary
+            employer_esic_amount = ceil(total_salary * esicf_percent) if employer_esic else 0
+            esic = ceil((total_salary * esic_percent)/100) if employee_esic else 0
 
-            net_salary = gross_amount - (abs(esic) + abs(pf) + abs(lwf_amount) + abs(advance) + abs(other_ded_amount) + abs(security_amount))
+            net_salary = gross_amount - (esic + abs(pf) + abs(lwf_amount) + abs(advance) + abs(other_ded_amount) + abs(security_amount))
 
             worksheet.write(start_row, 0, serial_number, normal_format)
             worksheet.write(start_row, 1, int(payslip.employee_id.biometric_no) if payslip.employee_id.biometric_no else '', normal_format)
@@ -359,16 +350,15 @@ class SalarySheetController(http.Controller):
             worksheet.write(start_row, 19, total_salary or '', normal_format)
             worksheet.write(start_row, 20, incentive or '', normal_format)
             worksheet.write(start_row, 21, gross_amount if gross_salary_rule else '', normal_format)
-            worksheet.write(start_row, 22, abs(employer_esic_amount) if employer_esic_amount else '', normal_format)
-            worksheet.write(start_row, 23, abs(employer_pf) if employer_pf else '', normal_format)
-            worksheet.write(start_row, 24, abs(esic) if esic else '', normal_format)
+            worksheet.write(start_row, 22, employer_esic_amount if employer_esic_amount else '', normal_format)
+            worksheet.write(start_row, 23, employer_pf if employer_pf else '', normal_format)
+            worksheet.write(start_row, 24, esic if esic else '', normal_format)
             worksheet.write(start_row, 25, abs(pf) if pf else '', normal_format)
             worksheet.write(start_row, 26, abs(lwf_amount) if lwf_line else '', normal_format)
             worksheet.write(start_row, 27, abs(advance) or '', normal_format)
             worksheet.write(start_row, 28, abs(other_ded_amount) if other_ded_salary_rule else '', normal_format)
             worksheet.write(start_row, 29, net_salary or '', normal_format)
             worksheet.write(start_row, 30, abs(lwfe_amount) if lwf_line else '' or '', normal_format)
-            worksheet.write(start_row, 31, abs(remb_amt) if remb_amt else '', normal_format)
             start_row += 1
             serial_number += 1
 

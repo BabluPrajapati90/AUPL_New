@@ -133,6 +133,8 @@ class MRPReleaseStock(models.Model):
     # date_finished = fields.Datetime(related='mo_id.date_finished', store=True)
     inprogress_dt = fields.Date(string='Inprogress Date', copy=False)
     service_color = fields.Many2one('color.color', related='mo_id.service_color', store=True)
+    product_id = fields.Many2one('product.product', string='Product', related='mo_id.product_id', store=True)
+
     production_flor = fields.Selection([
                             ('IM', 'IM'),
                             ('OM', 'OM'),
@@ -620,10 +622,12 @@ class MRPReleaseStockLine(models.Model):
     pending_released_qty = fields.Float(string='Pending For Releasing', compute='_compute_pending', store=True, digits='MRP Decimal')
     pending_fg_qty = fields.Float(string='Pending FG Qty.', digits='MRP Decimal')
     pending_scrap_qty = fields.Float(string='Pending Rej Qty.', digits='MRP Decimal')
+    
     fg_qty = fields.Float(string='FG Qty.', digits='MRP Decimal', compute='_compute_fg_quantity', store=True)
     scrap_qty = fields.Float(string='Rej Qty.', digits='MRP Decimal')
     not_recoverable_qty = fields.Float(string='Scrap Qty.', digits='MRP Decimal')
     total_release = fields.Float(string='Total Qty.', compute='_compute_totals', store=True, digits='MRP Decimal')
+    
     rev_scrap_qty = fields.Float(string='Rec. Rej Qty.', digits='MRP Decimal')
     rev_not_recoverable_qty = fields.Float(string='Rec. Scrap Qty.', digits='MRP Decimal')
     rev_fg_qty = fields.Float(string='Rec. FG Qty.', digits='MRP Decimal')
@@ -650,17 +654,46 @@ class MRPReleaseStockLine(models.Model):
     delivered_process = fields.Boolean(copy=False)
 
     def unlink(self):
+        # Validate all records before deletion
         for rec in self:
-            if rec.pr_state not in ['draft'] and rec.total_release != 0:
+            if rec.pr_state != 'draft' and rec.total_release != 0:
                 raise UserError(
-                    'Sorry, Record delete only in draft state')
-            lines = rec.record_id.line_ids.filtered(lambda l: l.id != rec.id)
-            received_lines = lines.filtered(lambda l: l.receive)
-            if len(lines) == len(received_lines):
-                rec.record_id.state = 'received'
-            res = super().unlink()
-            return res
+                    'Sorry, Record delete only in draft state'
+                )
 
+        # Collect parent records and remaining lines
+        parent_remaining_lines = []
+
+        for parent in self.mapped('record_id'):
+            remaining_lines = parent.line_ids - self
+            parent_remaining_lines.append((parent, remaining_lines))
+
+        # Delete all selected records together
+        res = super().unlink()
+
+        # Check both One2many fields
+        for parent, remaining_lines in parent_remaining_lines:
+            lines_received = all(remaining_lines.mapped('receive'))
+
+            byproducts_received = all(
+                parent.move_byproduct_ids.filtered(lambda l: l.quantity != 0).mapped('receive')
+            )
+            if lines_received and byproducts_received:
+                parent.state = 'received'
+
+        return res
+
+    # def unlink(self):
+    #     for rec in self:
+    #         if rec.pr_state not in ['draft'] and rec.total_release != 0:
+    #             raise UserError(
+    #                 'Sorry, Record delete only in draft state')
+    #         lines = rec.record_id.line_ids.filtered(lambda l: l.id != rec.id)
+    #         received_lines = lines.filtered(lambda l: l.receive)
+    #         if len(lines) == len(received_lines):
+    #             rec.record_id.state = 'received'
+    #         res = super().unlink()
+    #         return res
 
     @api.depends('grade_line_ids', 'grade_line_ids.quantity')
     def _compute_fg_quantity(self):
@@ -821,21 +854,25 @@ class MRPReleaseStockLine(models.Model):
                 if self.mrp_id.sale_order_job_type != 'job_work':
                     pd_flor = self.mrp_id.production_flor
                     if pd_flor == 'IM':
-                        location_dest_id = self.env['stock.location'].search([('company_id', '=', self.mrp_id.company_id.id),('name', '=', 'IM-PD Floor')]).id
+                        # location_dest_id = self.env['stock.location'].search([('company_id', '=', self.mrp_id.company_id.id),('name', '=', 'IM-PD Floor')]).id
+                        location_dest_id = self.env['stock.location'].search([('company_id', '=', self.mrp_id.company_id.id),('name', '=', 'IM Floor Rejection')]).id
                         if not location_dest_id:
-                            raise UserError('[IM-PD Floor] location not found.')
+                            raise UserError('[IM Floor Rejection] location not found.')
                     elif pd_flor == 'OM':
-                        location_dest_id = self.env['stock.location'].search([('company_id', '=', self.mrp_id.company_id.id),('name', '=', 'OM-PD Floor')]).id
+                        # location_dest_id = self.env['stock.location'].search([('company_id', '=', self.mrp_id.company_id.id),('name', '=', 'OM-PD Floor')]).id
+                        location_dest_id = self.env['stock.location'].search([('company_id', '=', self.mrp_id.company_id.id),('name', '=', 'OM Floor Rejection')]).id
                         if not location_dest_id:
-                            raise UserError('[OM-PD Floor] location not found.')
+                            raise UserError('[OM Floor Rejection] location not found.')
                     elif pd_flor == 'UV-1':
-                        location_dest_id = self.env['stock.location'].search([('company_id', '=', self.mrp_id.company_id.id),('name', '=', 'UV-1-PD Floor')]).id
+                        # location_dest_id = self.env['stock.location'].search([('company_id', '=', self.mrp_id.company_id.id),('name', '=', 'UV-1-PD Floor')]).id
+                        location_dest_id = self.env['stock.location'].search([('company_id', '=', self.mrp_id.company_id.id),('name', '=', 'UV-1 Floor Rejection')]).id
                         if not location_dest_id:
-                            raise UserError('[UV-1-PD Floor] location not found.')
+                            raise UserError('[UV-1 Floor Rejection] location not found.')
                     elif pd_flor == 'UV-2':
-                        location_dest_id = self.env['stock.location'].search([('company_id', '=', self.mrp_id.company_id.id),('name', '=', 'UV-2-PD Floor')]).id
+                        # location_dest_id = self.env['stock.location'].search([('company_id', '=', self.mrp_id.company_id.id),('name', '=', 'UV-2-PD Floor')]).id
+                        location_dest_id = self.env['stock.location'].search([('company_id', '=', self.mrp_id.company_id.id),('name', '=', 'UV-2 Floor Rejection')]).id
                         if not location_dest_id:
-                            raise UserError('[UV-2-PD Floor] location not found.')
+                            raise UserError('[UV-2 Floor Rejection] location not found.')
                     else:
                         location_dest_id = self.env['stock.location'].search([('company_id', '=', self.mrp_id.company_id.id),('name', '=', 'PD Floor')]).id
                         if not location_dest_id:

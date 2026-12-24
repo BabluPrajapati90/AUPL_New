@@ -146,7 +146,7 @@ class DelnexShift(models.Model):
     # MRP Transfer Fields
     supervisor_id = fields.Many2one('hr.employee',string="Supervisor 1")
     supervisor2_id = fields.Many2one('hr.employee',string="Supervisor 2")
-    shift_id = fields.Many2one('shift.shift', string='Shift', domain="[('department_id', '=', department_id)]")
+    shift_id = fields.Many2one('shift.shift', string='Shift')
     sale_order_job_type = fields.Selection([
                         ('job_work', 'Job Work'), 
                         ('self_prod', 'Self Production'), 
@@ -982,6 +982,8 @@ class Production(models.Model):
             })
         pending_shift_ids = self.delnex_shift_ids.filtered(lambda l: l.total_production_qty > l.total_released_qty and l.state in ['confirmed', 'partially'])
         for shift in pending_shift_ids:
+            shift.total_rej_qty =  shift.scrap_qty + shift.rejection_qty
+            shift._compute_fg_qty()
             if shift.id not in record_id.line_ids.mapped('shift_id.id'):
                 line = self.env['mrp.release.production.line'].sudo().create({
                     'record_id': record_id.id,
@@ -1116,6 +1118,8 @@ class Production(models.Model):
             last_relese_qty = last_release_id.release_qty
 
         for production in self:
+            extra_move_id = production.move_finished_ids.filtered(lambda l: l.state == 'draft' and l.product_id.id == production.product_id.id)
+            extra_move_id.sudo().unlink()
             # production.action_set_request_serial_no()
             if production.material_requisition_ids:
                 for line in production.move_raw_ids:
@@ -1220,6 +1224,10 @@ class Production(models.Model):
 
         res = super().button_mark_done()
         if res == True:
+            # if last_release_id.draft_process:
+            #     raise ValidationError('Draft already processed. Please refresh the page. \n\n Validation: Connection lost. Please check your connection.')
+            # last_release_id.draft_process = True
+            
             last_release_id.action_transfer_by_products_transfer_stock()
             last_release_id.action_transfer_stock()
             # last_release_id.state = 'confirm'

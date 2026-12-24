@@ -114,6 +114,7 @@
                             <group>
                                 <group>
                                     <field name="mo_id" readonly="True"/>
+                                    <field name="product_id" readonly='1'/>
                                     <field name="pending_release_qty" readonly="True"/>
                                     <field name="checked_by_id"/>
                                     <field name="approved_by_id"/>
@@ -201,7 +202,7 @@
                                             <field name="show_details_visible" column_invisible="True"/>
                                             <button name="action_show_detail_cus" type="object" icon="fa-list" role="img" title="Assign Quantity Numbers"/>
                                             <field name="receive" column_invisible="True"/>
-                                            <button name="action_transfer_by_products_stock" string="Received" type="object" class="btn-primary" invisible="parent.state != 'delivered' or receive or quantity == 0"/>
+                                            <button name="action_transfer_by_products_stock" string="Received" type="object" class="btn-primary" invisible="parent.state == 'draft' or receive or quantity == 0"/>
                                             <!-- <field name="lot_ids" widget="many2many_tags" optional="hide" string="Lot/Serial Numbers" help="Displays the produced Lot/Serial Numbers." groups="stock.group_production_lot" readonly="1" column_invisible="not parent.mo_id.show_lot_ids or parent.mo_id.state == 'draft'" invisible="not show_details_visible" options="{'create': [('parent.mo_id.use_create_components_lots', '!=', False)]}" context="{'default_company_id': company_id, 'default_product_id': product_id}" domain="[('product_id','=',product_id)]"/> -->
                                             <field name="production_id" column_invisible="True"/>
                                         </tree>
@@ -275,6 +276,7 @@
                 <tree create='false'>
                     <field name="name"/>
                     <field name="mo_id"/>
+                    <field name="product_id"/>
                     <field name="service_color"/>
                     <field name="pending_release_qty"/>
                     <field name="release_qty" sum='total'/>
@@ -291,6 +293,7 @@
             <field name="arch" type="xml">
                 <search string="Search Shifts">
                     <field name="name"/>
+                    <field name="product_id"/>
                     <field name="mo_id"/>
                     <field name="service_color"/>
 
@@ -303,6 +306,7 @@
                     
                     <group expand="0" string="Group by...">
                         <filter string="Manufacturing Order" name="mo_id" domain='[]' context="{'group_by': 'mo_id'}"/>
+                        <filter string="Product" name="product_id" domain='[]' context="{'group_by': 'product_id'}"/>
                         <filter string="Status" name="state" domain='[]' context="{'group_by': 'state'}"/>
                         <filter string="Color" name="service_color" domain='[]' context="{'group_by': 'service_color'}"/>
                     </group>

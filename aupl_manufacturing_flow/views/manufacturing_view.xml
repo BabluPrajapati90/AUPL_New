@@ -197,7 +197,9 @@
                     <!-- Lot Fields -->
                     <!-- <field name='equipment_id' readonly="state != 'draft'"/> -->
                     <field name='shift_hours' readonly="state != 'draft'"/>
-                    <field name='shift_type' readonly="state != 'draft'"/>
+                    <field name='department_id' invisible='1'/>
+                    
+                    <field name='shift_id' readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}"/>
                     <field name='power_consumption' readonly="state != 'draft'"/>
                     <field name='diesel_consumption' readonly="state != 'draft'"/>
                     <field name='produced_per_lot' readonly="state != 'draft'"/>
@@ -442,7 +444,7 @@
                 <field name="production_flor" required='1' force_save='1'/>
                 <field name='sale_order_job_type' required='1' readonly='0'/>
                 <!-- <field name="production_flor" required='1' readonly="state not in ['draft','confirmed']" force_save='1'/> -->
-                <!-- <field name="department_id" required="state in ['progress','to_close']" options="{'no_create': True}"/> -->
+                <field name="department_id" invisible='1'/>
                 <!-- <field name="shift_id" required="state in ['progress','to_close']" options="{'no_create': True}"/> -->
                 <field name="shift_count" invisible="1"/>
             </xpath>

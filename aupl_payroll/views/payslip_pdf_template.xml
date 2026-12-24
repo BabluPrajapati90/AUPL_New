@@ -113,7 +113,7 @@
                             <strong>Worked Days</strong>
                         </td>
                         <td>
-                            <span t-esc="'{:,.0f}'.format(o.total_days)"/>
+                            <span t-esc="o.total_days"/>
                         </td>
                         <td>
                             <strong t-if="o.contract_id.salary_type == 'ctc'">Current CTC</strong>

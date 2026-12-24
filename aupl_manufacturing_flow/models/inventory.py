@@ -124,7 +124,7 @@ class StockMove(models.Model):
     grade_line_ids = fields.One2many('quality.grade.mark.line', 'move_id', string='Lines')
     release_id = fields.Many2one('mrp.release.production', string='Release Id')
     receive = fields.Boolean(copy=False)
-
+    
     @api.depends('product_uom_qty')
     def _compute_total_demand_in_kg(self):
         for line in self:
@@ -134,7 +134,6 @@ class StockMove(models.Model):
             elif line.product_uom.name == 'kg':
                 demand_in_kg = line.product_uom_qty
             line.demand_in_kg = demand_in_kg
-
 
     @api.onchange('grade_line_ids', 'grade_line_ids.quantity')
     def _constrains_check_qc_grade_qty(self):

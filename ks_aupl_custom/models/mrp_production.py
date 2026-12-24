@@ -691,8 +691,8 @@ class MrpProduction(models.Model):
             # if mo.lot_producing_id and (not mo.lot_producing_id.shift_type or not mo.lot_producing_id.operator_ids or not mo.lot_producing_id.supervisor_ids or not mo.lot_producing_id.quality_checker_ids):
             #     raise ValidationError(_("Please select Shift type, Operators, Supervisor and Quality Checker"))
 
-            if mo.lot_producing_id and not any([mo.lot_producing_id.power_consumption, mo.lot_producing_id.total_produced_lots]):
-                raise ValidationError(_("Please Add Power Consumption and Total Lots"))
+            # if mo.lot_producing_id and not any([mo.lot_producing_id.power_consumption, mo.lot_producing_id.total_produced_lots]):
+            #     raise ValidationError(_("Please Add Power Consumption and Total Lots"))
             # if mo.lot_producing_id and mo.sale_order_job_type == 'job_work':
             #     mo.finished_move_line_ids.owner_id = mo.sale_order_id.partner_id.id if mo.sale_order_id else None
         res = super(MrpProduction, self).button_mark_done()

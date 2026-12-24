@@ -1,0 +1,29 @@
+<odoo>
+    <data>
+        <record id="bonus_journal" model="account.journal">
+            <field name="name">Bonus Journal</field>
+            <field name="type">general</field>
+            <field name="code">BJ</field>
+            <field name="currency_id" ref="base.INR"/> <!-- Adjust as needed -->
+            <field name="company_id" ref="base.main_company"/> <!-- Adjust for your company -->
+            <field name="active" eval="True"/>
+
+        </record>
+        <record id="bonus_register_partner" model="res.partner">
+            <field name="name">Register for Bonus</field>
+            <field name="is_company" eval="False"/> <!-- Set to True if it's a company -->
+            <field name="active" eval="True"/>
+        </record>
+
+    </data>
+    <data noupdate="1">
+        <record id="default_bonus_journal_config" model="ir.config_parameter">
+            <field name="key">ks_employee_bonus.bonus_journal_id</field>
+            <field name="value" eval="ref('bonus_journal')"/>
+        </record>
+        <record id="default_bonus_partner_config" model="ir.config_parameter">
+            <field name="key">ks_employee_bonus.bonus_partner_id</field>
+            <field name="value" eval="ref('bonus_register_partner')"/>
+        </record>
+    </data>
+</odoo>
