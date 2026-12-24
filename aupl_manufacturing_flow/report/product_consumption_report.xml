@@ -33,7 +33,8 @@
                     <t t-set="qty_options" t-value="{'widget': 'float', 'decimal_precision': 'Product Unit of Measure'}"/>
                     <div class="page" style="font-size: 11px;">
                         <h3 class="text-center mb-1">Product-Wise Consumption Report</h3>
-                        <p class="text-center"><strong>Date Range: </strong><span t-out="o._get_date_range()"/></p>
+                        <p class="text-center"><strong>Date Range: </strong><span t-out="o._get_date_range()"/>
+                            <strong class="ms-3">MO Status: </strong><span t-out="o._get_mo_status_label()"/></p>
 
                         <div t-foreach="orders" t-as="order" class="mb-4">
                             <table class="table table-sm table-bordered mb-0" style="page-break-inside: avoid;">
@@ -57,7 +58,6 @@
                                     <tr>
                                         <th>Component</th>
                                         <th style="width: 6%;">UoM</th>
-                                        <th class="text-end" style="width: 9%;">To Consume</th>
                                         <th class="text-end" style="width: 9%;">BOM Cons. Qty</th>
                                         <th class="text-end" style="width: 9%;">MR Issued Qty</th>
                                         <th class="text-end" style="width: 9%;">Returned Qty</th>
@@ -70,7 +70,6 @@
                                     <tr t-foreach="order['lines']" t-as="line" style="page-break-inside: avoid;">
                                         <td t-out="line['component']"/>
                                         <td t-out="line['uom']"/>
-                                        <td class="text-end"><span t-out="line['demand_qty']" t-options="qty_options"/></td>
                                         <td class="text-end"><span t-out="line['bom_consume_qty']" t-options="qty_options"/></td>
                                         <td class="text-end"><span t-out="line['issued_qty']" t-options="qty_options"/></td>
                                         <td class="text-end"><span t-out="line['return_qty']" t-options="qty_options"/></td>
@@ -79,10 +78,10 @@
                                         <td t-if="show_cost" class="text-end"><span t-out="line['cost']" t-options="{'widget': 'monetary', 'display_currency': order['currency']}"/></td>
                                     </tr>
                                     <tr t-if="not order['lines']">
-                                        <td t-att-colspan="9 if show_cost else 8" class="text-center">No components</td>
+                                        <td t-att-colspan="8 if show_cost else 7" class="text-center">No components</td>
                                     </tr>
                                     <tr t-if="show_cost and order['lines']">
-                                        <td colspan="8" class="text-end"><strong>MO Cost</strong></td>
+                                        <td colspan="7" class="text-end"><strong>MO Cost</strong></td>
                                         <td class="text-end"><strong t-out="order['cost']" t-options="{'widget': 'monetary', 'display_currency': order['currency']}"/></td>
                                     </tr>
                                 </tbody>
