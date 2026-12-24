@@ -53,8 +53,9 @@
                                     <td><strong>Customer: </strong><span t-out="order['customers'] or '-'"/></td>
                                 </tr>
                                 <tr style="background-color: #D9E1F2;">
-                                    <td><strong>MO Qty: </strong><span t-out="order['product_qty']" t-options="qty_options"/> <span t-out="order['uom']"/></td>
-                                    <td colspan="2"><strong>Produced Qty: </strong><span t-out="order['produced_qty']" t-options="qty_options"/> <span t-out="order['uom']"/></td>
+                                    <td><strong>MO Qty: </strong><span t-out="order['product_qty']" t-options="qty_options"/></td>
+                                    <td><strong>Produced Qty: </strong><span t-out="order['produced_qty']" t-options="qty_options"/></td>
+                                    <td><strong>FG UoM: </strong><span t-out="order['fg_uom']"/></td>
                                 </tr>
                             </table>
                             <table class="table table-sm table-bordered mb-0">

@@ -129,7 +129,7 @@ class ProductConsumptionReport(models.TransientModel):
                 'name': production.name,
                 'date': fields.Datetime.context_timestamp(self, production.date_start).date(),
                 'product': production.product_id.display_name,
-                'uom': production.product_uom_id.name,
+                'fg_uom': production.product_uom_id.name,
                 'product_qty': production.product_qty,
                 'produced_qty': production.custom_qty_produced,
                 'state': states.get(production.state, ''),
@@ -256,6 +256,7 @@ class ProductConsumptionReport(models.TransientModel):
             (_('Sale Order'), 18, 'sale_orders', text),
             (_('Customer'), 28, 'customers', text),
             (_('Status'), 14, 'state', text),
+            (_('FG UoM'), 10, 'fg_uom', text),
             (_('MO Qty'), 12, 'product_qty', quantity),
             (_('Produced Qty'), 12, 'produced_qty', quantity),
         ]
