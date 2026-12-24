@@ -19,6 +19,10 @@ class ProductConsumptionReport(models.TransientModel):
     date_from = fields.Date(string='From Date', required=True,
                             default=lambda self: fields.Date.context_today(self).replace(day=1))
     date_to = fields.Date(string='To Date', required=True, default=fields.Date.context_today)
+    mo_status = fields.Selection([
+        ('done', 'Completed Only'),
+        ('done_progress', 'Completed and In Progress'),
+    ], string='MO Status', required=True, default='done')
     product_ids = fields.Many2many('product.product', string='Products',
                                    help='Finished products of the manufacturing orders. Leave blank for all.')
     production_ids = fields.Many2many('mrp.production', string='Manufacturing Orders',
@@ -33,11 +37,11 @@ class ProductConsumptionReport(models.TransientModel):
             if wizard.date_from > wizard.date_to:
                 raise ValidationError(_('From Date must be before To Date.'))
 
-    @api.depends('date_from', 'date_to', 'product_ids')
+    @api.depends('date_from', 'date_to', 'mo_status', 'product_ids')
     @api.depends_context('allowed_company_ids', 'tz')
     def _compute_domains(self):
         for wizard in self:
-            domain = wizard._get_date_domain()
+            domain = wizard._get_order_domain()
             products = self.env['mrp.production']._read_group(domain, ['product_id'])
             wizard.product_domain = [('id', 'in', [product.id for product, in products])]
             wizard.production_domain = domain + wizard._get_product_domain()
@@ -50,17 +54,19 @@ class ProductConsumptionReport(models.TransientModel):
     def _onchange_print_excel(self):
         self.print_pdf = not self.print_excel
 
-    @api.onchange('date_from', 'date_to', 'product_ids')
+    @api.onchange('date_from', 'date_to', 'mo_status', 'product_ids')
     def _onchange_filters(self):
         """ Drop the selected products and orders that the other filters now exclude. """
         self.product_ids = self.product_ids.filtered_domain(self.product_domain)
         self.production_ids = self.production_ids.filtered_domain(
-            self._get_date_domain() + self._get_product_domain())
+            self._get_order_domain() + self._get_product_domain())
 
-    def _get_date_domain(self):
-        """ Orders scheduled in the date range, taken in the user's timezone. """
+    def _get_order_domain(self):
+        """ Orders of the selected status scheduled in the date range, taken in the user's timezone. """
         self.ensure_one()
-        domain = [('state', '!=', 'cancel'), ('company_id', 'in', self.env.companies.ids)]
+        # Orders to close are still in production: they are not completed yet.
+        states = ['done'] if self.mo_status == 'done' else ['done', 'progress', 'to_close']
+        domain = [('state', 'in', states), ('company_id', 'in', self.env.companies.ids)]
         if self.date_from:
             domain.append(('date_start', '>=', self._to_utc(self.date_from, time.min)))
         if self.date_to:
@@ -77,7 +83,7 @@ class ProductConsumptionReport(models.TransientModel):
 
     def _get_productions(self):
         self.ensure_one()
-        domain = self._get_date_domain() + self._get_product_domain()
+        domain = self._get_order_domain() + self._get_product_domain()
         if self.production_ids:
             domain.append(('id', 'in', self.production_ids.ids))
         return self.env['mrp.production'].search(domain).sorted(
@@ -101,7 +107,6 @@ class ProductConsumptionReport(models.TransientModel):
             lines = [{
                 'component': move.product_id.display_name,
                 'uom': move.product_uom.name,
-                'demand_qty': move.product_uom_qty,
                 'bom_consume_qty': move.bom_consume_qty,
                 'issued_qty': move.issued_qty,
                 'return_qty': move.return_qty,
@@ -135,6 +140,9 @@ class ProductConsumptionReport(models.TransientModel):
 
     def _get_date_range(self):
         return _('%s to %s', format_date(self.env, self.date_from), format_date(self.env, self.date_to))
+
+    def _get_mo_status_label(self):
+        return dict(self._fields['mo_status']._description_selection(self.env))[self.mo_status]
 
     def action_print(self):
         self.ensure_one()
@@ -172,11 +180,15 @@ class ProductConsumptionReport(models.TransientModel):
         total = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#F2F2F2', 'num_format': '#,##0.00'})
 
         # (label, width, key, format): order columns are repeated on each line so that
-        # the sheet can be filtered and pivoted.
+        # the sheet can be filtered and pivoted. Only leading columns can be frozen,
+        # so the finished product and the component come first.
+        frozen_columns = [
+            (_('FG Product'), 32, 'product', text),
+            (_('Component'), 32, 'component', text),
+        ]
         order_columns = [
             (_('MO Number'), 18, 'name', text),
             (_('MO Date'), 12, 'date', date),
-            (_('FG Product'), 36, 'product', text),
             (_('Sale Order'), 18, 'sale_orders', text),
             (_('Customer'), 28, 'customers', text),
             (_('Status'), 14, 'state', text),
@@ -184,9 +196,7 @@ class ProductConsumptionReport(models.TransientModel):
             (_('Produced Qty'), 12, 'produced_qty', quantity),
         ]
         line_columns = [
-            (_('Component'), 36, 'component', text),
             (_('UoM'), 8, 'uom', text),
-            (_('To Consume'), 13, 'demand_qty', quantity),
             (_('BOM Cons. Qty'), 13, 'bom_consume_qty', quantity),
             (_('MR Issued Qty'), 13, 'issued_qty', quantity),
             (_('Returned Qty'), 13, 'return_qty', quantity),
@@ -195,22 +205,24 @@ class ProductConsumptionReport(models.TransientModel):
         ]
         if show_cost:
             line_columns.append((_('Cost'), 14, 'cost', money))
-        columns = order_columns + line_columns
+        columns = frozen_columns + order_columns + line_columns
 
         sheet.write_string(0, 0, _('Product-Wise Consumption Report'), title)
         sheet.write_string(1, 0, _('Date Range'), bold)
         sheet.write_string(1, 1, self._get_date_range())
-        header_row = 3
+        sheet.write_string(2, 0, _('MO Status'), bold)
+        sheet.write_string(2, 1, self._get_mo_status_label())
+        header_row = 4
         for col, (label, width, _key, _format) in enumerate(columns):
             sheet.set_column(col, col, width)
             sheet.write_string(header_row, col, label, header)
         sheet.set_row(header_row, 30)
-        sheet.freeze_panes(header_row + 1, 1)
+        sheet.freeze_panes(header_row + 1, len(frozen_columns))
 
         row = header_row + 1
         for order in orders:
             for line in order['lines'] or [{}]:
-                values = {**order, **{key: '' for _label, _width, key, _format in line_columns}, **line}
+                values = {**order, 'component': '', **{key: '' for _label, _width, key, _format in line_columns}, **line}
                 for col, (_label, _width, key, _format) in enumerate(columns):
                     value = values[key]
                     # Never let a name that starts with "=" become a formula.

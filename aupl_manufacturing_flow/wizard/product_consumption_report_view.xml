@@ -15,6 +15,7 @@
                             <span class="mx-2">to</span>
                             <field name="date_to" class="oe_inline"/>
                         </div>
+                        <field name="mo_status"/>
                     </group>
                     <group>
                         <field name="print_pdf"/>
