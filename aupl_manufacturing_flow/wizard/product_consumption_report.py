@@ -7,7 +7,7 @@ import xlsxwriter
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools import format_date
+from odoo.tools import float_compare, format_date
 
 
 class ProductConsumptionReport(models.TransientModel):
@@ -97,6 +97,7 @@ class ProductConsumptionReport(models.TransientModel):
         """ Data shared by the PDF and the Excel report: one entry per manufacturing order. """
         self.ensure_one()
         show_cost = self._show_cost()
+        digits = self.env['decimal.precision'].precision_get('Product Unit of Measure')
         states = dict(self.env['mrp.production']._fields['state']._description_selection(self.env))
         orders = []
         for production in self._get_productions():
@@ -113,6 +114,9 @@ class ProductConsumptionReport(models.TransientModel):
                 # Same formula as stock.move.act_consume_qty, whose stored value is not
                 # refreshed when only the issued quantity changes.
                 'act_consume_qty': move.issued_qty - move.return_qty,
+                # More consumed than the BOM requires for the produced quantity.
+                'excess': float_compare(
+                    move.issued_qty - move.return_qty, move.bom_consume_qty, precision_digits=digits) > 0,
                 'quantity': move.quantity,
                 'cost': move.cost if show_cost else 0.0,
             } for move in production.move_raw_ids if move.state != 'cancel']
@@ -177,17 +181,21 @@ class ProductConsumptionReport(models.TransientModel):
         quantity = workbook.add_format({'border': 1, 'valign': 'top', 'num_format': qty_format})
         date = workbook.add_format({'border': 1, 'valign': 'top', 'num_format': 'dd-mm-yyyy', 'align': 'left'})
         money = workbook.add_format({'border': 1, 'valign': 'top', 'num_format': '#,##0.00'})
+        excess = workbook.add_format({
+            'border': 1, 'valign': 'top', 'align': 'center', 'bold': True, 'bg_color': '#F4B183'})
+        no_excess = workbook.add_format({
+            'border': 1, 'valign': 'top', 'align': 'center', 'bold': True, 'bg_color': '#A9D18E'})
         total = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#F2F2F2', 'num_format': '#,##0.00'})
 
         # (label, width, key, format): order columns are repeated on each line so that
         # the sheet can be filtered and pivoted. Only leading columns can be frozen,
-        # so the finished product and the component come first.
+        # so the order, the finished product and the component come first.
         frozen_columns = [
-            (_('FG Product'), 32, 'product', text),
-            (_('Component'), 32, 'component', text),
+            (_('MO Number'), 18, 'name', text),
+            (_('FG Product'), 28, 'product', text),
+            (_('Component'), 28, 'component', text),
         ]
         order_columns = [
-            (_('MO Number'), 18, 'name', text),
             (_('MO Date'), 12, 'date', date),
             (_('Sale Order'), 18, 'sale_orders', text),
             (_('Customer'), 28, 'customers', text),
@@ -201,6 +209,7 @@ class ProductConsumptionReport(models.TransientModel):
             (_('MR Issued Qty'), 13, 'issued_qty', quantity),
             (_('Returned Qty'), 13, 'return_qty', quantity),
             (_('Act. Cons. Qty'), 13, 'act_consume_qty', quantity),
+            (_('Excess'), 9, 'excess', text),
             (_('Consumed Qty'), 13, 'quantity', quantity),
         ]
         if show_cost:
@@ -225,8 +234,11 @@ class ProductConsumptionReport(models.TransientModel):
                 values = {**order, 'component': '', **{key: '' for _label, _width, key, _format in line_columns}, **line}
                 for col, (_label, _width, key, _format) in enumerate(columns):
                     value = values[key]
-                    # Never let a name that starts with "=" become a formula.
-                    if isinstance(value, str):
+                    if isinstance(value, bool):
+                        sheet.write_string(
+                            row, col, _('Yes') if value else _('No'), excess if value else no_excess)
+                    elif isinstance(value, str):
+                        # Never let a name that starts with "=" become a formula.
                         sheet.write_string(row, col, value, text)
                     elif key == 'date':
                         sheet.write_datetime(row, col, value, _format)

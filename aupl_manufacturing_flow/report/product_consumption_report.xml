@@ -62,6 +62,7 @@
                                         <th class="text-end" style="width: 9%;">MR Issued Qty</th>
                                         <th class="text-end" style="width: 9%;">Returned Qty</th>
                                         <th class="text-end" style="width: 9%;">Act. Cons. Qty</th>
+                                        <th class="text-center" style="width: 7%;">Excess</th>
                                         <th class="text-end" style="width: 9%;">Consumed Qty</th>
                                         <th t-if="show_cost" class="text-end" style="width: 11%;">Cost</th>
                                     </tr>
@@ -74,14 +75,18 @@
                                         <td class="text-end"><span t-out="line['issued_qty']" t-options="qty_options"/></td>
                                         <td class="text-end"><span t-out="line['return_qty']" t-options="qty_options"/></td>
                                         <td class="text-end"><span t-out="line['act_consume_qty']" t-options="qty_options"/></td>
+                                        <td class="text-center" t-attf-style="background-color: #{'#F4B183' if line['excess'] else '#A9D18E'};">
+                                            <strong t-if="line['excess']">Yes</strong>
+                                            <strong t-else="">No</strong>
+                                        </td>
                                         <td class="text-end"><span t-out="line['quantity']" t-options="qty_options"/></td>
                                         <td t-if="show_cost" class="text-end"><span t-out="line['cost']" t-options="{'widget': 'monetary', 'display_currency': order['currency']}"/></td>
                                     </tr>
                                     <tr t-if="not order['lines']">
-                                        <td t-att-colspan="8 if show_cost else 7" class="text-center">No components</td>
+                                        <td t-att-colspan="9 if show_cost else 8" class="text-center">No components</td>
                                     </tr>
                                     <tr t-if="show_cost and order['lines']">
-                                        <td colspan="7" class="text-end"><strong>MO Cost</strong></td>
+                                        <td colspan="8" class="text-end"><strong>MO Cost</strong></td>
                                         <td class="text-end"><strong t-out="order['cost']" t-options="{'widget': 'monetary', 'display_currency': order['currency']}"/></td>
                                     </tr>
                                 </tbody>
