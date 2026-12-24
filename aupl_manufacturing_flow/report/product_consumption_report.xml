@@ -27,17 +27,21 @@
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
                 <t t-call="web.internal_layout">
-                    <t t-set="orders" t-value="o._get_report_data()"/>
+                    <t t-set="orders" t-value="o._get_print_data()"/>
+                    <t t-set="combined" t-value="o.component_mode == 'combine'"/>
                     <t t-set="show_cost" t-value="o._show_cost()"/>
                     <t t-set="total_cost" t-value="o._get_total_cost(orders) if show_cost else None"/>
                     <t t-set="qty_options" t-value="{'widget': 'float', 'decimal_precision': 'Product Unit of Measure'}"/>
                     <div class="page" style="font-size: 11px;">
                         <h3 class="text-center mb-1">Product-Wise Consumption Report</h3>
-                        <p class="text-center"><strong>Date Range: </strong><span t-out="o._get_date_range()"/>
-                            <strong class="ms-3">MO Status: </strong><span t-out="o._get_mo_status_label()"/></p>
+                        <p class="text-center">
+                            <t t-foreach="o._get_filter_labels()" t-as="report_filter">
+                                <strong class="ms-3"><t t-out="report_filter[0]"/>: </strong><span t-out="report_filter[1]"/>
+                            </t>
+                        </p>
 
                         <div t-foreach="orders" t-as="order" class="mb-4">
-                            <table class="table table-sm table-bordered mb-0" style="page-break-inside: avoid;">
+                            <table t-if="not combined" class="table table-sm table-bordered mb-0" style="page-break-inside: avoid;">
                                 <tr style="background-color: #D9E1F2;">
                                     <td style="width: 34%;"><strong>MO Number: </strong><span t-out="order['name']"/></td>
                                     <td style="width: 33%;"><strong>MO Date: </strong><span t-out="order['date']" t-options="{'widget': 'date'}"/></td>
@@ -85,7 +89,7 @@
                                     <tr t-if="not order['lines']">
                                         <td t-att-colspan="9 if show_cost else 8" class="text-center">No components</td>
                                     </tr>
-                                    <tr t-if="show_cost and order['lines']">
+                                    <tr t-if="show_cost and order['lines'] and not combined">
                                         <td colspan="8" class="text-end"><strong>MO Cost</strong></td>
                                         <td class="text-end"><strong t-out="order['cost']" t-options="{'widget': 'monetary', 'display_currency': order['currency']}"/></td>
                                     </tr>
