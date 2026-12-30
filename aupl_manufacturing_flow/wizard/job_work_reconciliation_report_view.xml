@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_job_work_reconciliation_report_form" model="ir.ui.view">
+        <field name="name">job.work.reconciliation.report.form</field>
+        <field name="model">job.work.reconciliation.report</field>
+        <field name="arch" type="xml">
+            <form string="Job Work Material Reconciliation">
+                <field name="partner_domain" invisible="1"/>
+                <field name="product_domain" invisible="1"/>
+                <group>
+                    <group>
+                        <label for="date_from" string="SO Date Range"/>
+                        <div class="o_row">
+                            <field name="date_from" class="oe_inline"/>
+                            <span class="mx-2">to</span>
+                            <field name="date_to" class="oe_inline"/>
+                        </div>
+                        <field name="mo_status"/>
+                    </group>
+                    <group>
+                        <field name="print_pdf"/>
+                        <field name="print_excel"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="partner_ids" widget="many2many_tags" domain="partner_domain"
+                           options="{'no_create': True}" placeholder="All customers"/>
+                    <field name="product_ids" widget="many2many_tags" domain="product_domain"
+                           options="{'no_create': True}" placeholder="All finished products"/>
+                </group>
+                <footer>
+                    <button name="action_print" string="Print" type="object" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_job_work_reconciliation_report" model="ir.actions.act_window">
+        <field name="name">Job Work Material Reconciliation</field>
+        <field name="res_model">job.work.reconciliation.report</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="menu_job_work_reconciliation_report"
+        name="Job Work Material Reconciliation"
+        parent="mrp.menu_mrp_reporting"
+        action="action_job_work_reconciliation_report"
+        sequence="51"/>
+</odoo>
