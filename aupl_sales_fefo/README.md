@@ -16,9 +16,11 @@ sales order line). A validation error stops a delivery when an order with an ear
 
 ## Job Work orders
 
-- An order of type *Job Work* can only be delivered once its GRN is received: the receipt of the customer material for
-  the delivered order line must be validated. A partial receipt is enough.
-- It runs at the same moments as the FEFO check. Merged receipts and receipts created by hand with the sales order as
+- An order of type *Job Work* can only be delivered once all the transfers of its GRN are validated for the delivered
+  order line: receipt, quality check and stock. Warehouses with fewer receipt steps only need the steps they have.
+- A part of the material is enough, as long as that part went through all the transfers. Material in the input,
+  quality, hold, rejection or *Return to Customer* location does not count.
+- It runs at the same moments as the FEFO check. Merged transfers and transfers created by hand with the sales order as
   Source Document are found too. Delivered goods that the customer returned do not count as a GRN.
 - The group below does not skip this check.
 

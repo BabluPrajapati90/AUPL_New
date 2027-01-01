@@ -41,49 +41,77 @@ class StockMove(models.Model):
     # -------------------------------------------------------------------------
 
     def _check_job_work_grn(self):
-        """Refuse the delivery of a Job Work order whose customer material was not received."""
+        """Refuse the delivery of a Job Work order until its customer material went through all the
+        GRN transfers: receipt, quality check and stock."""
         lines = self.env['sale.order.line'].sudo().union(*(move._get_all_sale_lines() for move in self))
-        missing = lines.filtered(lambda l: l.order_id.job_type == 'job_work' and not self._is_grn_received(l))
-        if not missing:
-            return
-        messages = [_("The GRN is not received for these Job Work orders. Validate the GRN before the delivery.")]
-        for line in missing.sorted(lambda l: (l.order_id.name, l.id)):
-            pending = line.move_ids.filtered(
-                lambda m: m._is_grn() and m.state not in ('done', 'cancel')).picking_id
+        messages = []
+        for line in lines.filtered(lambda l: l.order_id.job_type == 'job_work').sorted(lambda l: (l.order_id.name, l.id)):
+            grn_moves = self._get_grn_moves(line)
+            if any(move._is_grn_in_stock() for move in grn_moves):
+                continue
             values = {'order': line.order_id.name, 'product': line.product_id.display_name}
+            pending = grn_moves.filtered(lambda m: m.state != 'done').picking_id.sorted('id')
             if pending:
-                messages.append(_("- %(order)s, %(product)s: GRN %(grn)s is pending",
-                                  grn=', '.join(pending.mapped('name')), **values))
+                messages.append(_("- %(order)s, %(product)s: pending GRN transfers %(transfers)s",
+                                  transfers=', '.join(pending.mapped('name')), **values))
+            elif grn_moves:
+                messages.append(_("- %(order)s, %(product)s: the received material did not reach the stock", **values))
             else:
                 messages.append(_("- %(order)s, %(product)s: no GRN found", **values))
-        raise ValidationError('\n'.join(messages))
-
-    def _is_grn(self):
-        """Receipt from the customer, as opposed to delivered goods that come back."""
-        self.ensure_one()
-        return self.picking_type_id.code == 'incoming' and not self.origin_returned_move_id
+        if messages:
+            raise ValidationError('\n'.join([
+                _("The GRN is not completed for these Job Work orders. Validate all the GRN transfers "
+                  "(receipt, quality check and stock) before the delivery."), *messages]))
 
     @api.model
-    def _is_grn_received(self, sale_line):
-        """Whether material was received, at least in part, for this sales order line."""
-        if sale_line.move_ids.filtered(lambda m: m._is_grn() and m.state == 'done' and m.quantity > 0):
-            return True
-        materials = sale_line.move_ids.filtered(lambda m: m._is_grn()).product_id
-        materials |= sale_line.product_id.linked_sfg_id.product_variant_ids
-        # Receipts created by hand, and receipts merged by merge_picking_orders.
-        receipts = self.env['stock.move'].sudo().search([
+    def _get_grn_moves(self, sale_line):
+        """Moves, done or not, that bring the customer material of this sales order line from the
+        customer to the stock."""
+        Move = self.env['stock.move'].sudo()
+        receipts = sale_line.move_ids.filtered(
+            # Delivered goods that come back are receipts too, but not a GRN.
+            lambda m: m.picking_type_id.code == 'incoming' and not m.origin_returned_move_id)
+        materials = receipts.product_id | sale_line.product_id.linked_sfg_id.product_variant_ids
+        domain = [
             ('product_id', 'in', materials.ids),
             ('company_id', '=', sale_line.company_id.id),
-            ('picking_type_id.code', '=', 'incoming'),
+            ('picking_type_id.code', 'in', ('incoming', 'internal')),
             ('origin_returned_move_id', '=', False),
-            ('state', '=', 'done'),
-            ('quantity', '>', 0),
-            '|', '&', ('sale_line_id', '=', False), ('picking_id.sale_order_id', '=', sale_line.order_id.id),
-            ('picking_id.origin', '=like', MERGED_ORIGIN + '%'),
-        ])
-        return any(
-            receipt.picking_id.sale_order_id == sale_line.order_id or sale_line in receipt._get_all_sale_lines()
-            for receipt in receipts)
+            ('state', '!=', 'cancel'),
+        ]
+        # The transfers created by hand are only linked through their source document.
+        moves = Move.search(domain + [
+            '|', ('sale_line_id', '=', sale_line.id),
+            '&', ('sale_line_id', '=', False), ('picking_id.sale_order_id', '=', sale_line.order_id.id)])
+        if any(move.state == 'cancel' for move in sale_line.move_ids):
+            # Possibly merged by merge_picking_orders, which cancels the original transfers.
+            moves |= Move.search(domain + [('picking_id.origin', '=like', MERGED_ORIGIN + '%')]).filtered(
+                lambda m: sale_line in m._get_all_sale_lines())
+        to_read = moves
+        while to_read:  # the next steps of a merged receipt only know one of its orders
+            to_read = to_read.move_dest_ids.filtered(
+                lambda m: m.product_id in materials and m.picking_type_id.code == 'internal' and m.state != 'cancel'
+            ) - moves
+            moves |= to_read
+        return moves.filtered(
+            lambda m: m.picking_type_id.code == 'incoming' or self._is_receiving_location(m.location_id))
+
+    def _is_grn_in_stock(self):
+        """Whether this move completed the GRN, at least for a part of the material."""
+        self.ensure_one()
+        return self.state == 'done' and any(
+            line.quantity > 0 and not self._is_receiving_location(line.location_dest_id)
+            for line in self.move_line_ids)
+
+    @api.model
+    def _is_receiving_location(self, location):
+        """Locations where the material is not accepted in stock: input, quality, hold, rejection."""
+        warehouse = location.warehouse_id
+        return (
+            location.is_quality_location or location.is_hold_location or location.is_rejection_location
+            or location.is_return_to_customer or location.scrap_location
+            or any(area and location._child_of(area)
+                   for area in (warehouse.wh_input_stock_loc_id, warehouse.wh_qc_stock_loc_id)))
 
     # -------------------------------------------------------------------------
     # FEFO order

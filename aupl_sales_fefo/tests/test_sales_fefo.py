@@ -149,7 +149,7 @@ class TestSalesFefo(TransactionCase):
 
     # Job Work: GRN
 
-    def _create_job_work_order(self, days=5, grn=True):
+    def _create_job_work_order(self, days=5, grn=True, destination=None):
         """Job Work order with its GRN, like the confirmation of ks_aupl_custom creates it."""
         order = self._create_order(days, products=self.product_2)
         order.job_type = 'job_work'
@@ -157,7 +157,7 @@ class TestSalesFefo(TransactionCase):
             ('code', '=', 'incoming'), ('company_id', '=', self.env.company.id)], limit=1)
         locations = {
             'location_id': self.env.ref('stock.stock_location_suppliers').id,
-            'location_dest_id': self.stock.id,
+            'location_dest_id': (destination or self.stock).id,
         }
         picking = self.env['stock.picking'].create({
             'picking_type_id': picking_type.id, 'partner_id': self.customer.id, 'origin': order.name, **locations,
@@ -187,6 +187,76 @@ class TestSalesFefo(TransactionCase):
         self._receive(grn, quantity=4)
         self._bulk_deliver(order)
         self.assertEqual(delivery.state, 'done')
+
+    def _set_three_steps(self):
+        warehouse = self.stock.warehouse_id
+        warehouse.reception_steps = 'three_steps'
+        return warehouse.wh_input_stock_loc_id
+
+    def _get_grn_step(self, grn, step):
+        """Receipt (0), quality check (1) or stock (2) transfer."""
+        moves = grn.move_ids
+        for _step in range(step):
+            moves = moves.move_dest_ids
+        return moves.picking_id.filtered(lambda p: p.state not in ('done', 'cancel'))
+
+    def test_job_work_three_transfers(self):
+        order, grn = self._create_job_work_order(destination=self._set_three_steps())
+        delivery = self._get_delivery(order)
+        for step in range(3):
+            transfer = self._get_grn_step(grn, step)
+            self.assertEqual(len(transfer), 1)
+            for user in (self.user, self.manager):
+                with self.assertRaisesRegex(ValidationError, transfer.name):
+                    delivery.with_user(user).button_validate()
+                with self.assertRaisesRegex(ValidationError, transfer.name):
+                    self._bulk_deliver(order, user=user)
+            self._receive(transfer, quantity=4)
+        self._bulk_deliver(order)
+        self.assertEqual(delivery.state, 'done')
+
+    def test_job_work_material_on_hold(self):
+        order, grn = self._create_job_work_order(destination=self._set_three_steps())
+        self._receive(grn)
+        self._receive(self._get_grn_step(grn, 1))
+        transfer = self._get_grn_step(grn, 2)
+        hold = self.env['stock.location'].create({
+            'name': 'Hold', 'location_id': self.stock.warehouse_id.view_location_id.id, 'is_hold_location': True})
+        transfer.location_dest_id = hold
+        transfer.move_ids.location_dest_id = hold
+        transfer.move_line_ids.location_dest_id = hold
+        self._receive(transfer)
+        with self.assertRaisesRegex(ValidationError, 'did not reach the stock'):
+            self._get_delivery(order).with_user(self.user).button_validate()
+        release = self.env['stock.picking'].create({
+            'picking_type_id': self.stock.warehouse_id.int_type_id.id, 'origin': order.name,
+            'location_id': hold.id, 'location_dest_id': self.stock.id,
+            'move_ids': [Command.create({
+                'name': self.material.name, 'product_id': self.material.id, 'product_uom_qty': 10,
+                'location_id': hold.id, 'location_dest_id': self.stock.id})],
+        })
+        release.action_confirm()
+        self._receive(release)
+        self._get_delivery(order).with_user(self.user).button_validate()
+        self.assertEqual(self._get_delivery(order).state, 'done')
+
+    def test_job_work_merged_receipt_three_transfers(self):
+        if 'merge.picking' not in self.env:
+            self.skipTest('merge_picking_orders is not installed')
+        location = self._set_three_steps()
+        (order_1, grn_1), (order_2, grn_2) = [
+            self._create_job_work_order(destination=location) for _i in range(2)]
+        wizard = self.env['merge.picking'].create({'merge_picking_ids': [Command.set((grn_1 | grn_2).ids)]})
+        merged = self.env['stock.picking'].browse(wizard.action_merge()['res_id'])
+        deliveries = self._get_delivery(order_1) | self._get_delivery(order_2)
+        for step in range(3):
+            transfer = self._get_grn_step(merged, step)
+            for delivery in deliveries:
+                with self.assertRaisesRegex(ValidationError, transfer.name):
+                    delivery.with_user(self.user).button_validate()
+            self._receive(transfer, quantity=20)
+        deliveries.with_user(self.user).button_validate()
+        self.assertEqual(set(deliveries.mapped('state')), {'done'})
 
     def test_job_work_cancelled_grn(self):
         order, grn = self._create_job_work_order()
