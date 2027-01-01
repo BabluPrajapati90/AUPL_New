@@ -1,11 +1,11 @@
 {
     'name': 'Sales FEFO Delivery Check',
-    'version': '17.0.1.1.0',
+    'version': '17.0.1.2.0',
     'category': 'Inventory/Delivery',
     'summary': 'Deliver sales orders of a product in the order of their Dispatch Schedule Date',
     'description': 'Stops a sales delivery when an order with an earlier Dispatch Schedule Date '
                    'for the same product is still waiting to be delivered, '
-                   'or when the GRN of a Job Work order is not received.',
+                   'or when the GRN of a Job Work order is not completed.',
     'author': 'Apagen Solutions Pvt. Ltd.',
     'license': 'LGPL-3',
     'depends': [
