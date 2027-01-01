@@ -141,7 +141,6 @@ class StockMove(models.Model):
             if line.grade_line_ids and sum(line.grade_line_ids.mapped('quantity')) > line.quantity:
                 raise UserError('You are entering excess quality grade quantity.')
 
-
     @api.depends('raw_material_production_id', 'raw_material_production_id.production_flor')
     def _compute_avl_pd_flow(self):
         for line in self:
@@ -295,6 +294,14 @@ class StockMove(models.Model):
             self.release_id.picking_ids = [(4, picking_id.id)]
             picking_id.action_confirm()
             picking_id.button_validate()
+
+        move_byproduct_ids = self.release_id.move_byproduct_ids.filtered(lambda l: l.quantity != 0)
+        rec_move_byproduct_ids = move_byproduct_ids.mapped('receive')
+
+        lines = self.release_id.line_ids
+        received_lines = lines.filtered(lambda l: l.receive)
+        if len(lines) == len(received_lines) and len(move_byproduct_ids) == len(rec_move_byproduct_ids):
+            self.release_id.state = 'received'
 
 class StockMoveLine(models.Model):
     _inherit = 'stock.move.line'

@@ -754,7 +754,7 @@ class ChangeProductionQty(models.TransientModel):
                 done_checks.lot_producing_id.shift_hours = 12.0
                 done_checks.qty_producing = done_checks.lot_producing_id.shift_hours * done_checks.bom_id.production_per_hour
         done_checks.action_set_request_serial_no()  
-          
+        
 class MrpProductionBackorder(models.TransientModel):
     _inherit = 'mrp.production.backorder'
 

@@ -174,7 +174,7 @@
                                     <field name="move_byproduct_ids" widget="mrp_production_components_x2many" context="{'default_date': date_finished, 'default_date_deadline': date_deadline, 'default_warehouse_id': warehouse_id, 'default_location_id': production_location_id, 'default_location_dest_id': location_dest_id, 'default_state': 'assigned', 'default_production_id': mo_chr_id, 'default_picking_type_id': picking_type_id, 'default_company_id': company_id, 'form_view_ref': 'stock.view_stock_move_operations'}" readonly="state != 'draft'" options="{'delete': [('state', '=', 'draft')]}">
                                         <tree default_order="is_done,sequence" decoration-muted="is_done" editable="bottom" create='1'>
                                             <field name="product_id" context="{'default_detailed_type': 'product'}" required="1" readonly="parent.state != 'draft'"/>
-                                            <field name="location_dest_id" string="To" readonly="1" force_save="1" groups="stock.group_stock_multi_locations"/>
+                                            <field name="location_dest_id" string="To" readonly="0" force_save="1" groups="stock.group_stock_multi_locations"/>
                                             <field name="company_id" column_invisible="True"/>
                                             <field name="product_uom_category_id" column_invisible="True"/>
                                             <field name="name" column_invisible="True"/>

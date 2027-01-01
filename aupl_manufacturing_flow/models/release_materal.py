@@ -289,7 +289,7 @@ class MRPReleaseStock(models.Model):
            no = self.mo_id.picking_type_id.mr_relase_seq_id.next_by_id()
            self.name = no
 
-        if self.release_qty == 0:
+        if self.release_qty == 0 and self.line_ids:
             raise ValidationError('Please enter release Quantity.')
 
         if self.pending_release_qty < self.release_qty:
@@ -317,11 +317,12 @@ class MRPReleaseStock(models.Model):
             #     move_id._action_done()
             return self.mo_id.button_mark_done()
         else:
-            self.state = 'confirm'
+            self.state = 'delivered'
             self.action_transfer_by_products_transfer_stock()
-            self.mo_id.custom_qty_released += self.release_qty
-            self.action_release_stock()
-            self.action_transfer_stock()
+            if self.line_ids:
+                self.mo_id.custom_qty_released += self.release_qty
+                self.action_release_stock()
+                self.action_transfer_stock()
 
         # self.action_transfer_stock()
 
@@ -517,7 +518,8 @@ class MRPReleaseStock(models.Model):
                 zero_line_ids.sudo().unlink()
 
             picking_type_id = self.env['stock.picking.type'].sudo().search([('company_id','=',self.mo_id.company_id.id),('name','=','Production Material Transfer')])
-            location_id = self.mo_id.location_dest_id.id
+            # location_id = self.mo_id.location_dest_id.id
+            location_id = self.env['stock.location'].search([('name', '=', 'Production'),('usage', '=', 'production'),('company_id', '=', self.mo_id.company_id.id)])
             dest_loc_id = picking_type_id.default_location_src_id.id
             picking_id = self.env['stock.picking'].sudo().create({
                 'picking_type_id': picking_type_id.id,
@@ -678,7 +680,7 @@ class MRPReleaseStockLine(models.Model):
             byproducts_received = all(
                 parent.move_byproduct_ids.filtered(lambda l: l.quantity != 0).mapped('receive')
             )
-            if lines_received and byproducts_received:
+            if lines_received and byproducts_received and parent.state != 'draft':
                 parent.state = 'received'
 
         return res
@@ -792,14 +794,18 @@ class MRPReleaseStockLine(models.Model):
         if self.delivered_process:
             raise ValidationError('Delivery already processed. Please refresh the page. \n\n Validation: Connection lost. Please check your connection.')
         self.delivered_process = True
-        if self.rev_scrap_qty == 0 and self.rev_fg_qty == 0:
+        if self.rev_scrap_qty == 0 and self.rev_fg_qty == 0  and self.rev_not_recoverable_qty == 0:
             raise UserError('Please enter FG Received/Scrap qty.')
         self.received_by = self.env.uid
         self.received_dt = fields.Datetime.now()
         self.receive = True
+
+        move_byproduct_ids = self.record_id.move_byproduct_ids.filtered(lambda l: l.quantity != 0)
+        rec_move_byproduct_ids = move_byproduct_ids.mapped('receive')
+
         lines = self.record_id.line_ids
         received_lines = lines.filtered(lambda l: l.receive)
-        if len(lines) == len(received_lines):
+        if len(lines) == len(received_lines) and len(move_byproduct_ids) == len(rec_move_byproduct_ids):
             self.record_id.state = 'received'
 
         if self.total_release > 0:

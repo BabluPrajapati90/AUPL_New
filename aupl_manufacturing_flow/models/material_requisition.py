@@ -638,6 +638,8 @@ class Materialrequisition(models.Model):
     def action_cancelled(self):
         # if self.state == 'done':
         for rec in self:
+            if rec.state == 'done':
+                raise ValidationError(_("Cancel allow only in Draft or Awaiting Material Issue stage. \n Please refresh it and check."))        
             if not rec.cancellation_reason:
                 raise ValidationError(_("Please add cancellation reason"))
             rec.picking_ids.action_cancel()
@@ -647,6 +649,9 @@ class Materialrequisition(models.Model):
                 })
 
     def action_draft(self):
+        if self.state != 'awaiting_material_issue':
+            raise ValidationError(_("Reset allow only in Awaiting Material Issue stage. \n Please refresh it and check."))
+            
         self.write({
                 'state': 'draft',
                 'draft_process': False,
