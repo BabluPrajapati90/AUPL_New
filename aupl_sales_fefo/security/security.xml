@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_allow_non_fefo_delivery" model="res.groups">
+        <field name="name">Allow delivery out of FEFO order</field>
+        <field name="comment">Users in this group can deliver a sales order even when an order with an earlier Dispatch Schedule Date for the same product is still pending.</field>
+    </record>
+</odoo>
