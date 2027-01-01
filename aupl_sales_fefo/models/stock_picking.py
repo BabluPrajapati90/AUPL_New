@@ -6,11 +6,11 @@ class StockPicking(models.Model):
 
     def button_validate(self):
         # Before super: the other extensions send emails.
-        if not self.env.context.get('skip_fefo_check'):
-            self.env['stock.move']._check_fefo_order(self._get_fefo_quantities())
+        if not self.env.context.get('skip_sales_delivery_check'):
+            self.env['stock.move']._check_sales_delivery(self._get_quantities_to_deliver())
         return super().button_validate()
 
-    def _get_fefo_quantities(self):
+    def _get_quantities_to_deliver(self):
         """Quantity per move that the validation is going to deliver. Like the standard, everything
         is delivered when nothing is marked as picked, otherwise only what is picked."""
         quantities = {}

@@ -14,24 +14,85 @@ class StockMove(models.Model):
     _inherit = 'stock.move'
 
     @api.model
-    def _check_fefo_order(self, quantities):
-        """Refuse a delivery when the same product is still pending on another sales order line
-        with an earlier Dispatch Schedule Date.
+    def _check_sales_delivery(self, quantities):
+        """Check the sales orders about to be delivered.
 
         :param dict quantities: quantity about to be delivered together, in the unit of measure of
             the product, per stock move id
         """
-        if self.env.user.has_group('aupl_sales_fefo.group_allow_non_fefo_delivery'):
-            return
         # The orders of other salespersons count too, whatever the user can read.
         Move = self.env['stock.move'].sudo()
         moves = Move.browse(quantities).filtered(
             lambda m: m.sale_line_id
             and m.picking_type_id.code == 'outgoing'
+            and not m._is_receipt_return()
             and float_compare(quantities[m.id], 0, precision_rounding=m.product_id.uom_id.rounding) > 0)
-        if not moves:
-            return
+        moves._check_job_work_grn()
+        if not self.env.user.has_group('aupl_sales_fefo.group_allow_non_fefo_delivery'):
+            moves._check_fefo_order(quantities)
 
+    def _is_receipt_return(self):
+        """Material sent back to the customer: it keeps the sales order line of the GRN."""
+        self.ensure_one()
+        return self.origin_returned_move_id.picking_type_id.code == 'incoming'
+
+    # -------------------------------------------------------------------------
+    # Job Work: GRN
+    # -------------------------------------------------------------------------
+
+    def _check_job_work_grn(self):
+        """Refuse the delivery of a Job Work order whose customer material was not received."""
+        lines = self.env['sale.order.line'].sudo().union(*(move._get_all_sale_lines() for move in self))
+        missing = lines.filtered(lambda l: l.order_id.job_type == 'job_work' and not self._is_grn_received(l))
+        if not missing:
+            return
+        messages = [_("The GRN is not received for these Job Work orders. Validate the GRN before the delivery.")]
+        for line in missing.sorted(lambda l: (l.order_id.name, l.id)):
+            pending = line.move_ids.filtered(
+                lambda m: m._is_grn() and m.state not in ('done', 'cancel')).picking_id
+            values = {'order': line.order_id.name, 'product': line.product_id.display_name}
+            if pending:
+                messages.append(_("- %(order)s, %(product)s: GRN %(grn)s is pending",
+                                  grn=', '.join(pending.mapped('name')), **values))
+            else:
+                messages.append(_("- %(order)s, %(product)s: no GRN found", **values))
+        raise ValidationError('\n'.join(messages))
+
+    def _is_grn(self):
+        """Receipt from the customer, as opposed to delivered goods that come back."""
+        self.ensure_one()
+        return self.picking_type_id.code == 'incoming' and not self.origin_returned_move_id
+
+    @api.model
+    def _is_grn_received(self, sale_line):
+        """Whether material was received, at least in part, for this sales order line."""
+        if sale_line.move_ids.filtered(lambda m: m._is_grn() and m.state == 'done' and m.quantity > 0):
+            return True
+        materials = sale_line.move_ids.filtered(lambda m: m._is_grn()).product_id
+        materials |= sale_line.product_id.linked_sfg_id.product_variant_ids
+        # Receipts created by hand, and receipts merged by merge_picking_orders.
+        receipts = self.env['stock.move'].sudo().search([
+            ('product_id', 'in', materials.ids),
+            ('company_id', '=', sale_line.company_id.id),
+            ('picking_type_id.code', '=', 'incoming'),
+            ('origin_returned_move_id', '=', False),
+            ('state', '=', 'done'),
+            ('quantity', '>', 0),
+            '|', '&', ('sale_line_id', '=', False), ('picking_id.sale_order_id', '=', sale_line.order_id.id),
+            ('picking_id.origin', '=like', MERGED_ORIGIN + '%'),
+        ])
+        return any(
+            receipt.picking_id.sale_order_id == sale_line.order_id or sale_line in receipt._get_all_sale_lines()
+            for receipt in receipts)
+
+    # -------------------------------------------------------------------------
+    # FEFO order
+    # -------------------------------------------------------------------------
+
+    def _check_fefo_order(self, quantities):
+        """Refuse a delivery when the same product is still pending on another sales order line
+        with an earlier Dispatch Schedule Date."""
+        Move, moves = self.browse(), self
         pending = Move.search([
             ('product_id', 'in', moves.product_id.ids),
             ('company_id', 'in', moves.company_id.ids),
@@ -40,7 +101,7 @@ class StockMove(models.Model):
             ('picking_type_id.code', '=', 'outgoing'),
             ('state', 'not in', ('draft', 'done', 'cancel')),
             ('product_uom_qty', '>', 0),
-        ])
+        ]).filtered(lambda m: not m._is_receipt_return())
         dates = {move: move._get_fefo_dates() for move in pending | moves}
         remaining = {}
         for move in pending:
@@ -64,8 +125,8 @@ class StockMove(models.Model):
         if blocked_by:
             raise ValidationError(self._get_fefo_message(blocked_by, late_moves, dates, remaining))
 
-    def _get_fefo_sale_lines(self):
-        """Sales order lines delivered by this move. A merged transfer keeps a single line on its
+    def _get_all_sale_lines(self):
+        """Sales order lines of this move. A merged transfer keeps a single line on its
         move, the others are found on the cancelled transfers named in its origin."""
         self.ensure_one()
         pickings = to_read = self.picking_id
@@ -84,12 +145,12 @@ class StockMove(models.Model):
 
     def _get_fefo_dates(self):
         """Dispatch Schedule Dates of the sales order lines. Lines without a date are ignored."""
-        return [line.do_schedule_date for line in self._get_fefo_sale_lines() if line.do_schedule_date]
+        return [line.do_schedule_date for line in self._get_all_sale_lines() if line.do_schedule_date]
 
     @api.model
     def _get_fefo_message(self, blocked_by, late_moves, dates, remaining):
         def order_names(move):
-            return ', '.join(sorted(move._get_fefo_sale_lines().order_id.mapped('name')))
+            return ', '.join(sorted(move._get_all_sale_lines().order_id.mapped('name')))
 
         parts = [_("This delivery is not in FEFO order. Orders with an earlier Dispatch Schedule Date "
                    "must be delivered first.")]

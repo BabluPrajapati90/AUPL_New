@@ -14,5 +14,5 @@ class BulkSaleDelivery(models.Model):
             quantities = defaultdict(float)
             for detail in self._get_delivered_details():
                 quantities[detail.move_id.id] += detail.delivered_qty
-            self.env['stock.move']._check_fefo_order(quantities)
-        return super(BulkSaleDelivery, self.with_context(skip_fefo_check=True))._deliver()
+            self.env['stock.move']._check_sales_delivery(quantities)
+        return super(BulkSaleDelivery, self.with_context(skip_sales_delivery_check=True))._deliver()

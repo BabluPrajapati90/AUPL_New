@@ -14,9 +14,17 @@ sales order line). A validation error stops a delivery when an order with an ear
   due, and holds back later orders from its earliest date.
 - Receipts, returns, internal transfers and deliveries without a sales order are not checked.
 
+## Job Work orders
+
+- An order of type *Job Work* can only be delivered once its GRN is received: the receipt of the customer material for
+  the delivered order line must be validated. A partial receipt is enough.
+- It runs at the same moments as the FEFO check. Merged receipts and receipts created by hand with the sales order as
+  Source Document are found too. Delivered goods that the customer returned do not count as a GRN.
+- The group below does not skip this check.
+
 ## Group
 
-*Allow delivery out of FEFO order* (user form, technical settings): its members skip the check. Nobody is in it after
+*Allow delivery out of FEFO order* (user form, technical settings): its members skip the FEFO check. Nobody is in it after
 the installation, administrators included.
 
 ## Before go-live
