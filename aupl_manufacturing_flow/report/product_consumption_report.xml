@@ -28,7 +28,8 @@
             <t t-foreach="docs" t-as="o">
                 <t t-call="web.internal_layout">
                     <t t-set="orders" t-value="o._get_print_data()"/>
-                    <t t-set="combined" t-value="o.component_mode == 'combine'"/>
+                    <t t-set="combined" t-value="o.component_mode != 'separate'"/>
+                    <t t-set="by_floor" t-value="o.component_mode == 'floor'"/>
                     <t t-set="show_cost" t-value="o._show_cost()"/>
                     <t t-set="total_cost" t-value="o._get_total_cost(orders) if show_cost else None"/>
                     <t t-set="qty_options" t-value="{'widget': 'float', 'decimal_precision': 'Product Unit of Measure'}"/>
@@ -41,6 +42,11 @@
                         </p>
 
                         <div t-foreach="orders" t-as="order" class="mb-4">
+                            <table t-if="by_floor" class="table table-sm table-bordered mb-0" style="page-break-inside: avoid;">
+                                <tr style="background-color: #D9E1F2;">
+                                    <td><strong>Floor: </strong><span t-out="order['floor']"/></td>
+                                </tr>
+                            </table>
                             <table t-if="not combined" class="table table-sm table-bordered mb-0" style="page-break-inside: avoid;">
                                 <tr style="background-color: #D9E1F2;">
                                     <td style="width: 34%;"><strong>MO Number: </strong><span t-out="order['name']"/></td>
@@ -91,8 +97,8 @@
                                     <tr t-if="not order['lines']">
                                         <td t-att-colspan="9 if show_cost else 8" class="text-center">No components</td>
                                     </tr>
-                                    <tr t-if="show_cost and order['lines'] and not combined">
-                                        <td colspan="8" class="text-end"><strong>MO Cost</strong></td>
+                                    <tr t-if="show_cost and order['lines'] and (by_floor or not combined)">
+                                        <td colspan="8" class="text-end"><strong t-out="'Floor Cost' if by_floor else 'MO Cost'"/></td>
                                         <td class="text-end"><strong t-out="order['cost']" t-options="{'widget': 'monetary', 'display_currency': order['currency']}"/></td>
                                     </tr>
                                 </tbody>

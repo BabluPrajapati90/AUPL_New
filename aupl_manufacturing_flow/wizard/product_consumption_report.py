@@ -26,9 +26,13 @@ class ProductConsumptionReport(models.TransientModel):
     component_mode = fields.Selection([
         ('separate', 'Separate'),
         ('combine', 'Combine'),
+        ('floor', 'Floor Wise'),
     ], string='Components', required=True, default='separate',
         help='Separate: components are printed for each manufacturing order.\n'
-             'Combine: one line per component with its total over all the selected orders.')
+             'Combine: one line per component with its total over all the selected orders.\n'
+             'Floor Wise: one line per component and production floor.')
+    floor_ids = fields.Many2many('production.floor', string='Production Floors',
+                                 help='Production floors of the manufacturing orders. Leave blank for all.')
     product_ids = fields.Many2many('product.product', string='Products',
                                    help='Finished products of the manufacturing orders. Leave blank for all.')
     production_ids = fields.Many2many('mrp.production', string='Manufacturing Orders',
@@ -43,7 +47,7 @@ class ProductConsumptionReport(models.TransientModel):
             if wizard.date_from > wizard.date_to:
                 raise ValidationError(_('From Date must be before To Date.'))
 
-    @api.depends('date_from', 'date_to', 'mo_status', 'product_ids')
+    @api.depends('date_from', 'date_to', 'mo_status', 'floor_ids', 'product_ids')
     @api.depends_context('allowed_company_ids', 'tz')
     def _compute_domains(self):
         for wizard in self:
@@ -60,7 +64,7 @@ class ProductConsumptionReport(models.TransientModel):
     def _onchange_print_excel(self):
         self.print_pdf = not self.print_excel
 
-    @api.onchange('date_from', 'date_to', 'mo_status', 'product_ids')
+    @api.onchange('date_from', 'date_to', 'mo_status', 'floor_ids', 'product_ids')
     def _onchange_filters(self):
         """ Drop the selected products and orders that the other filters now exclude. """
         self.product_ids = self.product_ids.filtered_domain(self.product_domain)
@@ -68,11 +72,13 @@ class ProductConsumptionReport(models.TransientModel):
             self._get_order_domain() + self._get_product_domain())
 
     def _get_order_domain(self):
-        """ Orders of the selected status scheduled in the date range, taken in the user's timezone. """
+        """ Orders of the selected status and floors scheduled in the date range, taken in the user's timezone. """
         self.ensure_one()
         # Orders to close are still in production: they are not completed yet.
         states = ['done'] if self.mo_status == 'done' else ['done', 'progress', 'to_close']
         domain = [('state', 'in', states), ('company_id', 'in', self.env.companies.ids)]
+        if self.floor_ids:
+            domain.append(('production_flor', 'in', self.floor_ids.mapped('code')))
         if self.date_from:
             domain.append(('date_start', '>=', self._to_utc(self.date_from, time.min)))
         if self.date_to:
@@ -148,13 +154,16 @@ class ProductConsumptionReport(models.TransientModel):
         return float_compare(consumed_qty, bom_qty, precision_digits=digits) > 0
 
     def _get_combined_data(self, orders):
-        """ Merge the lines of all the orders into one line per component, in the unit of measure
-        of the component. Costs in different currencies cannot be added: one entry per currency.
+        """ Merge the lines of the orders into one line per component, in the unit of measure of the
+        component: over all the orders, or for each floor in the Floor Wise mode.
+        Costs in different currencies cannot be added: they are in separate entries.
         """
+        by_floor = self.component_mode == 'floor'
         quantity_keys = ('bom_consume_qty', 'issued_qty', 'return_qty', 'act_consume_qty', 'quantity')
         combined = {}
         for order in orders:
-            components = combined.setdefault(order['currency'], {})
+            floor = order['floor'] if by_floor else ''
+            components = combined.setdefault((floor, order['currency']), {})
             for line in order['lines']:
                 product = line['move'].product_id
                 total = components.setdefault(product, {
@@ -168,16 +177,25 @@ class ProductConsumptionReport(models.TransientModel):
                         line[key], product.uom_id, round=False)
                 total['cost'] += line['cost']
         groups = []
-        for currency, components in combined.items():
+        for (floor, currency), components in combined.items():
             lines = sorted(components.values(), key=lambda line: line['component'] or '')
             for line in lines:
                 line['excess'] = self._is_excess(line['act_consume_qty'], line['bom_consume_qty'])
-            groups.append({'currency': currency, 'lines': lines, 'cost': sum(line['cost'] for line in lines)})
+            groups.append({
+                'floor': floor or _('No Floor'),
+                'currency': currency,
+                'lines': lines,
+                'cost': sum(line['cost'] for line in lines),
+            })
+        if by_floor:
+            # Same order as on the manufacturing order, with the orders without a floor at the end.
+            floors = self.env['production.floor'].search([]).mapped('name')
+            groups.sort(key=lambda group: floors.index(group['floor']) if group['floor'] in floors else len(floors))
         return groups
 
     def _get_print_data(self):
         orders = self._get_report_data()
-        return self._get_combined_data(orders) if self.component_mode == 'combine' else orders
+        return orders if self.component_mode == 'separate' else self._get_combined_data(orders)
 
     def _get_filter_labels(self):
         """ Filters printed on top of the report, as (label, value). """
@@ -185,9 +203,12 @@ class ProductConsumptionReport(models.TransientModel):
             (_('Date Range'), self._get_date_range()),
             (_('MO Status'), self._get_mo_status_label()),
         ]
-        if self.component_mode == 'combine':
+        if self.component_mode != 'separate':
             # The combined lines do not tell which products and orders they come from.
-            filters.append((_('Components'), _('Combined')))
+            filters.append((
+                _('Components'), _('Combined') if self.component_mode == 'combine' else _('Floor Wise')))
+            if self.floor_ids:
+                filters.append((_('Floors'), ', '.join(self.floor_ids.mapped('name'))))
             if self.product_ids:
                 filters.append((_('FG Products'), ', '.join(self.product_ids.mapped('display_name'))))
             if self.production_ids:
@@ -276,6 +297,12 @@ class ProductConsumptionReport(models.TransientModel):
             line_columns.append((_('Cost'), 14, 'cost', money))
         if self.component_mode == 'combine':
             frozen_columns = [(_('Component'), 36, 'component', text)]
+            order_columns = []
+        elif self.component_mode == 'floor':
+            frozen_columns = [
+                (_('Floor'), 14, 'floor', text),
+                (_('Component'), 36, 'component', text),
+            ]
             order_columns = []
         columns = frozen_columns + order_columns + line_columns
 
