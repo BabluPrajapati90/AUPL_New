@@ -44,18 +44,19 @@
                             <table t-if="not combined" class="table table-sm table-bordered mb-0" style="page-break-inside: avoid;">
                                 <tr style="background-color: #D9E1F2;">
                                     <td style="width: 34%;"><strong>MO Number: </strong><span t-out="order['name']"/></td>
-                                    <td style="width: 33%;"><strong>MO Date: </strong><span t-out="order['date']" t-options="{'widget': 'date'}"/></td>
-                                    <td style="width: 33%;"><strong>Status: </strong><span t-out="order['state']"/></td>
+                                    <td style="width: 30%;"><strong>MO Date: </strong><span t-out="order['date']" t-options="{'widget': 'date'}"/></td>
+                                    <td style="width: 20%;"><strong>Status: </strong><span t-out="order['state']"/></td>
+                                    <td style="width: 16%;"><strong>Floor: </strong><span t-out="order['floor'] or '-'"/></td>
                                 </tr>
                                 <tr style="background-color: #D9E1F2;">
                                     <td><strong>FG Product: </strong><span t-out="order['product']"/></td>
                                     <td><strong>Sale Order: </strong><span t-out="order['sale_orders'] or '-'"/></td>
-                                    <td><strong>Customer: </strong><span t-out="order['customers'] or '-'"/></td>
+                                    <td colspan="2"><strong>Customer: </strong><span t-out="order['customers'] or '-'"/></td>
                                 </tr>
                                 <tr style="background-color: #D9E1F2;">
                                     <td><strong>MO Qty: </strong><span t-out="order['product_qty']" t-options="qty_options"/></td>
                                     <td><strong>Produced Qty: </strong><span t-out="order['produced_qty']" t-options="qty_options"/></td>
-                                    <td><strong>FG UoM: </strong><span t-out="order['fg_uom']"/></td>
+                                    <td colspan="2"><strong>FG UoM: </strong><span t-out="order['fg_uom']"/></td>
                                 </tr>
                             </table>
                             <table class="table table-sm table-bordered mb-0">
