@@ -33,10 +33,14 @@ class ProductConsumptionReport(models.TransientModel):
              'Floor Wise: one line per component and production floor.')
     floor_ids = fields.Many2many('production.floor', string='Production Floors',
                                  help='Production floors of the manufacturing orders. Leave blank for all.')
+    category_ids = fields.Many2many('product.category', string='Product Categories',
+                                    help='Categories of the finished products, with their subcategories. '
+                                         'Leave blank for all.')
     product_ids = fields.Many2many('product.product', string='Products',
                                    help='Finished products of the manufacturing orders. Leave blank for all.')
     production_ids = fields.Many2many('mrp.production', string='Manufacturing Orders',
                                       help='Leave blank to print every order of the date range and products.')
+    category_domain = fields.Binary(compute='_compute_domains')
     product_domain = fields.Binary(compute='_compute_domains')
     production_domain = fields.Binary(compute='_compute_domains')
     excel_file = fields.Binary(string='Excel File', readonly=True)
@@ -47,13 +51,16 @@ class ProductConsumptionReport(models.TransientModel):
             if wizard.date_from > wizard.date_to:
                 raise ValidationError(_('From Date must be before To Date.'))
 
-    @api.depends('date_from', 'date_to', 'mo_status', 'floor_ids', 'product_ids')
+    @api.depends('date_from', 'date_to', 'mo_status', 'floor_ids', 'category_ids', 'product_ids')
     @api.depends_context('allowed_company_ids', 'tz')
     def _compute_domains(self):
         for wizard in self:
             domain = wizard._get_order_domain()
-            products = self.env['mrp.production']._read_group(domain, ['product_id'])
-            wizard.product_domain = [('id', 'in', [product.id for product, in products])]
+            categories = wizard._get_ordered_products(domain).categ_id
+            # Parent categories can be selected too: they include their subcategories.
+            wizard.category_domain = [('id', 'parent_of', categories.ids)]
+            domain += wizard._get_category_domain()
+            wizard.product_domain = [('id', 'in', wizard._get_ordered_products(domain).ids)]
             wizard.production_domain = domain + wizard._get_product_domain()
 
     @api.onchange('print_pdf')
@@ -64,12 +71,19 @@ class ProductConsumptionReport(models.TransientModel):
     def _onchange_print_excel(self):
         self.print_pdf = not self.print_excel
 
-    @api.onchange('date_from', 'date_to', 'mo_status', 'floor_ids', 'product_ids')
+    @api.onchange('date_from', 'date_to', 'mo_status', 'floor_ids', 'category_ids', 'product_ids')
     def _onchange_filters(self):
-        """ Drop the selected products and orders that the other filters now exclude. """
-        self.product_ids = self.product_ids.filtered_domain(self.product_domain)
-        self.production_ids = self.production_ids.filtered_domain(
-            self._get_order_domain() + self._get_product_domain())
+        """ Drop the selected categories, products and orders that the other filters now exclude. """
+        self.category_ids = self._filter_selection(self.category_ids, self.category_domain)
+        self.product_ids = self._filter_selection(self.product_ids, self.product_domain)
+        self.production_ids = self._filter_selection(self.production_ids, self.production_domain)
+
+    def _filter_selection(self, records, domain):
+        """ Search instead of filtered_domain(), which drops the unsaved records of an onchange
+        when the domain is on a category hierarchy.
+        """
+        matching = records.search([('id', 'in', records.ids)] + domain)
+        return records.filtered(lambda record: record._origin in matching)
 
     def _get_order_domain(self):
         """ Orders of the selected status and floors scheduled in the date range, taken in the user's timezone. """
@@ -85,6 +99,14 @@ class ProductConsumptionReport(models.TransientModel):
             domain.append(('date_start', '<=', self._to_utc(self.date_to, time.max)))
         return domain
 
+    def _get_ordered_products(self, domain):
+        groups = self.env['mrp.production']._read_group(domain, ['product_id'])
+        return self.env['product.product'].union(*[product for product, in groups])
+
+    def _get_category_domain(self):
+        """ The category filter applies to the finished products only, not to the components. """
+        return [('product_id.categ_id', 'child_of', self.category_ids.ids)] if self.category_ids else []
+
     def _get_product_domain(self):
         return [('product_id', 'in', self.product_ids.ids)] if self.product_ids else []
 
@@ -95,7 +117,7 @@ class ProductConsumptionReport(models.TransientModel):
 
     def _get_productions(self):
         self.ensure_one()
-        domain = self._get_order_domain() + self._get_product_domain()
+        domain = self._get_order_domain() + self._get_category_domain() + self._get_product_domain()
         if self.production_ids:
             domain.append(('id', 'in', self.production_ids.ids))
         return self.env['mrp.production'].search(domain).sorted(
@@ -120,6 +142,7 @@ class ProductConsumptionReport(models.TransientModel):
             lines = [{
                 'move': move,
                 'component': move.product_id.display_name,
+                'component_category': move.product_id.categ_id.display_name,
                 'uom': move.product_uom.name,
                 'bom_consume_qty': move.bom_consume_qty,
                 'issued_qty': move.issued_qty,
@@ -136,6 +159,7 @@ class ProductConsumptionReport(models.TransientModel):
                 'name': production.name,
                 'date': fields.Datetime.context_timestamp(self, production.date_start).date(),
                 'product': production.product_id.display_name,
+                'fg_category': production.product_id.categ_id.display_name,
                 'fg_uom': production.product_uom_id.name,
                 'product_qty': production.product_qty,
                 'produced_qty': production.custom_qty_produced,
@@ -168,6 +192,7 @@ class ProductConsumptionReport(models.TransientModel):
                 product = line['move'].product_id
                 total = components.setdefault(product, {
                     'component': line['component'],
+                    'component_category': line['component_category'],
                     'uom': product.uom_id.name,
                     'cost': 0.0,
                     **dict.fromkeys(quantity_keys, 0.0),
@@ -209,6 +234,8 @@ class ProductConsumptionReport(models.TransientModel):
                 _('Components'), _('Combined') if self.component_mode == 'combine' else _('Floor Wise')))
             if self.floor_ids:
                 filters.append((_('Floors'), ', '.join(self.floor_ids.mapped('name'))))
+            if self.category_ids:
+                filters.append((_('FG Categories'), ', '.join(self.category_ids.mapped('display_name'))))
             if self.product_ids:
                 filters.append((_('FG Products'), ', '.join(self.product_ids.mapped('display_name'))))
             if self.production_ids:
@@ -268,12 +295,14 @@ class ProductConsumptionReport(models.TransientModel):
 
         # (label, width, key, format): order columns are repeated on each line so that
         # the sheet can be filtered and pivoted. Only leading columns can be frozen,
-        # so the order, the finished product and the component come first.
+        # so the order, the finished product with its category and the component come first.
         frozen_columns = [
             (_('MO Number'), 18, 'name', text),
-            (_('FG Product'), 28, 'product', text),
-            (_('Component'), 28, 'component', text),
+            (_('FG Product'), 26, 'product', text),
+            (_('FG Category'), 20, 'fg_category', text),
+            (_('Component'), 26, 'component', text),
         ]
+        category_columns = [(_('Component Category'), 24, 'component_category', text)]
         order_columns = [
             (_('MO Date'), 12, 'date', date),
             (_('Sale Order'), 18, 'sale_orders', text),
@@ -304,7 +333,7 @@ class ProductConsumptionReport(models.TransientModel):
                 (_('Component'), 36, 'component', text),
             ]
             order_columns = []
-        columns = frozen_columns + order_columns + line_columns
+        columns = frozen_columns + category_columns + order_columns + line_columns
 
         sheet.write_string(0, 0, _('Product-Wise Consumption Report'), title)
         filters = self._get_filter_labels()
@@ -321,7 +350,7 @@ class ProductConsumptionReport(models.TransientModel):
         row = header_row + 1
         for order in orders:
             for line in order['lines'] or [{}]:
-                values = {**order, 'component': '', **{key: '' for _label, _width, key, _format in line_columns}, **line}
+                values = {**order, 'component': '', 'component_category': '', **{key: '' for _label, _width, key, _format in line_columns}, **line}
                 for col, (_label, _width, key, _format) in enumerate(columns):
                     value = values[key]
                     if isinstance(value, bool):
