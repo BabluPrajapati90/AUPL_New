@@ -104,6 +104,7 @@ class ProductConsumptionReport(models.TransientModel):
         self.ensure_one()
         show_cost = self._show_cost()
         states = dict(self.env['mrp.production']._fields['state']._description_selection(self.env))
+        floors = dict(self.env['mrp.production']._fields['production_flor']._description_selection(self.env))
         orders = []
         for production in self._get_productions():
             # Manufacturing users may have no access to sales orders and only need their names.
@@ -133,6 +134,7 @@ class ProductConsumptionReport(models.TransientModel):
                 'product_qty': production.product_qty,
                 'produced_qty': production.custom_qty_produced,
                 'state': states.get(production.state, ''),
+                'floor': floors.get(production.production_flor, ''),
                 'sale_orders': ', '.join(sale_orders.mapped('name')),
                 'customers': ', '.join(customers.mapped('display_name')),
                 'currency': production.company_id.currency_id,
@@ -256,6 +258,7 @@ class ProductConsumptionReport(models.TransientModel):
             (_('Sale Order'), 18, 'sale_orders', text),
             (_('Customer'), 28, 'customers', text),
             (_('Status'), 14, 'state', text),
+            (_('Floor'), 10, 'floor', text),
             (_('FG UoM'), 10, 'fg_uom', text),
             (_('MO Qty'), 12, 'product_qty', quantity),
             (_('Produced Qty'), 12, 'produced_qty', quantity),

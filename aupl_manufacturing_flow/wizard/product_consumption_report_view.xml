@@ -50,4 +50,11 @@
         parent="mrp.menu_mrp_reporting"
         action="action_product_consumption_report"
         sequence="50"/>
+
+    <menuitem
+        id="menu_product_consumption_report_stock"
+        name="Product-Wise Consumption"
+        parent="stock.menu_warehouse_report"
+        action="action_product_consumption_report"
+        sequence="240"/>
 </odoo>
