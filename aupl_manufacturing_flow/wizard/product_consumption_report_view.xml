@@ -24,6 +24,8 @@
                     </group>
                 </group>
                 <group>
+                    <field name="floor_ids" widget="many2many_tags" options="{'no_create': True, 'no_open': True}"
+                           placeholder="All floors"/>
                     <field name="product_ids" widget="many2many_tags" domain="product_domain"
                            options="{'no_create': True}" placeholder="All products"/>
                     <field name="production_ids" widget="many2many_tags" domain="production_domain"

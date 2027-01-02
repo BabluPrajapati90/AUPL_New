@@ -2,6 +2,7 @@ from . import res_groups
 from . import company
 from . import master_dt
 from . import manufacturing
+from . import production_floor
 from . import bulk_mtn
 from . import material_requisition
 from . import inventory
