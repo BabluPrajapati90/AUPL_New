@@ -33,9 +33,9 @@ class ProductConsumptionReport(models.TransientModel):
              'Floor Wise: one line per component and production floor.')
     floor_ids = fields.Many2many('production.floor', string='Production Floors',
                                  help='Production floors of the manufacturing orders. Leave blank for all.')
-    category_ids = fields.Many2many('product.category', string='Product Categories',
-                                    help='Categories of the finished products, with their subcategories. '
-                                         'Leave blank for all.')
+    category_ids = fields.Many2many('product.category', string='Component Categories',
+                                    help='Print only the components of these categories and their subcategories, '
+                                         'and only the orders that have such components. Leave blank for all.')
     product_ids = fields.Many2many('product.product', string='Products',
                                    help='Finished products of the manufacturing orders. Leave blank for all.')
     production_ids = fields.Many2many('mrp.production', string='Manufacturing Orders',
@@ -56,7 +56,7 @@ class ProductConsumptionReport(models.TransientModel):
     def _compute_domains(self):
         for wizard in self:
             domain = wizard._get_order_domain()
-            categories = wizard._get_ordered_products(domain).categ_id
+            categories = wizard._get_components(domain).categ_id
             # Parent categories can be selected too: they include their subcategories.
             wizard.category_domain = [('id', 'parent_of', categories.ids)]
             domain += wizard._get_category_domain()
@@ -103,9 +103,29 @@ class ProductConsumptionReport(models.TransientModel):
         groups = self.env['mrp.production']._read_group(domain, ['product_id'])
         return self.env['product.product'].union(*[product for product, in groups])
 
+    def _get_components(self, domain):
+        """ Components of the orders matching the domain. """
+        orders = self.env['mrp.production'].search(domain)
+        groups = self.env['stock.move']._read_group([
+            ('raw_material_production_id', 'in', orders.ids),
+            ('scrapped', '=', False),
+            ('state', '!=', 'cancel'),
+        ], ['product_id'])
+        return self.env['product.product'].union(*[product for product, in groups])
+
     def _get_category_domain(self):
-        """ The category filter applies to the finished products only, not to the components. """
-        return [('product_id.categ_id', 'child_of', self.category_ids.ids)] if self.category_ids else []
+        """ Orders with at least one component of the selected categories. """
+        if not self.category_ids:
+            return []
+        return [('move_raw_ids', 'any', [
+            ('product_id.categ_id', 'child_of', self.category_ids.ids),
+            ('state', '!=', 'cancel'),
+        ])]
+
+    def _get_printed_moves(self, production, categories):
+        """ Component lines of the order, limited to the given categories when there are any. """
+        return production.move_raw_ids.filtered(lambda move: move.state != 'cancel' and (
+            not categories or move.product_id.categ_id in categories))
 
     def _get_product_domain(self):
         return [('product_id', 'in', self.product_ids.ids)] if self.product_ids else []
@@ -133,6 +153,9 @@ class ProductConsumptionReport(models.TransientModel):
         show_cost = self._show_cost()
         states = dict(self.env['mrp.production']._fields['state']._description_selection(self.env))
         floors = dict(self.env['mrp.production']._fields['production_flor']._description_selection(self.env))
+        categories = self.category_ids
+        if categories:
+            categories = categories.search([('id', 'child_of', categories.ids)])
         orders = []
         for production in self._get_productions():
             # Manufacturing users may have no access to sales orders and only need their names.
@@ -154,7 +177,7 @@ class ProductConsumptionReport(models.TransientModel):
                 'excess': self._is_excess(move.issued_qty - move.return_qty, move.bom_consume_qty),
                 'quantity': move.quantity,
                 'cost': move.cost if show_cost else 0.0,
-            } for move in production.move_raw_ids if move.state != 'cancel']
+            } for move in self._get_printed_moves(production, categories)]
             orders.append({
                 'name': production.name,
                 'date': fields.Datetime.context_timestamp(self, production.date_start).date(),
@@ -228,14 +251,15 @@ class ProductConsumptionReport(models.TransientModel):
             (_('Date Range'), self._get_date_range()),
             (_('MO Status'), self._get_mo_status_label()),
         ]
+        if self.category_ids:
+            # Tell in all the modes that the other components of the orders are not printed.
+            filters.append((_('Component Categories'), ', '.join(self.category_ids.mapped('display_name'))))
         if self.component_mode != 'separate':
             # The combined lines do not tell which products and orders they come from.
             filters.append((
                 _('Components'), _('Combined') if self.component_mode == 'combine' else _('Floor Wise')))
             if self.floor_ids:
                 filters.append((_('Floors'), ', '.join(self.floor_ids.mapped('name'))))
-            if self.category_ids:
-                filters.append((_('FG Categories'), ', '.join(self.category_ids.mapped('display_name'))))
             if self.product_ids:
                 filters.append((_('FG Products'), ', '.join(self.product_ids.mapped('display_name'))))
             if self.production_ids:
